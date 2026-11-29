@@ -5,24 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hitchcock Family History</title>
 <link rel="stylesheet" href="vendor/maplibre-gl-4.7.1/maplibre-gl.css">
+<link rel="stylesheet" href="site-head.css">
 <style>
 :root {
   --bg: #ece2c8; --panel-bg: #f5eeda; --land: #d9cca2; --land-stroke: #8a7248;
   --state-stroke: #a3906a; --border-stroke: #9c3c2e; --lake: #aac3cf;
   --ink: #2c2417; --muted: #6b5d43; --gold: #9c7a2e;
-  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-display: 'Source Serif 4', Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
   --font-body: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'SF Mono', 'Consolas', 'Menlo', monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); height:100%; overflow:hidden; }
 body { display:flex; flex-direction:column; height:100vh; }
-/* the same header as tree/people/about (site.css .site-head) */
-header { display:flex; align-items:center; flex-wrap:wrap; gap:6px 18px; padding:7px 16px;
-  border-bottom:1px solid rgba(156,122,46,0.3); flex-shrink:0; background:var(--panel-bg); }
-header h1 { font-family:var(--font-display); font-weight:600; font-size:18px; margin:0; }
-header .brand { font-family:var(--font-display); font-weight:600; font-size:18px; color:inherit; text-decoration:none; }
-header .eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); }
+/* the header: site-head.css (shared by every page; header.js writes it) */
 /* ---- the profile panel (one person's life; profiles.js, loaded when first opened) ---- */
 #profile { position:absolute; top:0; right:0; bottom:0; width:min(430px, 100%); z-index:40; background:var(--panel-bg);
   border-left:1px solid rgba(156,122,46,0.45); box-shadow:-6px 0 18px rgba(0,0,0,0.12); overflow-y:auto; display:none;
@@ -81,21 +77,9 @@ header .eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:0
   font:600 11px Georgia, serif; color:#9c3c2e; cursor:pointer; line-height:1; padding:0; }
 .battle-popup a.plink, #tooltip a.plink { color:#2c2417; font-weight:600; text-decoration:none; border-bottom:1px solid rgba(156,60,46,.4); cursor:pointer; }
 /* living family: hidden in the public data; the family password shows them */
-#viewer-slot { margin-left:auto; align-self:center; }
 #lock { position:relative; align-self:center; }
 
-@media (max-width: 700px) { .site-nav { border-left:none; padding-left:0; margin-left:0; } #viewer-slot { margin-left:auto; } }
-/* the site's pages: a tab group, set apart from the title by a rule */
-.site-nav { display:flex; padding-left:14px; border-left:1px solid rgba(156,122,46,0.45); }
 #page-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }   /* kept for screen readers and setTarget(); not shown (James, 2026-10-02) */
-.site-nav a { font-family:var(--font-body); font-size:12.5px; text-decoration:none; color:var(--ink); padding:3px 11px;
-  border:1px solid rgba(156,122,46,0.45); margin-left:-1px; background:rgba(255,255,255,0.45); line-height:normal; }
-.site-nav a:first-child { border-radius:5px 0 0 5px; margin-left:0; }
-.site-nav a:last-child { border-radius:0 5px 5px 0; }
-.site-nav a:hover { background:#fff; }
-.site-nav a.on { background:#9c3c2e; border-color:#9c3c2e; color:#fff; }
-#lock-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted, #6b5a3e);
-  background:none; border:1px solid rgba(156,122,46,0.45); border-radius:4px; padding:3px 8px; cursor:pointer; }
 #lock-btn.open { color:#2f3d12; border-color:#2f3d12; }
 #lock-pop { display:none; position:absolute; right:0; top:calc(100% + 6px); z-index:50; width:250px; background:var(--panel-bg);
   border:1px solid rgba(156,122,46,0.5); border-radius:6px; padding:10px; box-shadow:0 4px 14px rgba(0,0,0,0.15); font-size:12px; }
@@ -337,8 +321,6 @@ svg#overlay-svg .interactive { pointer-events:auto; }
   #map-wrap #search-results, #map-wrap #era-person-results { position:static; width:auto; max-height:42vh; margin-top:6px; box-shadow:none; }
 }
 @media (max-width: 640px) {
-  header { padding:5px 12px 4px; }
-  header h1 { font-size:15px; }
   .mode-btn { padding:15px 9px; font-size:11px; }
   #search-input { width:110px; padding:14px 10px; font-size:13px; }
   #search-input:focus { width:150px; }
@@ -430,13 +412,11 @@ svg#overlay-svg .interactive { pointer-events:auto; }
 </style>
 </head>
 <body>
-<header>
-  <a class="brand" href="index.html">Hitchcock Family History</a>
+<header class="site-head" data-page="map">
   <h1 id="page-title">Hitchcock Family History</h1>
-  <nav class="site-nav"><a href="index.html">Ask</a><a href="map.html" class="on">Map</a><a href="tree.html">Tree</a><a href="people.html">People</a><a href="about.html">About</a></nav>
   <div id="viewer-slot"></div>
   <div id="lock">
-    <button id="lock-btn" type="button" aria-expanded="false">&#x1F512; Living family hidden</button>
+    <button id="lock-btn" type="button" aria-expanded="false">&#x1F512;<span class="lk-t"> Living family hidden</span></button>
     <div id="lock-pop" role="dialog" aria-label="Show living family">
       <p id="lock-text">Living family members appear as &ldquo;Private&rdquo;. Enter the family password to show them on this device.</p>
       <form id="lock-form"><input id="lock-pw" type="password" autocomplete="current-password" aria-label="Family password"><button type="submit" id="lock-go">Show</button></form>
@@ -444,6 +424,7 @@ svg#overlay-svg .interactive { pointer-events:auto; }
     </div>
   </div>
 </header>
+<script src="header.js"></script>
 <div id="map-wrap">
   <aside id="profile" aria-label="Profile"><button class="pf-close" aria-label="Close profile">&times;</button><div class="pf-in"></div></aside>
   <div id="map" role="application" aria-label="Interactive migration map. Use the search box to find an ancestor, or the zoom buttons to navigate."></div>
@@ -2579,7 +2560,8 @@ function showFamily(d) {
 }
 function lockUI() {
   const btn = document.getElementById("lock-btn");
-  btn.innerHTML = familyShown ? "&#x1F513; Living family shown" : "&#x1F512; Living family hidden";
+  btn.innerHTML = familyShown ? '&#x1F513;<span class="lk-t"> Living family shown</span>' : '&#x1F512;<span class="lk-t"> Living family hidden</span>';
+  btn.title = familyShown ? "Living family shown" : "Living family hidden: the family password shows them";
   btn.classList.toggle("open", familyShown);
   document.getElementById("lock-text").innerHTML = familyShown
     ? "Living family members are shown on this device."

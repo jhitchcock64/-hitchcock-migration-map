@@ -4,32 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>People in the Family</title>
+<link rel="stylesheet" href="site-head.css">
 <link rel="stylesheet" href="site.css">
 <style>
 main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 60px; }
-h1 { font-family: var(--font-display); font-weight: normal; font-size: 28px; margin: 4px 0 4px; }
-.lede { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: var(--t-2xl); margin: 6px 0 6px; }
+.lede { color: var(--muted); margin: 0 0 16px; font-size: var(--t-md); line-height: 1.5; max-width: 760px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--card); border: 1px solid var(--line);
-  border-radius: 8px; padding: 10px 12px; position: sticky; top: 45px; z-index: 10; font-size: 13px; }
+  border-radius: 8px; padding: 10px 12px; position: sticky; top: 52px; z-index: 10; font-size: var(--t-sm); }
 .filters input[type=search] { font: inherit; padding: 6px 9px; border: 1px solid rgba(156,122,46,0.5); border-radius: 5px; width: 260px; max-width: 100%; background: #fff; }
 .filters select { font: inherit; padding: 5px 6px; border: 1px solid rgba(156,122,46,0.5); border-radius: 5px; background: #fff; }
 .filters label { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); cursor: pointer; }
 .filters .from input { font: inherit; padding: 5px 8px; border: 1px solid rgba(156,60,46,0.5); border-radius: 5px; width: 230px; background: #fff8f2; color: var(--ink); }
-.count { margin-left: auto; color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.count { margin-left: auto; color: var(--muted); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
 .list { margin-top: 12px; display: grid; gap: 6px; }
 .row { display: grid; grid-template-columns: 40px minmax(180px, 1.4fr) 110px minmax(150px, 1.3fr) minmax(150px, 1fr) 76px; gap: 12px; align-items: center;
   background: var(--card); border: 1px solid var(--line); border-left: 4px solid #9c7a2e; border-radius: 6px; padding: 6px 10px 6px 6px;
-  text-decoration: none; color: inherit; font-size: 13px; }
+  text-decoration: none; color: inherit; font-size: var(--t-sm); }
 .row:hover { border-color: rgba(156,60,46,0.5); background: #fffaf1; }
 .row.f { border-left-color: #0f8a7a; } .row.m { border-left-color: #e0359e; }
-.row .nm { font-weight: 600; }
-.row .yr { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-.row .pl, .row .rel { color: var(--muted); font-size: 12.5px; }
+.row .nm { font-family: var(--font-display); font-weight: 600; font-size: var(--t-md); }
+.row .yr { font-size: var(--t-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.row .pl, .row .rel { color: var(--muted); font-size: var(--t-sm); }
 .row .marks { display: flex; gap: 5px; justify-content: flex-end; font-size: 14px; }
 .row .marks span { opacity: .85; }
 .head { display: grid; grid-template-columns: 40px minmax(180px, 1.4fr) 110px minmax(150px, 1.3fr) minmax(150px, 1fr) 76px; gap: 12px;
-  padding: 0 10px 0 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
-.legend { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  padding: 0 10px 0 10px; font-size: var(--t-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
+.legend { color: var(--muted); font-size: var(--t-sm); margin-top: 10px; line-height: 1.5; }
 .empty { padding: 30px; text-align: center; color: var(--muted); }
 @media (max-width: 760px) {
   .row, .head { grid-template-columns: 40px 1fr 70px; }
@@ -39,11 +40,8 @@ h1 { font-family: var(--font-display); font-weight: normal; font-size: 28px; mar
 </style>
 </head>
 <body>
-<header class="site-head">
-  <a class="brand" href="index.html">Hitchcock Family History</a>
-  <nav class="site-nav"><a href="index.html">Ask</a><a href="map.html">Map</a><a href="tree.html">Tree</a><a href="people.html" class="on">People</a><a href="about.html">About</a></nav>
-  <span class="spacer"></span><div id="viewer-slot"></div><div id="lock-slot"></div>
-</header>
+<header class="site-head" data-page="people"><div id="viewer-slot"></div><div id="lock-slot"></div></header>
+<script src="header.js"></script>
 <main>
   <div class="eyebrow">Everyone in the family on this site</div>
   <h1>People</h1>

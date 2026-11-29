@@ -58,7 +58,8 @@ const Family = (() => {
     const btn = slot.querySelector(".lock-btn"), pop = slot.querySelector(".lock-pop"), form = slot.querySelector("form"),
           input = slot.querySelector("input"), msg = slot.querySelector(".lock-msg"), text = slot.querySelector(".lock-text");
     const ui = () => {
-      btn.innerHTML = shown ? "&#x1F513; Living family shown" : "&#x1F512; Living family hidden";
+      btn.innerHTML = shown ? '&#x1F513;<span class="lk-t"> Living family shown</span>' : '&#x1F512;<span class="lk-t"> Living family hidden</span>';
+      btn.title = shown ? "Living family shown" : "Living family hidden: the family password shows them";
       btn.classList.toggle("open", shown);
       text.innerHTML = shown ? "Living family members are shown on this device."
         : "Living family members appear as &ldquo;Private&rdquo;. Enter the family password to show them on this device.";

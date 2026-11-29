@@ -139,32 +139,37 @@ const Viewer = (() => {
     if (document.getElementById("viewer-css")) return;
     const st = document.createElement("style"); st.id = "viewer-css";
     st.textContent = `
-.viewer { position: relative; margin-right: 8px; }
-.viewer-btn { font-family: 'SF Mono', Consolas, Menlo, monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #6b5d43;
-  background: none; border: 1px solid rgba(156,122,46,0.45); border-radius: 4px; padding: 3px 8px; cursor: pointer; max-width: 260px;
+.viewer { position: relative; }
+.viewer-btn { font: 13px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #65573d;
+  background: none; border: 1px solid rgba(156,122,46,0.45); border-radius: 999px; padding: 5px 11px; cursor: pointer; max-width: 260px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewer-btn:hover { background: rgba(255,255,255,0.6); }
+.viewer-btn .vic { display: none; }
+@media (max-width: 760px) { .viewer-btn { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; } .viewer-btn .vtx { display: none; } .viewer-btn .vic { display: block; } }
 .viewer-btn b { color: #2c2417; font-weight: 600; }
 .viewer-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: 330px; max-width: 92vw; background: #f5eeda;
   border: 1px solid rgba(156,122,46,0.5); border-radius: 6px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
   font: 13px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; color: #2c2417; text-align: left; }
 .viewer-pop.show { display: block; }
-.viewer-pop p { margin: 0 0 8px; line-height: 1.4; color: #6b5d43; font-size: 12px; }
+.viewer-pop p { margin: 0 0 8px; line-height: 1.4; color: #65573d; font-size: 13px; }
 .viewer-pop input { width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border: 1px solid rgba(156,122,46,0.5); border-radius: 4px; }
 .viewer-row { padding: 7px 0; border-bottom: 1px solid rgba(156,122,46,0.25); }
-.viewer-row .yrs { color: #6b5d43; font-size: 11.5px; }
+.viewer-row .yrs { color: #65573d; font-size: 12px; }
 .viewer-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.viewer-acts button, .viewer-pop .vlink { font: inherit; font-size: 11.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(156,122,46,0.5);
+.viewer-acts button, .viewer-pop .vlink { font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(156,122,46,0.5);
   background: rgba(255,255,255,0.6); cursor: pointer; color: #2c2417; }
 .viewer-acts button:hover { background: #fff; border-color: #9c3c2e; }
-.viewer-pop .vfoot { margin-top: 10px; font-size: 11.5px; }
+.viewer-pop .vfoot { margin-top: 10px; font-size: 12px; }
 .viewer-pop a { color: #9c3c2e; }`;
     document.head.appendChild(st);
   }
   function render() {
     if (!slot) return;
     const btn = slot.querySelector(".viewer-btn");
-    btn.innerHTML = `Viewing as <b>${esc(label())}</b> &#9662;`;
-    btn.title = "Who you are on this site: sets whose ancestors, tree and relationships every page shows";
+    btn.innerHTML = `<span class="vtx">Viewing as <b>${esc(label())}</b> &#9662;</span>` +
+      `<svg class="vic" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="6.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.2 17.5c.9-3.6 3.6-5.4 6.8-5.4s5.9 1.8 6.8 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    btn.title = `Viewing as ${label()}: whose ancestors, tree and relationships every page shows`;
+    btn.setAttribute("aria-label", `Viewing as ${label()}`);
   }
   function body(html) { slot.querySelector(".viewer-body").innerHTML = html; }
   function start() {
