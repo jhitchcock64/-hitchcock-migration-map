@@ -703,5 +703,6 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   `a { color: inherit }` would change the map's links, so the map doesn't load it).
 - Nothing under 12 px on Ask, People, About and the header. Still smaller, on purpose until their steps: the tree's
   cards (step 3) and the map's own panels and legend (step 4).
-- Phones (up to 760 px): name, search, Viewing as and lock (as icons) on one row, the sections on a second.
+- Phones (up to 820 px): name, search, Viewing as and lock (as icons) on one row, the sections on a second. Up to
+  1120 px Viewing as and the lock are icons too, and the search box shrinks before the name or sections do.
 - The tree is on a light background now (#f2ead7); its layout is unchanged until step 3.

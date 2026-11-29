@@ -145,7 +145,7 @@ const Viewer = (() => {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .viewer-btn:hover { background: rgba(255,255,255,0.6); }
 .viewer-btn .vic { display: none; }
-@media (max-width: 760px) { .viewer-btn { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; } .viewer-btn .vtx { display: none; } .viewer-btn .vic { display: block; } }
+@media (max-width: 1120px) { .viewer-btn { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; } .viewer-btn .vtx { display: none; } .viewer-btn .vic { display: block; } }
 .viewer-btn b { color: #2c2417; font-weight: 600; }
 .viewer-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: 330px; max-width: 92vw; background: #f5eeda;
   border: 1px solid rgba(156,122,46,0.5); border-radius: 6px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
