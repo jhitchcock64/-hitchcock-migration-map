@@ -248,7 +248,9 @@ def profile(pid):
     # a note that only says who descends from the person ("ancestor of <a cousin> (through his mother ...)") is
     # about the living, not about him: not published (James, 2026-10-02, the note on George Pardee Jr.)
     nts = [n for n in nts if not re.match(r'ancestors? of\b', n, re.I)]
-    if nts: pr['nt'] = list(dict.fromkeys(nts))
+    # the living get no research notes at all, even behind the password (James, 2026-11-29: the long notes on his own
+    # page "should not be there")
+    if nts and pid not in LIVING: pr['nt'] = list(dict.fromkeys(nts))
     srcs = []
     for s in sources_of(pid):
         if s not in src_index: src_index[s] = len(src_list); src_list.append(s)

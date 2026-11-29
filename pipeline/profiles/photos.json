@@ -573,6 +573,18 @@
   "original": "image(11).png",
   "source": "Google Photos album"
  },
+ "@I240023089395@": {
+  "crop": [
+   0.07,
+   0.36,
+   0.337,
+   0.611
+  ],
+  "file": "I240023089395.jpg",
+  "name": "Elizabeth Schneider",
+  "original": "Schneider_family_album_Elizabeth_Schwab_Wilhelmina_Wm_G_Charlotte.webp (genealogy-research/photo_originals)",
+  "source": "Family album photo shared by James (group portrait, standing at left, labelled \"Elizabeth Schwab\")"
+ },
  "@I240024525859@": {
   "crop": [
    0.18,

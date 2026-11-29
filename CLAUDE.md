@@ -734,3 +734,5 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   them into private_stories.js (STORIES_INDEX in the clear says who has any; PRIVATE_STORIES encrypted); it fails if
   any story text reaches a public file. Pages load and decrypt it only once unlocked (Profile.loadStories); while
   locked a profile with stories shows a one-line note.
+- The living get no research notes, even behind the password (James, 2026-11-29: the long notes on his own page
+  "should not be there"); build_profiles.py leaves `nt` out for them.
