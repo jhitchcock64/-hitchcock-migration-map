@@ -29,6 +29,13 @@ sys.path.insert(0, str(PROJECT)); sys.path.insert(0, str(HERE.parent / 'profiles
 import geocoder
 from privacy import LIVING_BORN_FROM
 from stories import STORIES
+# family stories: kept out of this public repository (James, 2026-11-29), in the private research folder,
+# genealogy-research/stories/anecdotes.py (HM_STORIES overrides the folder); published only encrypted (write_data_js.py)
+_stories_dir = os.environ.get('HM_STORIES') or str(HERE.parent.parent.parent / 'genealogy-research' / 'stories')
+if not os.path.exists(os.path.join(_stories_dir, 'anecdotes.py')):
+    raise SystemExit(f'family stories not found: {_stories_dir}/anecdotes.py (set HM_STORIES to its folder)')
+sys.path.insert(0, _stories_dir)
+from anecdotes import ANECDOTES
 from privacy import living_ids
 
 # portraits: pipeline/profiles/photos.json (pid -> {file in photos/, source, original}); web-sized
@@ -248,6 +255,9 @@ def profile(pid):
         srcs.append(src_index[s])
     pr['r'] = srcs
     if pid in STORIES: pr['st'] = STORIES[pid]
+    # family stories (anecdotes.py, approved by James 2026-11-24): never for the living
+    if pid in ANECDOTES and pid not in LIVING:
+        pr['an'] = [{k: a[k] for k in ('text', 'source', 'url') if a.get(k)} for a in ANECDOTES[pid]]
     if pid in PHOTOS and pid not in LIVING:
         ph = PHOTOS[pid]
         if not (PHOTO_DIR / ph['file']).exists(): raise SystemExit(f"photos.json names a missing file: {ph['file']}")
@@ -266,6 +276,8 @@ def main():
     if missing: raise SystemExit(f'photos.json names people not on the map: {missing}')
     missing = [pid for pid in STORIES if pid not in P]
     if missing: raise SystemExit(f'stories.py names people not on the map: {missing}')
+    missing = [pid for pid in ANECDOTES if pid not in P]
+    if missing: raise SystemExit(f'anecdotes.py names people not on the map: {missing}')
     OUT.write_text(json.dumps({'sources': src_list, 'people': people}, separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
     n_lv = sum(1 for p in people.values() for f in p['f'] for c in f['k'] + ([f['sp']] if 'sp' in f else []) if c.get('lv'))
     print(f'{len(people)} profiles, {len(src_list)} distinct record titles, {len(STORIES)} written stories, '

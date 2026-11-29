@@ -53,13 +53,14 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: var(--t-2xl)
     <select id="sort" aria-label="Sort"><option value="gen">By generation</option><option value="name">By surname</option><option value="born">By birth year</option></select>
     <label><input type="checkbox" id="photo"> with a photo</label>
     <label><input type="checkbox" id="story"> with a story</label>
+    <label title="A life story from the family's research, shown with the family password"><input type="checkbox" id="bio"> with research</label>
     <label><input type="checkbox" id="served"> served</label>
     <label><input type="checkbox" id="events"> in a notable event</label>
     <span class="count" id="count"></span>
   </div>
   <div class="head"><span></span><span>Name</span><span>Years</span><span class="pl">Born</span><span class="rel">Relationship</span><span class="marks"></span></div>
   <div class="list" id="list"></div>
-  <p class="legend">&#x1F4F7; photo &middot; &#x270E; written life story &middot; &#x2694; military service &middot; &#x2605; part of a notable event on the map (a landing, an arrival in America, a moment in history) &middot; colour: father's side (teal) or mother's side (rose)</p>
+  <p class="legend">&#x1F4F7; photo &middot; &#x270E; written life story &middot; &#x1F4D6; life story from the family's research (shown with the family password) &middot; &#x2694; military service &middot; &#x2605; part of a notable event on the map (a landing, an arrival in America, a moment in history) &middot; colour: father's side (teal) or mother's side (rose)</p>
 </main>
 <script>
 // The data: data.js (the core map), or data_ext.js (the core plus cousins and their other lines; extset.py)
@@ -73,9 +74,11 @@ h1 { font-family: var(--font-display); font-weight: 600; font-size: var(--t-2xl)
 </script>
 <script src="viewer.js"></script>
 <script>document.write('<script src="' + (window.HM_EXT ? "profiles_ext.js" : "profiles.js") + '"><\/script>');</script>
+<script src="bios_index.js"></script>
 <script src="site.js"></script>
 <script>
 const P = GRAPH.people;
+const BIOS = new Set(typeof BIOS_INDEX !== "undefined" ? Object.keys(BIOS_INDEX) : []);
 let ROOT = Viewer.mapId();
 // relationships, sides and the generation order are counted from the site-wide "Viewing as" person (viewer.js),
 // or from #from=<id> in the address; OFF = generations from the viewer up to ROOT when they aren't ROOT themselves
@@ -97,7 +100,7 @@ function prepare() {
              born: pr.b[1] || p.bplace || "", died: pr.d[1] || "",
              rel: pid === ROOT ? (yours() && OFF ? Family.relation(OFF, pid) : "") : g != null ? Family.relation(g + (yours() ? OFF : 0), pid) : ROOT === GRAPH.james_id && GRAPH.sibling_ids.includes(pid) ? "aunt or uncle" : "",
              anc: g != null,
-             photo: !!pr.ph, story: !!pr.st, served: !!MILITARY[pid], events: inEvent.has(pid), ph: pr.ph && pr.ph[0] };
+             photo: !!pr.ph, story: !!pr.st, bio: BIOS.has(pid), served: !!MILITARY[pid], events: inEvent.has(pid), ph: pr.ph && pr.ph[0] };
   });
   const living = Object.values(P).filter(p => p.name === "Private").length;
   const home = GRAPH.james_id, who = P[home].name === "Private" ? "the family's" : Family.firstName(home) + "'s";
@@ -110,7 +113,7 @@ function draw() {
   const want = id => document.getElementById(id).checked;
   const only = document.getElementById("only").checked;
   let r = rows.filter(x => (!only || x.anc) && (!q || x.name.toLowerCase().includes(q) || x.born.toLowerCase().includes(q) || x.died.toLowerCase().includes(q))
-    && (!side || x.side === side) && (!want("photo") || x.photo) && (!want("story") || x.story) && (!want("served") || x.served) && (!want("events") || x.events));
+    && (!side || x.side === side) && (!want("photo") || x.photo) && (!want("story") || x.story) && (!want("bio") || x.bio) && (!want("served") || x.served) && (!want("events") || x.events));
   const cmp = { gen: (a, b) => (a.g ?? 0.5) - (b.g ?? 0.5) || a.by - b.by, name: (a, b) => a.surname.localeCompare(b.surname) || a.name.localeCompare(b.name),
                 born: (a, b) => a.by - b.by }[sort];
   r.sort(cmp);
@@ -120,7 +123,7 @@ function draw() {
     ${x.ph ? `<img class="avatar" loading="lazy" src="${E(x.ph)}" alt="">` : `<span class="avatar none">${E(x.name[0])}</span>`}
     <span class="nm">${E(x.name)}</span><span class="yr">${E(x.years)}</span><span class="pl">${E(x.born)}</span>
     <span class="rel">${x.rel ? E((x.g != null ? root : "") + x.rel) : x.pid === ROOT ? (yours() ? "you" : "(viewing from here)") : ""}</span>
-    <span class="marks">${x.photo ? "<span title='photo'>&#x1F4F7;</span>" : ""}${x.story ? "<span title='life story'>&#x270E;</span>" : ""}${x.served ? "<span title='military service'>&#x2694;</span>" : ""}${x.events ? "<span title='notable event'>&#x2605;</span>" : ""}</span></a>`).join("")
+    <span class="marks">${x.photo ? "<span title='photo'>&#x1F4F7;</span>" : ""}${x.story ? "<span title='life story'>&#x270E;</span>" : ""}${x.bio ? "<span title='life story from the family's research (shown with the family password)'>&#x1F4D6;</span>" : ""}${x.served ? "<span title='military service'>&#x2694;</span>" : ""}${x.events ? "<span title='notable event'>&#x2605;</span>" : ""}</span></a>`).join("")
     : `<div class="empty">No one matches.</div>`;
   // the living's portraits, once unlocked
   if (Family.shown) for (const el of document.querySelectorAll(".row .avatar.none")) {
@@ -128,7 +131,7 @@ function draw() {
     Family.photo(pid).then(u => { if (u) { const i = document.createElement("img"); i.className = "avatar"; i.src = u; el.replaceWith(i); } });
   }
 }
-for (const id of ["q", "side", "sort", "photo", "story", "served", "events", "only"]) document.getElementById(id).addEventListener("input", draw);
+for (const id of ["q", "side", "sort", "photo", "story", "bio", "served", "events", "only"]) document.getElementById(id).addEventListener("input", draw);
 Family.mountLock("lock-slot");
 Viewer.mount("viewer-slot");
 Family.onChange(() => Viewer.refresh());

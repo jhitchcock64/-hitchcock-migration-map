@@ -49,6 +49,17 @@ body { display:flex; flex-direction:column; height:100vh; }
 #profile .pf-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted, #6b5a3e); margin-bottom:5px; }
 #profile .pf-title { font-family:var(--font-display); font-size:16px; margin:0 0 6px; }
 #profile .pf-story p { margin:0 0 8px; }
+#profile .pf-anec p { margin:0 0 10px; }
+#profile .pf-anec .pf-src { display:block; font-size:11px; color:var(--muted, #6b5a3e); margin-top:2px; }
+#profile .pf-anec .pf-src a { color:inherit; }
+#profile .pf-bio p { margin:0 0 9px; line-height:1.5; }
+#profile .pf-bio p.lead { font-weight:600; }
+#profile .pf-bio h4 { font-family:var(--font-display); font-weight:normal; font-size:16px; margin:14px 0 5px; border-bottom:1px solid rgba(156,122,46,0.25); padding-bottom:2px; }
+#profile .pf-bio sup { font-size:9px; line-height:0; margin-left:1px; }
+#profile .pf-bio sup a, #profile .pf-bio sup span { color:#9c3c2e; text-decoration:none; }
+#profile .pf-bio details { font-size:11.5px; color:var(--muted, #6b5a3e); margin-top:4px; }
+#profile .pf-bio ol { margin:4px 0 0; padding-left:20px; }
+#profile .pf-bio ol a { color:inherit; }
 #profile .pf-auto { font-size:11px; color:var(--muted, #6b5a3e); font-style:italic; }
 #profile .pf-note { font-size:12px; color:var(--muted, #6b5a3e); border-left:2px solid rgba(156,122,46,0.35); padding-left:8px; margin:6px 0; }
 #profile dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:0; font-size:13px; }
@@ -2306,7 +2317,9 @@ let PROFILES_LOADED = null, PRIVATE_PROFILES = {}, PRIVATE_PFAM = {}, PRIVATE_PS
 function loadProfiles() {
   if (!PROFILES_LOADED) PROFILES_LOADED = new Promise((ok, fail) => {
     const s = document.createElement("script"); s.src = window.HM_EXT ? "profiles_ext.js" : "profiles.js"; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
-  });
+  }).then(() => new Promise(ok => {                     // who has a research bio (bios_index.js; the bios are encrypted)
+    const s = document.createElement("script"); s.src = "bios_index.js"; s.onload = ok; s.onerror = ok; document.head.appendChild(s);
+  }));
   return PROFILES_LOADED;
 }
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -2370,6 +2383,30 @@ async function privatePhoto(pid) {
   });
   const shots = await PRIVATE_SHOTS;
   return shots[pid] ? "data:image/jpeg;base64," + shots[pid] : null;
+}
+// the research bios (pipeline/project/write_bios_js.py), encrypted; loaded once unlocked, one shard at a time
+const BIO_SHARDS = {};
+async function privateBio(pid) {
+  if (!familyKM || typeof BIOS_INDEX === "undefined" || !(pid in BIOS_INDEX)) return null;
+  const k = BIOS_INDEX[pid];
+  if (!BIO_SHARDS[k]) BIO_SHARDS[k] = new Promise(ok => {      // bios/NN.js: about 1/64 of them, encrypted
+    const s = document.createElement("script"); s.src = "bios/" + String(k).padStart(2, "0") + ".js";
+    s.onload = () => openPrivate(familyKM, (window.BIOS_SHARD || {})[k] || null).then(d => ok(d || {})).catch(() => ok({}));
+    s.onerror = () => ok({}); document.head.appendChild(s);
+  });
+  return (await BIO_SHARDS[k])[pid] || null;
+}
+function bioHTML(b) {
+  const S = b.s || [];
+  const mark = n => { const s = S[n - 1]; if (!s) return ""; return /^https:\/\//.test(s[1])
+    ? `<a href="${esc(s[1])}" target="_blank" rel="noopener" title="${esc(s[0])}">${n}</a>` : `<span title="${esc(s[0])}">${n}</span>`; };
+  // a run of markers [2] [3] [4] becomes one superscript "2, 3, 4", each number its own link
+  const para = t => `<p>${esc(t).replace(/(?:\s*\[\d+\])+/g, m => `<sup>${m.match(/\d+/g).map(n => mark(+n)).filter(Boolean).join(", ")}</sup>`)}</p>`;
+  // a summary in bold, then the paragraphs; "## Heading" entries are short headings (bios.py)
+  return (b.l ? para(b.l).replace("<p>", '<p class="lead">') : "") +
+    b.p.map(t => t.startsWith("## ") ? `<h4>${esc(t.slice(3))}</h4>` : para(t)).join("") + (S.length ? `<details><summary>Sources (${S.length})</summary><ol>` + S.map(([t, u]) =>
+    `<li>${/^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t)}</li>`).join("") + `</ol></details>` : "") +
+    `<div class="pf-auto">From the family's research${b.w ? ", " + new Date(b.w + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : ""}. Shown with the family password.</div>`;
 }
 function profileOf(pid) {
   const pr = PRIVATE_PROFILES[pid] || (typeof PROFILES !== "undefined" && PROFILES.people[pid]);
@@ -2439,10 +2476,21 @@ async function openProfile(pid) {
   if (pr.bu) facts.push(["Buried", esc(pr.bu)]);
   for (const e of (MIL_DATA[pid] || [])) facts.push(["Served", esc(e.war) + (e.unit ? "<br>" + esc(e.unit) : "")]);
   if (facts.length) H.push(`<div class="pf-sec"><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>`);
-  // story
-  if (pr.st) H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">Life story</div><div class="pf-title">${esc(pr.st.title)}</div>` +
+  // the research bio (with the family password); without it, a note that there is one
+  const bio = await privateBio(pid);
+  const bioSec = title => `<div class="pf-sec pf-bio"><div class="pf-eyebrow">${title}</div>${bioHTML(bio)}</div>`;
+  // story: the hand-written one, else the research bio, else a summary from the facts
+  if (bio && !pr.st) H.push(bioSec("Life story"));
+  else if (pr.st) H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">Life story</div><div class="pf-title">${esc(pr.st.title)}</div>` +
     pr.st.text.map(x => `<p>${esc(x)}</p>`).join("") + (pr.st.note ? `<div class="pf-note">${esc(pr.st.note)}</div>` : "") + `</div>`);
   else H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">In brief</div><p>${esc(autoSummary(pid, pr))}</p><div class="pf-auto">Written from the tree's facts.</div></div>`);
+  if (bio && pr.st) H.push(bioSec("From the family's research"));
+  if (!bio && !familyKM && typeof BIOS_INDEX !== "undefined" && pid in BIOS_INDEX)
+    H.push(`<div class="pf-note">A fuller life story from the family's research is shown with the family password (the lock at the top right).</div>`);
+  // family stories (pipeline/profiles/anecdotes.py): attributed anecdotes, each with its source
+  if (pr.an && pr.an.length) H.push(`<div class="pf-sec pf-anec"><div class="pf-eyebrow">Family stories</div>` +
+    pr.an.map(a => `<p>${esc(a.text)}<span class="pf-src">${/^https:\/\//.test(a.url || "") ?
+      `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a>` : esc(a.source)}</span></p>`).join("") + `</div>`);
   for (const n of pr.nt || []) H.push(`<div class="pf-note">Research note: ${esc(n)}</div>`);
   // timeline
   const KIND = { born: "Born", lived: "Lived in", married: "Married", died: "Died", buried: "Buried", military: "Military record" };
@@ -2557,6 +2605,8 @@ function showFamily(d) {
   go();
   lockUI();
   Viewer.refresh();
+  const open = location.hash.match(/^#p=(.+)$/);                  // an open profile gains what the password shows
+  if (open && profileEl.classList.contains("open")) openProfile(decodeURIComponent(open[1]));
 }
 function lockUI() {
   const btn = document.getElementById("lock-btn");
