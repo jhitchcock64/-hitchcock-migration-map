@@ -50,7 +50,10 @@ map.html                   the map page: inline CSS and JS; MapLibre GL + data.j
 relatives.js               everyone in the GEDCOM (~16k): names, years, family links; the living encrypted (stage 12)
 tree.html                  interactive pedigree (d3), rooted at anyone (#root=<id>), generations opened one at a time;
                            birth parents by default, with a switch where GRAPH has psets (below)
-people.html                searchable directory of everyone, filters (side, photo, story, served, in history)
+people.html                searchable directory of everyone, filters (side, photo, story, research, served, in history)
+person.html                one person's page (#p=<id>), for anyone in the GEDCOM: the story, facts, family (step 2)
+profile.js                 the profile pieces (summary, bio, facts, timeline, service, family), shared by person.html and
+                           the map's profile panel
 about.html                 the home page: what the site is, numbers, stories, how to use it, sources, privacy
 site.js, site.css          shared by tree/people/about: the family-password lock (same remembered key as the
                            map), the living's details and portraits, helpers; each page loads data.js + profiles.js
@@ -79,6 +82,7 @@ tools/check_page.py        headless smoke test (key people, errors, counts, rout
 tools/profile_gestures.py  frame-time profile under real wheel/drag gestures (any page)
 tools/profile_page.py      internals profile of the pre-MapLibre renderer (legacy.html only)
 tools/check_ext.py         smoke test of the extended data: the site viewed as a cousin (see "Cousins' maps")
+tools/check_person.py      smoke test of person.html: kinds of people, privacy while locked, links, search, phone
 tools/check_ask.py         runs every question in tools/ask_questions.txt through the Ask page and sorts the answers
                            (answered / which-one / not found / not understood); HM_PASSPHRASE set = asks as James
 tools/compare_views.py     pixel comparison of two versions at identical views
@@ -706,3 +710,27 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
 - Phones (up to 820 px): name, search, Viewing as and lock (as icons) on one row, the sections on a second. Up to
   1120 px Viewing as and the lock are icons too, and the search box shrinks before the name or sections do.
 - The tree is on a light background now (#f2ead7); its layout is unchanged until step 3.
+
+## Person pages (step 2a of the redesign, 2026-11-29)
+
+- person.html#p=<id>: a page for anyone in the GEDCOM. People on the map get the full page from profile.js (the same
+  pieces as the map's panel: the hand-written story, the research bio once unlocked or a note while locked, the
+  summary from the facts, family stories, notes, timeline, service, moments in history, records; facts and family in
+  the side box). Anyone else gets a short page from relatives.js via ask.js (`Ask.person`): names, years, parents,
+  spouses, children. The living show only "Private" while locked (tools/check_person.py checks all of them on the map
+  and 60 off it).
+- The relationship line comes from the Ask engine (`Ask.relationTo`: cousins, in-laws, "removed"), counted from the
+  "Viewing as" person, else plain ("Great-grandfather") as People says it.
+- Every profile link now opens person.html: People, the tree's panel ("Open their page"), Ask's answers (everyone,
+  not only people on the map), About's and the Ask page's portraits, and "Find a person" in the header, which searches
+  the whole tree (relatives.js loads on the first keystroke; people on the map first). The map's panel stays, with a
+  "Full page" button; links inside the map still open the panel. Step 2b: the map's short card, the small life map,
+  old map.html#p= links forwarded.
+- Off-map children and siblings in the side box are linked by matching name and years against relatives.js.
+- The 10 pilot research bios went live the same day (commit 47cc482). One family story was removed: a Senate staff
+  card filed under Mary Gene "Jean" Baskett belongs to her living daughter (James); the writer's leak check caught it.
+- Family stories are shown only with the family password (James, 2026-11-29; they were public for about an hour, and
+  remain in git history from commit 47cc482). write_data_js.py takes `an` out of the public profiles and encrypts
+  them into private_stories.js (STORIES_INDEX in the clear says who has any; PRIVATE_STORIES encrypted); it fails if
+  any story text reaches a public file. Pages load and decrypt it only once unlocked (Profile.loadStories); while
+  locked a profile with stories shows a one-line note.

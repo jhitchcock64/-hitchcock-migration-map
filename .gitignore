@@ -15,3 +15,6 @@ pipeline/basemap/cache/
 
 # living people's portraits: published only encrypted (private_photos.js)
 photos_private/
+
+# family stories: private (James, 2026-11-29); they live in genealogy-research/stories/, published only encrypted
+pipeline/profiles/anecdotes.py

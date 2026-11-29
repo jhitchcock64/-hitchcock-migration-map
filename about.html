@@ -165,7 +165,7 @@ function draw() {
   const faces = shuffle(Object.entries(PROFILES.people).filter(([id, p]) => p.ph && P[id] && P[id].name !== "Private")).slice(0, 14)
     .sort((a, b) => (+Family.yearOf(a[1].b[0]) || 3000) - (+Family.yearOf(b[1].b[0]) || 3000));
   document.getElementById("faces").innerHTML = faces
-    .map(([id, p]) => `<a href="map.html#p=${encodeURIComponent(id)}" title="${E(P[id].name)}"><img src="${E(p.ph[0])}" alt="${E(P[id].name)}" loading="lazy"></a>`).join("");
+    .map(([id, p]) => `<a href="person.html#p=${encodeURIComponent(id)}" title="${E(P[id].name)}"><img src="${E(p.ph[0])}" alt="${E(P[id].name)}" loading="lazy"></a>`).join("");
 }
 Family.mountLock("lock-slot");
 Viewer.mount("viewer-slot");

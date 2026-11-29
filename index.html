@@ -140,7 +140,7 @@ Ask.mount();
   for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
   document.getElementById("wall").innerHTML = ids.slice(0, 16).map(function (id) {
     var n = Family.esc(GRAPH.people[id].name);
-    return '<a href="map.html#p=' + encodeURIComponent(id) + '" title="' + n + '"><img src="' + Family.esc(P[id].ph[0]) + '" alt="' + n + '" loading="lazy"></a>';
+    return '<a href="person.html#p=' + encodeURIComponent(id) + '" title="' + n + '"><img src="' + Family.esc(P[id].ph[0]) + '" alt="' + n + '" loading="lazy"></a>';
   }).join("");
 })();
 </script>

@@ -226,12 +226,12 @@ const Ask = (() => {
   }
 
   // ---------------------------------------------------------------- answers
-  const link = k => onMap(k) ? `<a href="map.html#p=${encodeURIComponent(pid(k))}">${E(name(k))}</a>` : E(name(k));
+  const link = k => R.n[k] ? `<a href="person.html#p=${encodeURIComponent(pid(k))}">${E(name(k))}</a>` : E(name(k));   // everyone has a page (2026-11-29)
   const who = k => `${link(k)}${yrs(k) ? ` <span class="yrs">(${E(yrs(k))})</span>` : ""}`;
   function actions(k) {
     if (!onMap(k)) return "";
     const p = encodeURIComponent(pid(k));
-    return `<div class="acts"><a class="btn solid" href="map.html#p=${p}">Profile</a><a class="btn" href="map.html?life=${p}">Life journey</a>` +
+    return `<div class="acts"><a class="btn solid" href="person.html#p=${p}">Their page</a><a class="btn" href="map.html?life=${p}">Life journey</a>` +
       `<a class="btn" href="map.html?target=${p}">Family journey</a><a class="btn" href="tree.html#root=${p}">Tree</a></div>`;
   }
   const card = (head, body = "", k = null) => `<div class="answer"><h2>${head}</h2>${body}${k != null ? actions(k) : ""}</div>`;
@@ -742,7 +742,7 @@ const Ask = (() => {
   }
   function faces(rows) {
     const ph = rows.map(k => [k, prof(k)]).filter(([, p]) => p && p.ph);
-    return ph.length ? `<div class="photos small">${ph.slice(0, 16).map(([k, p]) => `<a href="map.html#p=${encodeURIComponent(pid(k))}" title="${E(name(k))}"><img src="${E(p.ph[0])}" alt="${E(name(k))}"></a>`).join("")}</div>` : "";
+    return ph.length ? `<div class="photos small">${ph.slice(0, 16).map(([k, p]) => `<a href="person.html#p=${encodeURIComponent(pid(k))}" title="${E(name(k))}"><img src="${E(p.ph[0])}" alt="${E(name(k))}"></a>`).join("")}</div>` : "";
   }
   function descendants(k) {
     const out = []; let fr = [k], seen = new Set([k]);
@@ -1430,5 +1430,34 @@ const Ask = (() => {
     try { return await answer(q); } finally { resolve = saved; }
   }
 
-  return { mount, answer, load, setMe };
+  // the person page (person.html): how someone is related to whoever is viewing ("your 3rd great-grandfather"),
+  // or, before anyone has said who they are, to the person the site starts from. "" when there's no connection.
+  async function relationTo(p) {
+    await load();
+    const t = at.get(p);
+    if (t == null) return "";
+    let A = upMe(), whose = "your";
+    if (!A) {
+      const r0 = at.get(GRAPH.james_id);
+      if (r0 == null) return "";
+      A = up(r0); whose = rootName() ? rootName() + "’s" : "the family’s";
+    }
+    if (A.get(t) && A.get(t).d === 0 && !A.has(ME)) return whose === "your" ? "you" : "";
+    const r = relate(A, t, whose);
+    if (!r) return "";
+    if (r.kind === "blood") return (whose === "the family’s" ? "" : whose + " ") + r.text;   // as People says it: "great-grandfather"
+    if (r.kind === "chain") return "connected by marriage";
+    return r.text;
+  }
+  // someone in relatives.js (everyone in the GEDCOM), for the person page of anyone not on the map:
+  // name, years, sex, and parents, spouses and children as {p, name, yrs}; null if not in the tree
+  async function person(p) {
+    await load();
+    const k = at.get(p);
+    if (k == null) return null;
+    const one = x => ({ p: pid(x), name: name(x), yrs: yrs(x) });
+    return { p, name: name(k), yrs: yrs(k), b: R.b[k], d: R.d[k], sex: sexOf(k),
+             parents: [R.f[k], R.m[k]].filter(x => x >= 0).map(one), spouses: spouses[k].map(one), children: kids[k].map(one) };
+  }
+  return { mount, answer, load, setMe, relationTo, person };
 })();

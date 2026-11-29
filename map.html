@@ -532,6 +532,7 @@ svg#overlay-svg .interactive { pointer-events:auto; }
 })();
 </script>
 <script src="viewer.js"></script>
+<script src="profile.js"></script>
 <script>
 ROUTES.forEach((r,i)=>{ r._i = i; });
 PLACES.forEach((p,i)=>{ p._i = i; });
@@ -2344,14 +2345,6 @@ function closeProfile() {
   profileEl.classList.remove("open");
   if (location.hash.startsWith("#p=")) history.replaceState(null, "", location.pathname + location.search);
 }
-const MONTHS = { Jan: "January", Feb: "February", Mar: "March", Apr: "April", Jun: "June", Jul: "July", Aug: "August",
-                 Sep: "September", Sept: "September", Oct: "October", Nov: "November", Dec: "December" };
-const longDate = d => (d || "").replace(/\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b\.?/g, m => MONTHS[m.replace(".", "")] || m);
-function when(d) {        // "on 1 May 1761", "about 1783", "in 1790", "in June 1848"
-  d = longDate(d); if (!d) return "";
-  if (/^(about|before|after|between)\b/i.test(d)) return d;
-  return /^\d{1,2} /.test(d) ? "on " + d : "in " + d;
-}
 function childrenOf(pid) {
   if (!childrenOf.map) {
     childrenOf.map = new Map();
@@ -2384,30 +2377,6 @@ async function privatePhoto(pid) {
   const shots = await PRIVATE_SHOTS;
   return shots[pid] ? "data:image/jpeg;base64," + shots[pid] : null;
 }
-// the research bios (pipeline/project/write_bios_js.py), encrypted; loaded once unlocked, one shard at a time
-const BIO_SHARDS = {};
-async function privateBio(pid) {
-  if (!familyKM || typeof BIOS_INDEX === "undefined" || !(pid in BIOS_INDEX)) return null;
-  const k = BIOS_INDEX[pid];
-  if (!BIO_SHARDS[k]) BIO_SHARDS[k] = new Promise(ok => {      // bios/NN.js: about 1/64 of them, encrypted
-    const s = document.createElement("script"); s.src = "bios/" + String(k).padStart(2, "0") + ".js";
-    s.onload = () => openPrivate(familyKM, (window.BIOS_SHARD || {})[k] || null).then(d => ok(d || {})).catch(() => ok({}));
-    s.onerror = () => ok({}); document.head.appendChild(s);
-  });
-  return (await BIO_SHARDS[k])[pid] || null;
-}
-function bioHTML(b) {
-  const S = b.s || [];
-  const mark = n => { const s = S[n - 1]; if (!s) return ""; return /^https:\/\//.test(s[1])
-    ? `<a href="${esc(s[1])}" target="_blank" rel="noopener" title="${esc(s[0])}">${n}</a>` : `<span title="${esc(s[0])}">${n}</span>`; };
-  // a run of markers [2] [3] [4] becomes one superscript "2, 3, 4", each number its own link
-  const para = t => `<p>${esc(t).replace(/(?:\s*\[\d+\])+/g, m => `<sup>${m.match(/\d+/g).map(n => mark(+n)).filter(Boolean).join(", ")}</sup>`)}</p>`;
-  // a summary in bold, then the paragraphs; "## Heading" entries are short headings (bios.py)
-  return (b.l ? para(b.l).replace("<p>", '<p class="lead">') : "") +
-    b.p.map(t => t.startsWith("## ") ? `<h4>${esc(t.slice(3))}</h4>` : para(t)).join("") + (S.length ? `<details><summary>Sources (${S.length})</summary><ol>` + S.map(([t, u]) =>
-    `<li>${/^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t)}</li>`).join("") + `</ol></details>` : "") +
-    `<div class="pf-auto">From the family's research${b.w ? ", " + new Date(b.w + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : ""}. Shown with the family password.</div>`;
-}
 function profileOf(pid) {
   const pr = PRIVATE_PROFILES[pid] || (typeof PROFILES !== "undefined" && PROFILES.people[pid]);
   if (!pr) return null;
@@ -2415,32 +2384,6 @@ function profileOf(pid) {
   if (PRIVATE_PFAM[pid]) o.f = PRIVATE_PFAM[pid];
   if (PRIVATE_PSIB[pid]) o.sb = PRIVATE_PSIB[pid];
   return o;
-}
-// the summary for anyone without a written story, from the facts
-function autoSummary(pid, pr) {
-  const g = GRAPH.people[pid] || {}, nick = (g.name || "").match(/"([^"]+)"/);
-  const first = nick ? nick[1] : (g.name || "").replace(/^(Dr|Rev|Capt|Col)\.? /, "").split(" ")[0];   // "Jean", not Mary (James)
-  const sex = NB.sex[pid], He = sex === "F" ? "She" : sex === "M" ? "He" : first, his = sex === "F" ? "her" : "his";
-  const out = [];
-  const par = (g.parents || []).map(id => (GRAPH.people[id] || {}).name).filter(n => n && n !== "Private");
-  if (pr.b[0] || pr.b[1]) out.push(`${first} was born ${[when(pr.b[0]), pr.b[1] ? "in " + pr.b[1] : ""].filter(Boolean).join(" ")}` +
-    (par.length ? `, the ${sex === "F" ? "daughter" : sex === "M" ? "son" : "child"} of ${par.join(" and ")}.` : "."));
-  let kids = 0;
-  for (const f of pr.f) {
-    kids += f.k.length;
-    if (f.sp && !f.sp.lv) out.push(`${He} married ${f.sp.n}${f.m && f.m[0] ? " " + when(f.m[0]) : ""}${f.m && f.m[1] ? " in " + f.m[1] : ""}.`);
-  }
-  if (kids) out.push(`The tree records ${kids} ${kids === 1 ? "child" : "children"}.`);
-  const lived = [];
-  for (const r of pr.t) if (r[2] === "lived" && r[3] && !lived.some(x => x[0] === r[3])) lived.push([r[3], r[1]]);
-  if (lived.length > 1) {
-    const L = lived.slice(0, 5).map(([pl, y]) => `${pl} (${y})`);
-    out.push(`The records place ${sex === "F" ? "her" : sex === "M" ? "him" : first} in ${L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.length - 1] : L[0]}${lived.length > 5 ? ", among other places" : ""}.`);
-  }
-  for (const e of (MIL_DATA[pid] || [])) out.push(`${He} served in the ${e.war.replace(/, \d.*$/, "")}${e.unit ? " (" + e.unit.split(";")[0] + ")" : ""}.`);
-  if (pr.d[0] || pr.d[1]) out.push(`${He} died ${[when(pr.d[0]), pr.d[1] ? "in " + pr.d[1] : ""].filter(Boolean).join(" ")}` +
-    (pr.bu ? ` and was buried at ${pr.bu}.` : "."));
-  return out.join(" ");
 }
 async function openProfile(pid) {
   if (!GRAPH.people[pid]) return;
@@ -2457,8 +2400,7 @@ async function openProfile(pid) {
   try { await loadProfiles(); } catch (e) { box.innerHTML = "<p>The profiles couldn't be loaded.</p>"; return; }
   const pr = profileOf(pid);
   if (!pr) { box.innerHTML = `<h2>${esc(g.name)}</h2><p>No profile.</p>`; return; }
-  const sex = NB.sex[pid], his = sex === "F" ? "her" : sex === "M" ? "his" : "their";
-  const yrs = [pr.b[0] && pr.b[0].match(/\d{4}/), pr.d[0] && pr.d[0].match(/\d{4}/)].map(m => m ? m[0] : "");
+  const yrs = Profile.years(pr);
   const rel = pid === CURRENT_TARGET ? "" : relationOf(pid);
   const H = [];
   const pv = pr.ph ? null : await privatePhoto(pid);
@@ -2467,68 +2409,15 @@ async function openProfile(pid) {
   H.push(`<div class="pf-head"><div class="pf-photo${photo ? " has" : ""}">${photo || `<div><svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="12" fill="currentColor"/><path d="M8 60c2-14 12-22 24-22s22 8 24 22z" fill="currentColor"/></svg>No photo yet</div>`}</div>
     <div><h2>${esc(g.name)}</h2><div class="pf-years">${yrs[0] || "?"} &ndash; ${yrs[1] || (g.name === "Private" || familyShown && PRIVATE_PROFILES[pid] ? "" : "?")}</div>
     ${rel ? `<div class="pf-rel">${esc(rel.charAt(0).toUpperCase() + rel.slice(1))}</div>` : ""}</div></div>`);
-  H.push(`<div class="pf-btns"><button class="solid" data-act="life">Life journey</button><button data-act="family">Family journey</button><a class="pf-tree" href="tree.html${window.HM_EXT ? "?ext=1" : ""}#root=${encodeURIComponent(pid)}">View on tree</a></div>`);
-  // facts
-  const facts = [];
-  if (pr.b[0] || pr.b[1]) facts.push(["Born", [longDate(pr.b[0]), pr.b[1]].filter(Boolean).join("<br>")]);
-  for (const f of pr.f) if (f.sp && !f.sp.lv) facts.push(["Married", [f.m && longDate(f.m[0]), f.sp.i ? personLink(f.sp.i, f.sp.n) : esc(f.sp.n), f.m && f.m[1]].filter(Boolean).join(", ")]);
-  if (pr.d[0] || pr.d[1]) facts.push(["Died", [longDate(pr.d[0]), pr.d[1]].filter(Boolean).join("<br>")]);
-  if (pr.bu) facts.push(["Buried", esc(pr.bu)]);
-  for (const e of (MIL_DATA[pid] || [])) facts.push(["Served", esc(e.war) + (e.unit ? "<br>" + esc(e.unit) : "")]);
-  if (facts.length) H.push(`<div class="pf-sec"><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>`);
-  // the research bio (with the family password); without it, a note that there is one
-  const bio = await privateBio(pid);
-  const bioSec = title => `<div class="pf-sec pf-bio"><div class="pf-eyebrow">${title}</div>${bioHTML(bio)}</div>`;
-  // story: the hand-written one, else the research bio, else a summary from the facts
-  if (bio && !pr.st) H.push(bioSec("Life story"));
-  else if (pr.st) H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">Life story</div><div class="pf-title">${esc(pr.st.title)}</div>` +
-    pr.st.text.map(x => `<p>${esc(x)}</p>`).join("") + (pr.st.note ? `<div class="pf-note">${esc(pr.st.note)}</div>` : "") + `</div>`);
-  else H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">In brief</div><p>${esc(autoSummary(pid, pr))}</p><div class="pf-auto">Written from the tree's facts.</div></div>`);
-  if (bio && pr.st) H.push(bioSec("From the family's research"));
-  if (!bio && !familyKM && typeof BIOS_INDEX !== "undefined" && pid in BIOS_INDEX)
-    H.push(`<div class="pf-note">A fuller life story from the family's research is shown with the family password (the lock at the top right).</div>`);
-  // family stories (pipeline/profiles/anecdotes.py): attributed anecdotes, each with its source
-  if (pr.an && pr.an.length) H.push(`<div class="pf-sec pf-anec"><div class="pf-eyebrow">Family stories</div>` +
-    pr.an.map(a => `<p>${esc(a.text)}<span class="pf-src">${/^https:\/\//.test(a.url || "") ?
-      `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a>` : esc(a.source)}</span></p>`).join("") + `</div>`);
-  for (const n of pr.nt || []) H.push(`<div class="pf-note">Research note: ${esc(n)}</div>`);
-  // timeline
-  const KIND = { born: "Born", lived: "Lived in", married: "Married", died: "Died", buried: "Buried", military: "Military record" };
-  if (pr.t.length) H.push(`<div class="pf-sec"><div class="pf-eyebrow">Timeline</div><ul class="pf-tl">` + pr.t.map(r => {
-    const [y, d, k, pl, note, url] = r, label = KIND[k] || k;
-    const full = d && d !== String(y) ? longDate(d) : "";
-    return `<li><span class="y">${esc(y ? (/^about/.test(d || "") ? "c. " : "") + y : "")}</span><span class="dot" style="background:${y ? colorForYear(y) : "#bbb"}"></span>` +
-      `<span>${k === "lived" ? esc(pl) + (full ? `<span class="where">${esc(full)}</span>` : "")
-        : `<b>${esc(label)}</b>${pl || full ? `<span class="where">${esc([full, pl].filter(Boolean).join(" \u00b7 "))}</span>` : ""}`}` +
-      (note ? `<span class="where">${esc(note)}</span>` : "") + (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">record</a>` : "") + `</span></li>`;
-  }).join("") + `</ul></div>`);
-  // service and events
-  for (const e of (MIL_DATA[pid] || [])) H.push(`<div class="pf-sec"><div class="pf-eyebrow">Military service</div><b>${esc(e.war)}</b> &middot; ${esc(e.unit)}` +
-    `<p style="margin:4px 0">${esc(e.summary)}</p>` + (e.stops.length ? `<span class="sub">${e.stops.map(s => (s.b ? "\u2694 " : "") + esc(s.l)).join(" \u2192 ")}</span>` : "") +
-    `<span class="sub">${e.sources.map(esc).join("; ")}</span></div>`);
-  const evs = NB_EVENTS.filter(e => e.p.includes(pid));
-  if (evs.length) H.push(`<div class="pf-sec"><div class="pf-eyebrow">Moments in history</div>` + evs.map(e =>
-    `<p style="margin:0 0 6px"><b>${esc(e.d)}</b> &middot; ${esc(e.t)}<span class="sub">${esc(e.l)}${e.sh ? " &middot; ship: " + esc(e.sh) : ""}</span></p>`).join("") + `</div>`);
-  // family
-  const F = [];
-  const parents = (g.parents || []).filter(id => GRAPH.people[id]);
-  if (parents.length) F.push(`<div class="pf-eyebrow">Parents</div>` + parents.map(id => `<div>${personLink(id, GRAPH.people[id].name)}</div>`).join(""));
-  const kidRow = c => c.lv && !c.n ? `<li>Private</li>` :
-    `<li>${c.i ? personLink(c.i, c.n) : esc(c.n)}${c.r ? ` <span class="rel">(${esc(c.r === "step" ? "stepchild" : c.r)})</span>` : ""}` +
-    `${c.i && TARGET_ANCESTOR_SET.has(c.i) ? '<span class="pf-tag">line</span>' : ""}` +
-    `<span class="sub">${[c.y, c.bp && "b. " + c.bp, c.dp && "d. " + c.dp].filter(Boolean).map(esc).join(" · ")}</span></li>`;
-  for (const f of pr.f) {
-    const sp = f.sp ? (f.sp.lv ? "Private" : f.sp.i ? personLink(f.sp.i, f.sp.n) : esc(f.sp.n)) : "unknown";
-    F.push(`<div class="pf-fam">${f.sp ? "Children with " + sp : "Children"}${f.sp && f.sp.y && !f.sp.lv ? ` (${esc(f.sp.y)})` : ""}</div>` +
-      (f.k.length ? `<ul class="pf-kids">` + f.k.map(kidRow).join("") + `</ul>` : `<span class="sub">no children recorded</span>`));
-  }
-  if (pr.sb && pr.sb.length) F.push(`<div class="pf-eyebrow" style="margin-top:10px">Siblings</div><ul class="pf-kids">` + pr.sb.map(kidRow).join("") + `</ul>`);
-  const chain = pid !== CURRENT_TARGET && descentChain(pid);
-  if (chain) F.push(`<div class="pf-eyebrow" style="margin-top:10px">Line of descent</div><div class="pf-descent">` +
-    chain.map(id => personLink(id, GRAPH.people[id].name)).join('<span class="arr">\u2192</span>') + `</div>`);
-  if (F.length) H.push(`<div class="pf-sec">${F.join("")}</div>`);
-  if (pr.r.length) H.push(`<div class="pf-sec"><details><summary>${pr.r.length} record${pr.r.length === 1 ? "" : "s"} attached in the tree</summary><ul class="pf-recs">` +
-    pr.r.map(i => `<li>${esc(PROFILES.sources[i])}</li>`).join("") + `</ul></details></div>`);
+  H.push(`<div class="pf-btns"><button class="solid" data-act="life">Life journey</button><button data-act="family">Family journey</button><a class="pf-tree" href="tree.html${window.HM_EXT ? "?ext=1" : ""}#root=${encodeURIComponent(pid)}">View on tree</a><a class="pf-tree" href="person.html#p=${encodeURIComponent(pid)}">Full page</a></div>`);
+  // the rest from profile.js, shared with the person page (person.html)
+  const o = { link: personLink, inLine: id => TARGET_ANCESTOR_SET.has(id), chain: pid !== CURRENT_TARGET && descentChain(pid) };
+  const facts = Profile.factsHTML(Profile.facts(pid, pr, o));
+  if (facts) H.push(`<div class="pf-sec">${facts}</div>`);
+  const open = familyKM && (blob => openPrivate(familyKM, blob));
+  const [bio, stories] = await Promise.all([Profile.loadBio(pid, open), Profile.loadStories(open)]);
+  H.push(...Profile.story(pid, pr, bio, !!familyKM), Profile.anecdotes(pid, stories, !!familyKM), Profile.notes(pr), Profile.timeline(pr), Profile.service(pid),
+         Profile.events(pid), Profile.family(pid, pr, o), Profile.records(pr));
   box.innerHTML = H.join("");
   const ph = box.querySelector(".pf-photo.has");
   if (ph) ph.onclick = () => showPhoto(ph.querySelector("img").src, g.name);   // click the portrait to see it whole

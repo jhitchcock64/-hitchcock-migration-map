@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitchcock Family History</title>
+<link rel="stylesheet" href="site-head.css">
+<link rel="stylesheet" href="site.css">
+<style>
+/* One person's page (redesign step 2, James, 2026-11-29): the story in a reading column, the facts and family beside
+   it. The pieces come from profile.js, the same as the map's profile panel. */
+main { max-width: 1120px; margin: 0 auto; padding: 26px 22px 70px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px 44px; }
+.top { grid-column: 1 / -1; }
+.top h1 { font-family: var(--font-display); font-weight: 600; font-size: 38px; line-height: 1.12; margin: 0; text-wrap: balance; }
+.top .life { color: var(--muted); font-size: var(--t-md); margin-top: 8px; }
+.top .rel { display: inline-block; margin-top: 10px; font-size: var(--t-sm); background: #f1e6cc; border-radius: 999px; padding: 4px 12px; color: var(--ink); }
+.top .rel:empty { display: none; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.toc { display: flex; flex-wrap: wrap; gap: 4px 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 9px 0;
+  margin: 0 0 8px; font-size: var(--t-sm); }
+.toc a { color: var(--accent); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+article { min-width: 0; }
+article .pf-sec { margin: 0 0 26px; scroll-margin-top: 70px; }
+article .pf-eyebrow, aside .pf-eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 21px; color: var(--ink); margin: 0 0 8px;
+  padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+aside .pf-eyebrow { font-size: 16px; margin-top: 14px; }
+article .pf-story p, article .pf-bio p, article .pf-anec p { font-family: var(--font-display); font-size: 17.5px; line-height: 1.62; margin: 0 0 14px; max-width: 68ch; }
+article .pf-bio p.lead { font-size: 19px; }
+article .pf-bio h4 { font-family: var(--font-display); font-weight: 600; font-size: 18px; margin: 22px 0 6px; }
+article .pf-bio sup { font-size: 11px; line-height: 0; margin-left: 1px; }
+article .pf-bio sup a, article .pf-bio sup span { color: var(--accent); text-decoration: none; }
+article details { font-size: var(--t-sm); color: var(--muted); margin-top: 6px; }
+article details summary { cursor: pointer; color: var(--accent); }
+article details ol, article details ul { padding-left: 22px; margin: 8px 0 0; line-height: 1.5; }
+article details a { color: inherit; }
+.pf-title { font-family: var(--font-display); font-style: italic; font-size: 18px; margin: 0 0 8px; }
+.pf-auto { font-size: var(--t-sm); color: var(--muted); font-style: italic; }
+.pf-note { font-size: var(--t-sm); color: var(--muted); border-left: 3px solid rgba(156,122,46,0.4); padding: 4px 0 4px 10px; margin: 8px 0 16px; line-height: 1.5; }
+.pf-anec .pf-src { display: block; font-family: var(--font-body); font-size: var(--t-xs); color: var(--muted); margin-top: 3px; }
+.pf-anec .pf-src a { color: inherit; }
+.sub { display: block; color: var(--muted); font-size: var(--t-sm); margin-top: 2px; }
+.pf-tl { list-style: none; padding: 0; margin: 0; font-size: var(--t-md); }
+.pf-tl li { display: grid; grid-template-columns: 64px 14px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(156,122,46,0.12); }
+.pf-tl .y { font-variant-numeric: tabular-nums; color: var(--muted); }
+.pf-tl .dot { width: 11px; height: 11px; border-radius: 50%; margin-top: 6px; }
+.pf-tl .where { display: block; color: var(--muted); font-size: var(--t-sm); }
+.pf-tl a { font-size: var(--t-xs); margin-left: 6px; color: var(--accent); }
+article .pf-sec > b { font-family: var(--font-display); font-size: 17px; }
+aside { min-width: 0; align-self: start; background: var(--panel-bg); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: var(--t-sm); }
+.portrait { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 5px; background: #e4d6b4; margin-bottom: 12px; }
+.portrait.none { display: grid; place-items: center; color: #8a7a5c; font-size: var(--t-xs); }
+.portrait.none svg { width: 64px; opacity: .45; display: block; margin: 0 auto 6px; }
+aside dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; margin: 0; font-size: var(--t-sm); }
+aside dt { color: var(--muted); }
+aside dd { margin: 0; }
+aside .pf-sec { margin-top: 4px; }
+aside .pf-fam { font-weight: 600; margin: 10px 0 4px; }
+aside .pf-kids { list-style: none; padding: 0; margin: 0; }
+aside .pf-kids li { padding: 4px 0; border-bottom: 1px solid rgba(156,122,46,0.12); }
+aside .pf-kids .rel { color: var(--muted); }
+aside .pf-tag { margin-left: 6px; font-size: var(--t-xs); color: var(--accent); border: 1px solid rgba(156,60,46,.4); border-radius: 3px; padding: 0 4px; }
+aside .pf-descent { line-height: 1.7; }
+aside .pf-descent .arr { color: var(--muted); margin: 0 5px; }
+aside .pf-sec > div > a.plink { display: inline-block; margin: 2px 0; }
+aside a.plink { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(156,60,46,.35); }
+aside a.plink:hover { color: var(--accent); }
+.offmap { color: var(--muted); font-size: var(--t-md); line-height: 1.55; }
+.private { grid-column: 1 / -1; font-size: var(--t-md); color: var(--muted); }
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 60px; }
+  .top { order: -2; }
+  aside { order: -1; }
+  .top h1 { font-size: 30px; }
+  .portrait { width: 140px; float: right; margin: 0 0 8px 12px; }
+  article .pf-story p, article .pf-bio p, article .pf-anec p { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<header class="site-head" data-page="people"><div id="viewer-slot"></div><div id="lock-slot"></div></header>
+<script src="header.js"></script>
+<main id="page"><p class="pf-auto">Loading&hellip;</p></main>
+<script>
+// The data: data.js (the core map), or data_ext.js (the core plus cousins and their other lines; extset.py)
+// when the "Viewing as" person is outside the core. Ordinary visitors never download the extended file.
+(function () {
+  var x = false;
+  try { var v = JSON.parse(localStorage.getItem("hm-viewer") || "null"); x = !!(v && v.ext); } catch (e) {}
+  window.HM_EXT = x;
+  document.write('<script src="' + (x ? "data_ext.js" : "data.js") + '"><\/script>');
+})();
+</script>
+<script src="viewer.js"></script>
+<script>document.write('<script src="' + (window.HM_EXT ? "profiles_ext.js" : "profiles.js") + '"><\/script>');</script>
+<script src="bios_index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="site.js"></script>
+<script src="ask.js"></script>
+<script src="profile.js"></script>
+<script>
+const E = Family.esc, page = document.getElementById("page");
+const link = (pid, name) => `<a class="plink" href="person.html#p=${encodeURIComponent(pid)}">${E(name)}</a>`;
+const SILHOUETTE = `<svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="12" fill="currentColor"/><path d="M8 60c2-14 12-22 24-22s22 8 24 22z" fill="currentColor"/></svg>`;
+let current = null;
+
+function currentPid() { const m = location.hash.match(/^#p=(.+)$/); return m ? decodeURIComponent(m[1]) : null; }
+function setTitle(name) { document.title = (name ? name + " | " : "") + "Hitchcock Family History"; }
+// the relationship line fills in once relatives.js has loaded (Ask's engine: cousins, in-laws, "removed")
+function fillRelation(pid, token) {
+  Ask.relationTo(pid).then(t => {
+    if (token !== current) return;
+    const el = document.getElementById("rel");
+    if (el) el.textContent = t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+  }).catch(() => {});
+}
+function privatePage(token) {
+  setTitle("Private");
+  page.innerHTML = `<div class="top"><h1>Private</h1></div><p class="private">A living member of the family. Their details are shown only with the
+    family password (the lock at the top right).</p>`;
+}
+
+async function render() {
+  const pid = currentPid(), token = current = {};
+  if (!pid) { page.innerHTML = `<div class="top"><h1>No one chosen</h1></div><p class="private">Find someone with the search box at the top, or browse <a href="people.html">People</a>.</p>`; return; }
+  await Family.ready;
+  const g = GRAPH.people[pid];
+  if (!g) return renderOffMap(pid, token);
+  if (g.name === "Private" && !Family.shown) return privatePage(token);
+  const pr = PROFILES.people[pid];
+  if (!pr) { page.innerHTML = `<div class="top"><h1>${E(g.name)}</h1></div><p class="private">No profile.</p>`; return; }
+  setTitle(g.name);
+  const yrs = Profile.years(pr), q = encodeURIComponent(pid), ext = window.HM_EXT ? "?ext=1" : "";
+  const placeLine = [pr.b[1] && "born in " + pr.b[1], pr.d[1] && "died in " + pr.d[1]].filter(Boolean).join(" · ");
+  // whose relationships: the "Viewing as" person's map person (viewer.js), as on the other pages
+  const root = Viewer.mapId(), gen = Family.generations(root);
+  const o = { link, inLine: id => gen.has(id), chain: pid !== root ? Profile.descent(pid, root, gen) : null };
+  const open = Family.shown ? Family.openBlob : null;
+  const [bio, stories] = await Promise.all([Profile.loadBio(pid, open), Profile.loadStories(open)]);
+  if (token !== current) return;
+  const photo = pr.ph ? pr.ph[0] : await Family.photo(pid);
+  const sections = [...Profile.story(pid, pr, bio, Family.shown), Profile.anecdotes(pid, stories, Family.shown), Profile.notes(pr), Profile.timeline(pr),
+                    Profile.service(pid), Profile.events(pid), Profile.records(pr)].filter(Boolean);
+  // a contents line from the sections' own headings
+  const body = document.createElement("div");
+  body.innerHTML = sections.join("");
+  const toc = [];
+  body.querySelectorAll(".pf-sec").forEach((s, i) => {
+    const h = s.querySelector(".pf-eyebrow"), label = h ? h.textContent : s.querySelector("summary") ? "Records" : "";
+    if (!label) return;
+    s.id = "s" + i; toc.push(`<a href="#s${i}" data-jump="s${i}">${E(label.replace(/^(\d+) records? attached in the tree$/, "Records"))}</a>`);
+  });
+  page.innerHTML = `<div class="top"><h1>${E(g.name)}</h1>
+      <div class="life">${E([yrs[0] || yrs[1] ? `${yrs[0] || "?"}–${yrs[1]}` : "", placeLine].filter(Boolean).join(" · "))}</div>
+      <div class="rel" id="rel"></div>
+      <div class="acts"><a class="btn solid" href="map.html?life=${q}">${pr.t.length ? "Life on the map" : "On the map"}</a>
+        <a class="btn" href="map.html?target=${q}">Ancestors on the map</a><a class="btn" href="tree.html${ext}#root=${q}">In the tree</a></div></div>
+    <article>${toc.length > 2 ? `<nav class="toc" aria-label="Contents">${toc.join("")}</nav>` : ""}${body.innerHTML}</article>
+    <aside>${photo ? `<img class="portrait" src="${E(photo)}" alt="Portrait of ${E(g.name)}"${pr.ph ? ` title="${E(pr.ph[1])}"` : ""}>`
+                   : `<div class="portrait none"><div>${SILHOUETTE}No photo yet</div></div>`}
+      ${Profile.factsHTML(Profile.facts(pid, pr, o))}${Profile.family(pid, pr, o)}</aside>`;
+  // contents links scroll within the page (the address keeps #p=)
+  page.querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: "smooth" }); });
+  fillRelation(pid, token);
+  linkOffMap(pid, token);
+}
+// children and siblings who aren't on the map have pages too (from relatives.js): link them, matched by name and years
+async function linkOffMap(pid, token) {
+  const spans = [...page.querySelectorAll("aside .pf-nm")];
+  if (!spans.length) return;
+  let me = null;
+  try { me = await Ask.person(pid); } catch (e) { return; }
+  if (!me || token !== current) return;
+  const pool = [...me.children];
+  for (const par of me.parents) { const q = await Ask.person(par.p).catch(() => null); if (q) pool.push(...q.children.filter(c => c.p !== pid)); }
+  if (token !== current) return;
+  for (const sp of spans) {
+    const hits = [...new Map(pool.filter(c => c.name === sp.textContent && (!sp.dataset.y || c.yrs === sp.dataset.y)).map(c => [c.p, c])).values()];
+    if (hits.length === 1 && hits[0].name !== "Private") sp.outerHTML = link(hits[0].p, hits[0].name);
+  }
+}
+
+// anyone in the tree who isn't on the map: what relatives.js knows (names, years, parents, spouses, children)
+async function renderOffMap(pid, token) {
+  let p = null;
+  try { p = await Ask.person(pid); } catch (e) {}
+  if (token !== current) return;
+  if (!p) { setTitle(""); page.innerHTML = `<div class="top"><h1>Not found</h1></div><p class="private">There's no one with that link in the family tree.</p>`; return; }
+  if (p.name === "Private") return privatePage(token);
+  setTitle(p.name);
+  const who = x => x.name === "Private" ? "Private" : link(x.p, x.name) + (x.yrs ? ` <span class="sub" style="display:inline">${E(x.yrs)}</span>` : "");
+  const list = (title, xs) => xs.length ? `<div class="pf-eyebrow">${title}</div><ul class="pf-kids">${xs.map(x => `<li>${who(x)}</li>`).join("")}</ul>` : "";
+  page.innerHTML = `<div class="top"><h1>${E(p.name)}</h1><div class="life">${E(p.yrs)}</div><div class="rel" id="rel"></div></div>
+    <article><p class="offmap">${E(p.name.split(" ")[0])} isn&rsquo;t one of the direct ancestors on the map, so this page has only what the family tree gives
+      for everyone: names, years, parents, spouses and children.</p></article>
+    <aside>${list("Parents", p.parents)}${list("Spouses", p.spouses)}${list("Children", p.children)}</aside>`;
+  fillRelation(pid, token);
+}
+
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+Family.mountLock("lock-slot");
+Viewer.mount("viewer-slot");
+Family.onChange(() => { Viewer.refresh(); render(); });
+Viewer.onChange(() => render());
+render();
+</script>
+</body>
+</html>

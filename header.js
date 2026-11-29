@@ -1,8 +1,8 @@
 // The site's header, written once for every page (James, 2026-11-29): the site's name, the sections and
 // "Find a person". A page writes <header class="site-head" data-page="tree"> holding only its own slots (Viewing as,
 // the lock), then loads this script straight after it, so the header is complete before anything else draws.
-// Styles: site.css (.site-head). "Find a person" searches everyone on the map (GRAPH; the living only once the family
-// password has put them back) and opens their profile on the map.
+// Styles: site-head.css. "Find a person" searches everyone in the tree: the map's people (GRAPH; the living only once
+// the family password has put them back) first, then relatives.js, loaded on the first keystroke; it opens person.html.
 (() => {
   const SECTIONS = [["people.html", "People"], ["map.html", "Map"], ["tree.html", "Tree"], ["index.html", "Ask"], ["about.html", "About"]];
   const head = document.querySelector("header.site-head");
@@ -33,8 +33,23 @@
   let people = null, hits = [], cur = -1;
   function index() {
     if (typeof GRAPH === "undefined") return [];
-    return Object.entries(GRAPH.people).filter(([, p]) => p.name && p.name !== "Private")
+    const out = Object.entries(GRAPH.people).filter(([, p]) => p.name && p.name !== "Private")
       .map(([id, p]) => ({ id, name: p.name, by: p.by || "", place: p.bplace || "", words: norm(p.name).split(" ").filter(Boolean) }));
+    // everyone else in the tree (relatives.js, loaded on the first keystroke): they have pages too; the living stay
+    // nameless there unless the family password has been given on a page that fills them in
+    if (typeof RELATIVES !== "undefined") RELATIVES.id.forEach((x, k) => {
+      const id = "@" + x + "@", n = RELATIVES.n[k];
+      if (!n || GRAPH.people[id]) return;
+      const b = RELATIVES.b[k], d = RELATIVES.d[k];
+      out.push({ id, name: n, by: b || "", off: b || d > 0 ? `${b || "?"}–${d > 0 ? d : ""}` : " ", words: norm(n).split(" ").filter(Boolean) });
+    });
+    return out;
+  }
+  let relLoading = null;
+  function loadRelatives() {
+    if (relLoading || typeof RELATIVES !== "undefined") return;
+    relLoading = new Promise(ok => { const s = document.createElement("script"); s.src = "relatives.js"; s.onload = ok; s.onerror = ok; document.head.appendChild(s); })
+      .then(() => { if (people) people.stale = true; if (input.value.trim()) draw(); });
   }
   function search(q) {
     const qs = norm(q).split(" ").filter(Boolean);
@@ -44,21 +59,22 @@
     for (const p of people) {
       if (!qs.every(w => p.words.some(x => x.startsWith(w)))) continue;
       const exact = qs.filter(w => p.words.includes(w)).length;
-      out.push([-(exact * 10 + (p.words[0].startsWith(qs[0]) ? 5 : 0)), p]);
+      out.push([-(exact * 10 + (p.words[0].startsWith(qs[0]) ? 5 : 0) + (p.off ? 0 : 3)), p]);   // people on the map first
     }
     return out.sort((a, b) => a[0] - b[0] || String(a[1].by).localeCompare(String(b[1].by))).slice(0, 12).map(x => x[1]);
   }
   function go(id) {
     close();
     input.value = "";
-    if (page === "map") location.hash = "p=" + encodeURIComponent(id);   // the map opens the profile on hashchange
-    else location.href = "map.html#p=" + encodeURIComponent(id);
+    if (page === "person") location.hash = "p=" + encodeURIComponent(id);
+    else location.href = "person.html#p=" + encodeURIComponent(id);       // a page for everyone (step 2, 2026-11-29)
   }
   function draw() {
     hits = search(input.value); cur = hits.length ? 0 : -1;
     list.innerHTML = hits.length ? hits.map((p, i) => `<div class="sh-hit${i === cur ? " cur" : ""}" role="option" id="sh-hit-${i}" data-id="${esc(p.id)}">
-        <b>${esc(p.name)}</b><span>${esc([p.by ? "b. " + p.by : "", p.place].filter(Boolean).join(", "))}</span></div>`).join("")
-      : input.value.trim() ? `<div class="sh-none">No one on the map by that name.</div>` : "";
+        <b>${esc(p.name)}</b><span>${esc(p.off ? [p.off.trim(), "not on the map"].filter(Boolean).join(" · ")
+          : [p.by ? "b. " + p.by : "", p.place].filter(Boolean).join(", "))}</span></div>`).join("")
+      : input.value.trim() ? `<div class="sh-none">${typeof RELATIVES === "undefined" ? "Searching the whole tree&hellip;" : "No one in the tree by that name."}</div>` : "";
     const open = !!input.value.trim();
     list.classList.toggle("show", open); input.setAttribute("aria-expanded", open);
     if (cur >= 0) input.setAttribute("aria-activedescendant", "sh-hit-" + cur); else input.removeAttribute("aria-activedescendant");
@@ -71,7 +87,7 @@
     list.querySelector(".sh-hit.cur").scrollIntoView({ block: "nearest" });
   }
   function close() { list.classList.remove("show"); input.setAttribute("aria-expanded", "false"); head.classList.remove("finding"); }
-  input.addEventListener("input", draw);
+  input.addEventListener("input", () => { loadRelatives(); draw(); });
   input.addEventListener("focus", () => { if (people) people.stale = true; if (input.value.trim()) draw(); });
   input.addEventListener("keydown", e => {
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
