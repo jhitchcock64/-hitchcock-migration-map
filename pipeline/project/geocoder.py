@@ -1241,6 +1241,10 @@ SPECIAL_CASES = {
     "huettenbusch, ottersberg district, hanover": ("Huettenbusch, Germany", 53.220, 8.950, "town"),
     "hüttenbusch 20, kirchspiel scharmbeck": ("Huettenbusch, Germany", 53.220, 8.950, "town"),
     "überhamm 05, kirchspiel worpswede": ("Ueberhamm, Germany", 53.210, 8.960, "town"),
+    # export 18 (2026-11-28): Johann Monsees's new birth/1815 places fell back to "Lower Saxony"; both villages are
+    # part of Worpswede (Kirchspiel Worpswede/Scharmbeck), so pin to the same points the map already uses.
+    "huttenbusch, osterholz, lower saxony, germany": ("Huettenbusch, Germany", 53.220, 8.950, "town"),
+    "neu st jürgen, osterholz, lower saxony, germany": ("Worpswede, Germany", 53.216, 8.918, "town"),
     "brunswick, king george": ("King George Co., Virginia", 38.270, -77.180, "county"),
     "hanover parish, king george county": ("King George Co., Virginia", 38.270, -77.180, "county"),
     "overwharton, stafford": ("Stafford Co., Virginia", 38.420, -77.460, "county"),

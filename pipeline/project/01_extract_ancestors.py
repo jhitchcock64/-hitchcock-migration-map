@@ -143,8 +143,8 @@ print(f"\n>>> Identified target individual: {indi[JAMES_ID]['name']}  "
       f"(ID {JAMES_ID}), born {indi[JAMES_ID]['birt_date']} in {indi[JAMES_ID]['birt_plac']}")
 
 # ---------------------------------------------------------------------------
-# 2b. Ad hoc addition per explicit user request: hypothetical child Margaret
-#     Jean Hitchcock (b. Dec 2026, Alexandria VA), daughter of James and his
+# 2b. Added by hand per explicit user request: their daughter Margaret
+#     "Maggie" Jean Hitchcock (b. 7 Dec 2026, Washington, D.C.), of James and his
 #     actual real wife Jennie Anne Askew (already in the GEDCOM with her own
 #     complete ancestor chain via famc). Margaret becomes the new BFS root,
 #     so extraction naturally unifies James's ~910 ancestors AND Jennie's
@@ -161,14 +161,15 @@ if not JAMES_JENNIE_FAM_ID:
     raise SystemExit(f"Could not identify a unique James+Jennie family record (found {_jj}); set JAMES_JENNIE_FAM_ID")
 print(f"James+Jennie family record: {JAMES_JENNIE_FAM_ID}")
 indi[MARGARET_ID] = {
-    "name": "Margaret Jean /Hitchcock/", "sex": "F",
-    "birt_date": "Dec 2026", "birt_plac": "Alexandria, Virginia, USA",
+    # born 7 Dec 2026 in Washington, D.C. (James, 2026-12-07; until then a planned "Dec 2026, Alexandria VA")
+    "name": 'Margaret "Maggie" Jean /Hitchcock/', "sex": "F",
+    "birt_date": "7 Dec 2026", "birt_plac": "Washington, District of Columbia, USA",
     "deat_date": None, "deat_plac": None,
     "famc": [JAMES_JENNIE_FAM_ID], "fams": [],
 }
 if JAMES_JENNIE_FAM_ID in fam and MARGARET_ID not in fam[JAMES_JENNIE_FAM_ID]["chil"]:
     fam[JAMES_JENNIE_FAM_ID]["chil"].append(MARGARET_ID)
-    print(f"Injected synthetic person: Margaret Jean Hitchcock ({MARGARET_ID}), ad hoc per user request")
+    print(f'Injected root person: Margaret "Maggie" Jean Hitchcock ({MARGARET_ID}), added by hand per user request')
 else:
     raise SystemExit(f"Expected family {JAMES_JENNIE_FAM_ID} to exist for James+Jennie -- aborting, ID may have changed.")
 

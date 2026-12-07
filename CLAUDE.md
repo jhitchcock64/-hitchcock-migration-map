@@ -2,8 +2,8 @@
 
 Interactive map of every documented migration, military service and notable
 event among the direct ancestors of
-Margaret Jean Hitchcock. Margaret is a synthetic root person (b. 2026,
-Alexandria VA), the daughter of James Albert Hitchcock (repo owner) and
+Margaret "Maggie" Jean Hitchcock. Margaret is the root person (born 7 Dec 2026,
+Washington, D.C.; added to the data by hand, stage 1, until she is in the GEDCOM), the daughter of James Albert Hitchcock (repo owner) and
 Jennie Anne Askew. Rooting at her unifies both family trees: 1,280 people
 and 897 routes spanning 1545–2026, from England, Ireland, Scotland, Germany,
 Switzerland and Sweden through colonial New England and Virginia to the

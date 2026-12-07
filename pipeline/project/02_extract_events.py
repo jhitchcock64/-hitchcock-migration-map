@@ -25,8 +25,8 @@ if not GEDCOM_PATH or not _os.path.exists(GEDCOM_PATH):
 records = {}
 MARGARET_ID = anc_data["james_id"]  # the new root -- "james_id" kept as key name for downstream compatibility
 records[MARGARET_ID] = {
-    "name": "Margaret Jean Hitchcock",
-    "events": [{"type": "BIRT", "date": "Dec 2026", "plac": "Alexandria, Virginia, USA"}],
+    "name": 'Margaret "Maggie" Jean Hitchcock',
+    "events": [{"type": "BIRT", "date": "7 Dec 2026", "plac": "Washington, District of Columbia, USA"}],
 }
 cur_id = None
 cur_type = None
