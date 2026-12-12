@@ -447,25 +447,46 @@ SERVICE = [
 
     # ------------------------------------------------------------ World War I
     dict(pid='@I240014575248@', name='Arthur John Mehrle', war='World War I, 1918',
-         unit='Mechanic, 356th Infantry, 89th Division',
-         summary='Sailed from New York 4 June 1918; in the Saint-Mihiel offensive (12 September). Came home '
-                 'in a casual company from St-Aignan, sailing from St-Nazaire 28 December 1918 aboard the '
-                 'Finland. The training and Toul-sector stops are his division\'s.',
-         sources=['Army transport passenger lists (RG 92); James\'s tree'],
-         stops=[S('Cape Girardeau, MO', 37.306, -89.518, '1918', 'record'),
-                S('Camp Funston, KS', 39.087, -96.792, 'spring 1918', 'unit', '89th Division training', by='rail'),
-                S('New York', 40.713, -74.006, '4 June 1918', 'record', 'sailed', by='rail'),
-                S('Liverpool', 53.405, -2.997, 'June 1918', 'unit', by='sea'),
-                S('Le Havre', 49.494, 0.107, 'June 1918', 'unit', by='rail'),
-                S('Reynel (training area)', 48.298, 5.347, 'July 1918', 'unit', by='rail'),
-                S('Toul sector (Lucey)', 48.725, 5.819, 'Aug 1918', 'unit'),
-                S('Saint-Mihiel offensive (near Xammes)', 48.969, 5.850, '12 Sept 1918', 'record',
-                  'shot in the head (family history); he survived and lived six more decades'),
+         unit='Mechanic, Company A, 356th Infantry, 89th Division (26th Co., 164th Depot Brigade to 17 May 1918)',
+         summary='Inducted at Jackson 28 April 1918 and trained briefly at Camp Funston. His company went east by '
+                 'way of Windsor, Ontario and Niagara Falls to Camp Mills and sailed on the Caronia on 4 June. '
+                 'Liverpool, Southampton, Le Havre, then six weeks\' training at Liffol-le-Grand. From August '
+                 'the company held the Toul sector opposite Montsec. It went over the top at Saint-Mihiel on '
+                 '12 September and dug in at Beney Woods. There, on 20 September, German shells hit the company '
+                 'post and he was severely wounded in the head. He came home in a casual company from St-Aignan, '
+                 'sailing from St-Nazaire on the Finland on 28 December 1918, and was discharged 27 January 1919. '
+                 'The company\'s movements come from its sergeant\'s history.',
+         sources=['Missouri WWI service card (Soldiers\' Records, WW1ID 87050): inducted Jackson 28 Apr 1918, '
+                  'wounded severely 20 Sep 1918, overseas 4 Jun 1918-9 Jan 1919, discharged 27 Jan 1919',
+                  'Sgt. Fred M. Wanger, history of Co. A, 356th Inf., St. Joseph Observer, 19 Apr 1919, p. 1',
+                  'Army transport passenger lists (RG 92): Caronia 4 Jun 1918; Finland 28 Dec 1918',
+                  'The Morning Sun (Cape Girardeau), 13 Oct 1918, p. 4; Southeast Missourian, 25 Oct 1918, p. 6; '
+                  'Cape County Post (Jackson), 6 Feb 1919, p. 5'],
+         stops=[S('Jackson, MO', 37.382, -89.666, '28 Apr 1918', 'record', 'inducted, in the county draft contingent'),
+                S('Camp Funston, KS', 39.087, -96.792, 'May 1918', 'record',
+                  '164th Depot Brigade, then Co. A, 356th Infantry; the company left 23 May', by='rail'),
+                S('Windsor, Ontario', 42.317, -83.037, '26 May 1918', 'unit', 'across the Detroit River', by='rail'),
+                S('Niagara Falls', 43.095, -79.037, 'May 1918', 'unit', 'back into the States', by='rail'),
+                S('Camp Mills, Long Island', 40.725, -73.620, 'late May 1918', 'unit', 'six days', by='rail'),
+                S('New York', 40.713, -74.006, '4 June 1918', 'record', 'sailed on the Caronia, a private', by='rail'),
+                S('Liverpool', 53.405, -2.997, '16-17 June 1918', 'unit', 'then the rest camp at Knotty Ash', by='sea'),
+                S('Southampton', 50.904, -1.404, 'June 1918', 'unit', by='rail'),
+                S('Le Havre', 49.494, 0.107, '21 June 1918', 'unit', 'across the Channel', by='sea'),
+                S('Liffol-le-Grand (training)', 48.317, 5.583, '22 June-3 Aug 1918', 'unit', 'six weeks', by='rail'),
+                S('Boucq', 48.735, 5.765, '4-5 Aug 1918', 'unit', 'by truck to the Toul sector'),
+                S('Rambucourt (opposite Xivray and Montsec)', 48.835, 5.753, '15-23 Aug 1918', 'unit',
+                  'front line; shelled 19 August'),
+                S('Ansauville', 48.797, 5.822, '8 Sept 1918', 'unit'),
+                S('Bois de la Hazelle', 48.862, 5.850, '10-12 Sept 1918', 'unit', 'jumping-off point'),
+                S('Euvezin', 48.928, 5.832, '12 Sept 1918', 'unit', 'the Saint-Mihiel attack'),
+                S('Beney Woods (Bois de Beney)', 48.968, 5.818, '20 Sept 1918', 'record',
+                  'severely wounded when shells hit the company post; a head wound (his letter home)'),
                 S('St-Aignan (casual depot)', 47.269, 1.376, 'Dec 1918', 'record', 'casual company 406', gap=True),
                 S('Saint-Nazaire', 47.274, -2.214, '28 Dec 1918', 'record', 'sailed on the Finland', by='rail'),
-                S('New York', 40.713, -74.006, 'Jan 1919', 'record', by='sea',
+                S('New York', 40.713, -74.006, '9 Jan 1919', 'record', by='sea',
                   way=[(47.05, -2.6), (47.6, -5.2), (48.6, -6.4)], via=['~scilly_w', 'new_york']),
-                S('Cape Girardeau, MO', 37.306, -89.518, '1919', 'family', by='rail')]),
+                S("His father's farm near Jackson, MO", 37.310, -89.620, '31 Jan 1919', 'record',
+                  'neighbours\' welcome home; discharged 27 January', by='rail')]),
 ]
 
 

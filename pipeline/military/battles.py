@@ -60,5 +60,5 @@ BATTLES = [
     ('Battle of Nashville', 'Dec 1864', [('Nashville', 1864)]),
     ('Battle of Bentonville', 'Mar 1865', [('Bentonville, NC', 1865)]),
     ('Appomattox Court House', '9 Apr 1865', [('Appomattox Court House', 1865)]),
-    ('Saint-Mihiel offensive', '12-16 Sept 1918', [('Saint-Mihiel offensive (near Xammes)', 1918)]),
+    ('Saint-Mihiel offensive', '12-16 Sept 1918', [('Euvezin', 1918)]),
 ]
