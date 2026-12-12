@@ -97,6 +97,7 @@ aside a.plink:hover { color: var(--accent); }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="site.js"></script>
 <script src="ask.js"></script>
+<script src="media.js"></script>
 <script src="profile.js"></script>
 <script>
 const E = Family.esc, page = document.getElementById("page");
@@ -139,7 +140,7 @@ async function render() {
   const [bio, stories] = await Promise.all([Profile.loadBio(pid, open), Profile.loadStories(open)]);
   if (token !== current) return;
   const photo = pr.ph ? pr.ph[0] : await Family.photo(pid);
-  const sections = [...Profile.story(pid, pr, bio, Family.shown), Profile.anecdotes(pid, stories, Family.shown), Profile.notes(pr), Profile.timeline(pr),
+  const sections = [...Profile.story(pid, pr, bio, Family.shown), Profile.anecdotes(pid, stories, Family.shown), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr),
                     Profile.service(pid), Profile.events(pid), Profile.records(pr)].filter(Boolean);
   // a contents line from the sections' own headings
   const body = document.createElement("div");

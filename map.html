@@ -226,6 +226,10 @@ svg#overlay-svg .interactive { pointer-events:auto; }
   border:1px solid rgba(156,122,46,0.35); border-radius:3px; }
 .pop-fig figcaption { font-size:11px; line-height:1.35; color:#6b5a3e; margin-top:4px; }
 .pop-fig figcaption a { color:inherit; }
+.pop-fig.nofig img { display:none; }
+.pf-places { display:grid; grid-template-columns:1fr; gap:10px; }
+.battle-popup .t-name + .pop-fig { margin-top:4px; }
+.pop-place { border-top:1px solid rgba(156,122,46,0.35); margin-top:8px; padding-top:8px; }
 .battle-popup .t-name { display:block; font-weight:bold; font-size:13px; }
 .battle-popup .t-year, .battle-popup .t-note { font-size:11px; color:#6b5a3e; }
 .battle-list { margin:6px 0 0; padding-left:16px; }
@@ -1358,12 +1362,17 @@ function threadSegsNear(point, px) {
 }
 const MIL_LAYERS = ["mil-stops", "mil-lines", "mil-guess"];
 // a historical picture for a pinned popup: media.js (pipeline/media/build_media.py); none until it loads
-const escH = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-function figureHTML(m) {
-  if (!m) return "";
-  const when = m.l ? `Artist's impression, ${m.l}` : escH(m.m);
-  return `<figure class="pop-fig"><img src="${escH(m.f)}" width="${m.w}" height="${m.h}" alt="${escH(m.t)}" loading="lazy">` +
-    `<figcaption>${escH(m.t)}. ${escH(m.c)}, ${when}. <a href="${escH(m.u)}" target="_blank" rel="noopener">${escH(m.i)}</a>, public domain.</figcaption></figure>`;
+const figureHTML = m => Profile.figure(m);
+// the old pictures of a place dot: every pictured place in the same spot (dots group places ~10 km apart)
+function placePictures(f) {
+  if (typeof MEDIA === "undefined" || !MEDIA.p) return null;
+  const [lon, lat] = f.geometry.coordinates, x = lon + 35, y = 65 - lat, out = [];
+  for (const [label, q] of Object.entries(MEDIA.p))
+    if (Math.abs(q.x - x) < 0.08 && Math.abs(q.y - y) < 0.08) out.push([label, q.m]);
+  return out.length ? out : null;
+}
+function placeHTML(pics) {
+  return pics.map(([label, ms]) => `<span class="t-name">${Profile.esc(label)}</span>` + ms.map(m => figureHTML(m)).join("")).join("");
 }
 function mediaForEvent(e) {
   if (typeof MEDIA === "undefined") return null;
@@ -1389,9 +1398,16 @@ function doHover(e) {
   if (bt && battlePopup && battlePopup.isOpen()) { hideTip(); return; }   // its list is already pinned
   if (bt) { tooltip.classed("t-multi", false); tooltip.html(battleHTML(bt.properties.b)); placeTip(ev); return; }
   const nb = featuresNear(pt, 6, ["notable"]);
-  if (nb.length) { showNotableTip(ev, nb.map(f => f.properties.n)); return; }
+  if (nb.length) { showNotableTip(ev, nb.map(f => f.properties.n));
+    if (placePictures(nb[0])) tooltip.html(tooltip.html() + `<span class="t-note">Click for old pictures of the place</span>`);
+    return; }
   const mil = featuresNear(pt, 7, MIL_LAYERS)[0];
   if (mil) { showMilTip(ev, mil.properties, mil.layer.id === "mil-stops"); return; }
+  const pl = featuresNear(pt, 5, ["places"]).find(placePictures);
+  if (pl) { tooltip.classed("t-multi", false);
+    tooltip.html(placePictures(pl).map(([label, ms]) => `<span class="t-name">${Profile.esc(label)}</span>`).join("") +
+      `<span class="t-note">Click for ${placePictures(pl).reduce((n, q) => n + q[1].length, 0) > 1 ? "old pictures" : "an old picture"}</span>`);
+    placeTip(ev); return; }
   if (focusActive) {
     // while a thread is focused only the highlighted line is hoverable
     const hitSegs = threadSegsNear(pt, 8);
@@ -1427,17 +1443,27 @@ function handleClick(e) {
     fitPopup(battlePopup);
     return;
   }
-  const mil = featuresNear(pt, 7, MIL_LAYERS)[0];
-  if (mil) { hideTip(); openProfile(mil.properties.pid); return; }
-  const nb = featuresNear(pt, 6, ["notable"]);
+  const nb = featuresNear(pt, 6, ["notable"]);   // same order as the hover: battles, events, places, service
   if (nb.length) {                       // pin the event with links to its people
     hideTip();
     if (battlePopup) battlePopup.remove();
     battlePopup = new maplibregl.Popup({ maxWidth: "320px", className: "battle-popup", offset: 10 })
-      .setLngLat(nb[0].geometry.coordinates).setHTML(notableHTML(nb.map(f => f.properties.n), true)).addTo(map);
+      .setLngLat(nb[0].geometry.coordinates).setHTML(notableHTML(nb.map(f => f.properties.n), true) +
+        ((q => q ? `<div class="pop-place">${placeHTML(q)}</div>` : "")(placePictures(nb[0])))).addTo(map);
     fitPopup(battlePopup);
     return;
   }
+  const pl = featuresNear(pt, 5, ["places"]).find(placePictures);
+  if (pl) {                              // a town with old pictures: pin them
+    hideTip();
+    if (battlePopup) battlePopup.remove();
+    battlePopup = new maplibregl.Popup({ maxWidth: "320px", className: "battle-popup", offset: 8 })
+      .setLngLat(pl.geometry.coordinates).setHTML(placeHTML(placePictures(pl))).addTo(map);
+    fitPopup(battlePopup);
+    return;
+  }
+  const mil = featuresNear(pt, 7, MIL_LAYERS)[0];
+  if (mil) { hideTip(); openProfile(mil.properties.pid); return; }
   const hitCluster = clusterNear(pt, 9);
   if (hitCluster) {
     // zoom in just past the aggregation threshold, centred where you clicked,
@@ -2448,7 +2474,7 @@ async function openProfile(pid) {
   if (facts) H.push(`<div class="pf-sec">${facts}</div>`);
   const open = familyKM && (blob => openPrivate(familyKM, blob));
   const [bio, stories] = await Promise.all([Profile.loadBio(pid, open), Profile.loadStories(open)]);
-  H.push(...Profile.story(pid, pr, bio, !!familyKM), Profile.anecdotes(pid, stories, !!familyKM), Profile.notes(pr), Profile.timeline(pr), Profile.service(pid),
+  H.push(...Profile.story(pid, pr, bio, !!familyKM), Profile.anecdotes(pid, stories, !!familyKM), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr), Profile.service(pid),
          Profile.events(pid), Profile.family(pid, pr, o), Profile.records(pr));
   box.innerHTML = H.join("");
   const ph = box.querySelector(".pf-photo.has");

@@ -1,11 +1,13 @@
 """
-Build the map's historical pictures: media/<slug>.jpg and media.js, from pipeline/media/images.py.
+Build the site's historical pictures: media/<slug>.jpg and media.js, from pipeline/media/images.py.
 
     python pipeline/media/build_media.py
 
 No GEDCOM or family password needed. Downloads go to pipeline/media/cache/ (git-ignored) once; web copies
 are at most 640 px wide and 720 px tall. Fails (and writes nothing) if any entry lacks a rights statement,
-uses a source we never use, or doesn't match exactly one battle, ship or event in data.js / battles.py.
+uses a source we never use, has a licence we don't use, or doesn't match exactly one battle, ship, event or
+place in data.js / battles.py. Embedded pictures (embed=True: copyrighted, shown from the owner's server) are
+downloaded only to learn their size and check they load from our site; no copy is published.
 """
 import io, json, os, re, sys, time, urllib.error, urllib.request
 
@@ -18,7 +20,8 @@ from battles import BATTLES        # noqa: E402
 from PIL import Image              # noqa: E402
 
 NEVER = ('findagrave', 'ancestry', 'familysearch', 'fold3', 'gettyimages', 'alamy', 'bridgeman', 'shutterstock',
-         'pinterest')
+         'pinterest', 'myheritage', 'granger', 'ebay', 'worthpoint')
+FREE = re.compile(r'^(public domain|cc0|cc by(-sa)? [0-9.]+( [a-z]+)?|no known restrictions)$', re.I)
 MAX_W, MAX_H = 640, 720
 CACHE = os.path.join(HERE, 'cache')
 OUT = os.path.join(ROOT, 'media')
@@ -34,6 +37,11 @@ def main():
     events = [e for e in arr(data, 'NOTABLE')['events'] if e['k'] != 'arrival']
     ships = {e['sh'] for e in arr(data, 'NOTABLE')['events'] if e.get('sh')}
     battles = {b[0] for b in BATTLES}
+    where = {}                                       # every place on a move before 1926, with its map position
+    for legs in arr(data, 'PERSON_LEGS').values():
+        for l in legs:
+            if (l.get('year') or 9999) < 1926:
+                where.setdefault(l['from'], (l['x1'], l['y1'])); where.setdefault(l['to'], (l['x2'], l['y2']))
     errors, seen = [], set()
     for im in IMAGES:
         s = im.get('slug', '?')
@@ -43,8 +51,15 @@ def main():
             if not str(im.get(k) or '').strip(): errors.append(f'{s}: no {k}')
         if any(n in (im.get('page', '') + im.get('image_url', '')).lower() for n in NEVER):
             errors.append(f'{s}: source we never use')
-        kinds = [k for k in ('battle', 'ship', 'event') if im.get(k)]
-        if len(kinds) != 1: errors.append(f'{s}: needs exactly one of battle / ship / event'); continue
+        lic = str(im.get('license') or '')
+        if im.get('embed'):
+            if not im.get('rights'): errors.append(f'{s}: embedded picture needs the owner\'s rights line')
+        elif not FREE.match(lic): errors.append(f'{s}: licence {lic!r} is not public domain, CC0, CC BY or CC BY-SA')
+        elif lic.lower().startswith('cc by') and not (im.get('license_url') and im.get('attribution')):
+            errors.append(f'{s}: CC BY needs license_url and attribution')
+        kinds = [k for k in ('battle', 'ship', 'event', 'place') if im.get(k)]
+        if len(kinds) != 1: errors.append(f'{s}: needs exactly one of battle / ship / event / place'); continue
+        if im.get('place') and im['place'] not in where: errors.append(f'{s}: no place {im["place"]!r} on a move')
         if im.get('battle') and im['battle'] not in battles: errors.append(f'{s}: no battle {im["battle"]!r}')
         if im.get('ship') and im['ship'] not in ships: errors.append(f'{s}: no ship {im["ship"]!r}')
         if im.get('event'):
@@ -56,13 +71,14 @@ def main():
         print('\n'.join(errors)); raise SystemExit(f'{len(errors)} problem(s); nothing written')
 
     os.makedirs(CACHE, exist_ok=True); os.makedirs(OUT, exist_ok=True)
-    out = {'b': {}, 's': {}, 'e': []}
+    out = {'b': {}, 's': {}, 'e': [], 'p': {}}
     keep = set()
     for im in IMAGES:
         s = im['slug']
         raw = os.path.join(CACHE, s + '.orig')
         if not os.path.exists(raw):
-            req = urllib.request.Request(im['image_url'], headers={'User-Agent': UA})
+            hdr = {'User-Agent': UA, 'Referer': 'https://hitchcockgenealogy.com/'}   # as a visitor's browser would
+            req = urllib.request.Request(im['image_url'], headers=hdr)
             for attempt in range(6):                # Wikimedia answers 429 to quick runs: wait and retry
                 try:
                     with urllib.request.urlopen(req, timeout=60) as r: body = r.read()
@@ -75,22 +91,36 @@ def main():
         pic = Image.open(io.BytesIO(open(raw, 'rb').read()))
         pic = pic.convert('RGB')
         pic.thumbnail((MAX_W, MAX_H), Image.LANCZOS)
-        dest = os.path.join(OUT, s + '.jpg')
-        pic.save(dest, 'JPEG', quality=82, optimize=True, progressive=True)
-        keep.add(s + '.jpg')
-        rec = {'f': 'media/' + s + '.jpg', 'w': pic.width, 'h': pic.height, 't': im['title'],
+        if im.get('embed'):                          # shown from the owner's server; nothing copied
+            f = im['image_url']
+        else:
+            dest = os.path.join(OUT, s + '.jpg')
+            pic.save(dest, 'JPEG', quality=82, optimize=True, progressive=True)
+            keep.add(s + '.jpg'); f = 'media/' + s + '.jpg'
+        rec = {'f': f, 'w': pic.width, 'h': pic.height, 't': im['title'],
                'c': im['creator'], 'm': im['made'], 'i': im['institution'], 'u': im['page']}
         if im.get('later'): rec['l'] = im['later']
+        if im.get('today'): rec['d'] = 1             # a later photograph of something that stood then
+        lic = str(im.get('license') or '')
+        if im.get('embed'): rec['x'] = 1; rec['r'] = im['rights']
+        else:
+            rec['r'] = 'public domain' if re.match(r'public domain|no known', lic, re.I) else lic
+            if im.get('license_url'): rec['ru'] = im['license_url']
+            if im.get('attribution'): rec['a'] = im['attribution']
         if im.get('battle'): out['b'][im['battle']] = rec
         elif im.get('ship'): out['s'][im['ship']] = rec
+        elif im.get('place'):
+            q = out['p'].setdefault(im['place'], {'x': where[im['place']][0], 'y': where[im['place']][1], 'm': []})
+            q['m'].append(rec)
         else: out['e'].append(dict(rec, y=im['event'][0], x=im['event'][1]))
-        print(f'{s}: {pic.width}x{pic.height}, {os.path.getsize(dest) // 1024} KB')
+        print(f'{s}: {pic.width}x{pic.height}' + ('' if im.get('embed') else f', {os.path.getsize(dest) // 1024} KB'))
     for f in os.listdir(OUT):                       # pictures no longer listed are removed
         if f.endswith('.jpg') and f not in keep: os.remove(os.path.join(OUT, f))
     js = ('// generated by pipeline/media/build_media.py from pipeline/media/images.py: do not edit\n'
           'const MEDIA = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
     open(os.path.join(ROOT, 'media.js'), 'w', encoding='utf-8', newline='\n').write(js)
-    print(f'media.js: {len(out["b"])} battles, {len(out["s"])} ships, {len(out["e"])} events')
+    print(f'media.js: {len(out["b"])} battles, {len(out["s"])} ships, {len(out["e"])} events, '
+          f'{sum(len(q["m"]) for q in out["p"].values())} pictures of {len(out["p"])} places')
 
 
 if __name__ == '__main__':

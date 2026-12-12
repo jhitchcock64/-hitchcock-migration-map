@@ -167,6 +167,38 @@ const Profile = (() => {
       o.chain.map(id => o.link(id, GRAPH.people[id].name)).join('<span class="arr">→</span>') + `</div>`);
     return F.length ? `<div class="pf-sec">${F.join("")}</div>` : "";
   }
+  // ---- historical pictures (media.js, from pipeline/media/build_media.py; James, 2026-12-12)
+  const MEDIA_ = () => (typeof MEDIA !== "undefined" ? MEDIA : null);
+  // one picture with its credit: title, maker, when, the holder's page, the licence (linked for CC)
+  function figure(m, caption) {
+    if (!m) return "";
+    const when = m.l ? `Artist's impression, ${esc(m.l)}` : m.d ? `photographed ${esc(m.m)}` : esc(m.m);
+    const lic = m.x ? `${esc(m.r)}; shown from their site` : m.ru ? `<a href="${esc(m.ru)}" target="_blank" rel="noopener">${esc(m.r)}</a>` : esc(m.r);
+    const by = m.a && m.a !== m.c ? ` Photo: ${esc(m.a)}.` : "";
+    return `<figure class="pop-fig"><img src="${esc(m.f)}" width="${m.w}" height="${m.h}" alt="${esc(m.t)}" loading="lazy"` +
+      (m.x ? ` referrerpolicy="no-referrer-when-downgrade" onerror="this.parentNode.classList.add('nofig')"` : "") + `>` +
+      `<figcaption>${caption ? `<b>${caption}</b> ` : ""}${esc(m.t)}. ${esc(m.c)}, ${when}.${by} ` +
+      `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.i)}</a>, ${lic}.</figcaption></figure>`;
+  }
+  const placeMedia = label => { const M = MEDIA_(); return M && M.p && M.p[label] ? M.p[label].m : []; };
+  // the towns someone lived in that have old pictures, with their years there (up to 4 places)
+  function places(pid, pr) {
+    const legs = (typeof PERSON_LEGS !== "undefined" && PERSON_LEGS[pid]) || [], yrs = new Map();
+    const add = (pl, y) => { if (!pl || !placeMedia(pl).length) return; const a = yrs.get(pl) || []; if (y) a.push(+y); yrs.set(pl, a); };
+    ((pr && pr.t) || []).forEach(r => {                  // the timeline: [year, date, kind, place, ...]; "1820–1860" spans
+      add(r[3], r[0]); const span = String(r[1] || "").match(/^(\d{4})\D+(\d{4})$/); if (span) add(r[3], span[2]); });
+    legs.forEach(l => { add(l.from, l.year); add(l.to, l.year); });
+    const g = (typeof GRAPH !== "undefined" && GRAPH.people[pid]) || {};
+    if (g.bplace) add(g.bplace, g.by);
+    if (!yrs.size) return "";
+    const list = [...yrs.entries()].slice(0, 4).map(([pl, ys]) => {
+      const lo = Math.min(...ys), hi = Math.max(...ys);
+      const span = ys.length ? (lo === hi ? ` (${lo})` : ` (${lo}–${hi})`) : "";
+      return figure(placeMedia(pl)[0], esc(pl) + span + ".");
+    });
+    return `<div class="pf-sec"><div class="pf-eyebrow">Places they knew</div><div class="pf-places">${list.join("")}</div></div>`;
+  }
+
   const records = pr => pr.r.length ? `<div class="pf-sec"><details><summary>${pr.r.length} record${pr.r.length === 1 ? "" : "s"} attached in the tree</summary><ul class="pf-recs">` +
     pr.r.map(i => `<li>${esc(PROFILES.sources[i])}</li>`).join("") + `</ul></details></div>` : "";
 
@@ -189,5 +221,5 @@ const Profile = (() => {
   descent.reset = () => { descent.kids = null; };
 
   return { esc, longDate, when, years, yearColor, loadBio, hasBio, bioHTML, autoSummary, facts, factsHTML, story, loadStories, anecdotes, notes,
-           timeline, service, events, family, records, descent, sexOf };
+           timeline, service, events, family, records, descent, sexOf, figure, placeMedia, places };
 })();

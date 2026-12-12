@@ -445,13 +445,20 @@ def endpoints(r):
     return [c["x1"], c["y1"]], [c["x2"], c["y2"]]
 
 places = {}
-for r in routes_out:
+names = {}                    # every name ending in a cell: the dot takes the commonest (2026-12-12: Henderson, KY's
+for r in routes_out:          # 28 moves showed as "Tillottsons, Kentucky", the first name met at the same point)
     p0, p1 = endpoints(r)
     for label, coord in [(r["from"], p0), (r["to"], p1)]:
         key = (round(coord[0],1), round(coord[1],1))
         if key not in places:
             places[key] = {"label": label, "x": coord[0], "y": coord[1], "touches": 0}
+            names[key] = {}
         places[key]["touches"] += 1
+        names[key][label] = names[key].get(label, 0) + 1
+for key, p in places.items():
+    first = p["label"]
+    best = max(names[key].items(), key=lambda kv: (kv[1], kv[0] == first))
+    p["label"] = best[0]
 for p in places.values():
     if p["touches"] >= 10: p["tier"] = 1
     elif p["touches"] >= 4: p["tier"] = 2
