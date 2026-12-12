@@ -736,3 +736,19 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   locked a profile with stories shows a one-line note.
 - The living get no research notes, even behind the password (James, 2026-11-29: the long notes on his own page
   "should not be there"); build_profiles.py leaves `nt` out for them.
+
+## Historical pictures (step 1 of the image plan, 2026-12-12; James approved the plan)
+
+- `pipeline/media/images.py` lists each picture: the battle, ship or event (year, phrase from its NOTABLE text) it belongs
+  to, title, maker, date made, `later` (the year, for artwork made after the event; the page says "Artist's
+  impression, <year>"), institution, item page and rights. `python pipeline/media/build_media.py` checks every entry
+  against battles.py and NOTABLE (nothing from 1926 on; never Ancestry, Find a Grave, FamilySearch or Fold3), downloads
+  into `pipeline/media/cache/` (git-ignored), writes `media/<slug>.jpg` (at most 640x720) and `media.js` (MEDIA).
+  No GEDCOM or password needed. Wikimedia: request its standard thumbnail widths (1280px-) with the site's user agent.
+- Public domain / CC0 only until the map-layer step. Rights were checked in each file's Commons record or the Met's API
+  (loc.gov blocks automated reads with a Cloudflare check). No maps here: old maps wait for the map layer (last step).
+- map.html shows the picture only in pinned (clicked) battle and notable-event popups, with a credit link; arrivals use
+  the ship's picture (`sh`). `fitPopup` pans the map so a tall popup stays on screen.
+- 45 pictures: 36 battles, 8 events, the Mayflower. None found yet for Paducah, Brice's Crossroads, Trevilian Station,
+  Tupelo, Fort St. Johns, Ridgefield, Lochry's Defeat, Sacramento, Brandywine, Bentonville, Newtown, Green Spring,
+  most events and the other ships; many could be filled from loc.gov by hand.

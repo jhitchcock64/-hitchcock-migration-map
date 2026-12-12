@@ -219,7 +219,13 @@ svg#overlay-svg .interactive { pointer-events:auto; }
 #legend.likely-known .with-likely { display:inline; }
 #legend .timeline { margin-top:7px; }
 .battle-popup .maplibregl-popup-content { font-family:var(--font-body, Georgia, serif); font-size:12px; color:#2c2417;
-  background:#fbf6ea; border:1px solid rgba(156,122,46,0.5); border-radius:6px; padding:10px 22px 10px 12px; max-height:340px; overflow:auto; }
+  background:#fbf6ea; border:1px solid rgba(156,122,46,0.5); border-radius:6px; padding:10px 22px 10px 12px; max-height:min(420px, 46vh); overflow:auto; }
+/* a historical picture in a pinned popup (pipeline/media/images.py -> media.js) */
+.pop-fig { margin:0 0 8px; }
+.pop-fig img { display:block; width:100%; height:auto; max-height:180px; object-fit:contain; background:#efe6d2;
+  border:1px solid rgba(156,122,46,0.35); border-radius:3px; }
+.pop-fig figcaption { font-size:11px; line-height:1.35; color:#6b5a3e; margin-top:4px; }
+.pop-fig figcaption a { color:inherit; }
 .battle-popup .t-name { display:block; font-weight:bold; font-size:13px; }
 .battle-popup .t-year, .battle-popup .t-note { font-size:11px; color:#6b5a3e; }
 .battle-list { margin:6px 0 0; padding-left:16px; }
@@ -533,6 +539,7 @@ svg#overlay-svg .interactive { pointer-events:auto; }
 </script>
 <script src="viewer.js"></script>
 <script src="profile.js"></script>
+<script src="media.js" defer></script>
 <script>
 ROUTES.forEach((r,i)=>{ r._i = i; });
 PLACES.forEach((p,i)=>{ p._i = i; });
@@ -1350,15 +1357,29 @@ function threadSegsNear(point, px) {
   return out;
 }
 const MIL_LAYERS = ["mil-stops", "mil-lines", "mil-guess"];
-// who was at a battle, and on what evidence
-function battleHTML(name) {
+// a historical picture for a pinned popup: media.js (pipeline/media/build_media.py); none until it loads
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function figureHTML(m) {
+  if (!m) return "";
+  const when = m.l ? `Artist's impression, ${m.l}` : escH(m.m);
+  return `<figure class="pop-fig"><img src="${escH(m.f)}" width="${m.w}" height="${m.h}" alt="${escH(m.t)}" loading="lazy">` +
+    `<figcaption>${escH(m.t)}. ${escH(m.c)}, ${when}. <a href="${escH(m.u)}" target="_blank" rel="noopener">${escH(m.i)}</a>, public domain.</figcaption></figure>`;
+}
+function mediaForEvent(e) {
+  if (typeof MEDIA === "undefined") return null;
+  if (e.k === "arrival") return e.sh ? MEDIA.s[e.sh] || null : null;
+  return MEDIA.e.find(x => x.y === e.y && e.t.includes(x.x)) || null;
+}
+// who was at a battle, and on what evidence (pinned: with its picture)
+function battleHTML(name, pinned) {
   const b = BATTLES_SHOWN[name]; if (!b) return "";
+  const fig = pinned && typeof MEDIA !== "undefined" ? figureHTML(MEDIA.b[name]) : "";
   const rows = b.men.map(m => {
     const e = MIL_DATA[m.pid][m.k], s = e.stops[m.i], r = relationOf(m.pid);
     return `<li>${personLink(m.pid, (GRAPH.people[m.pid] || {}).name || "")}${r ? ` (${r})` : ""}<br>` +
       `<span class="t-year">${e.unit} &middot; ${MIL_BASIS[s.c]}</span>${s.n ? `<br><span class="t-note">${s.n}</span>` : ""}</li>`;
   }).join("");
-  return `<span class="t-name">${b.name}</span><span class="t-year">${b.date} &middot; ${b.men.length} ` +
+  return `${fig}<span class="t-name">${b.name}</span><span class="t-year">${b.date} &middot; ${b.men.length} ` +
     `${b.men.length === 1 ? "ancestor" : "ancestors"} there</span><ul class="battle-list">${rows}</ul>`;
 }
 let battlePopup = null;
@@ -1387,6 +1408,13 @@ function doHover(e) {
   const band = bundleNear(pt, 4);
   if (band) showCorridorTip(ev, band); else hideTip();
 }
+// pan just enough that a pinned popup (taller with a picture) is wholly on screen
+function fitPopup(pop) {
+  const el = pop.getElement(); if (!el) return;
+  const r = el.getBoundingClientRect(), c = map.getContainer().getBoundingClientRect(), m = 12;
+  const dy = r.bottom > c.bottom - m ? r.bottom - (c.bottom - m) : r.top < c.top + m ? r.top - (c.top + m) : 0;
+  if (dy) map.panBy([0, dy], { duration: 300 });
+}
 function handleClick(e) {
   const pt = e.point;
   closeRoutePicker();
@@ -1395,7 +1423,8 @@ function handleClick(e) {
     hideTip();
     if (battlePopup) battlePopup.remove();
     battlePopup = new maplibregl.Popup({ maxWidth: "320px", className: "battle-popup", offset: 12 })
-      .setLngLat(bt.geometry.coordinates).setHTML(battleHTML(bt.properties.b)).addTo(map);
+      .setLngLat(bt.geometry.coordinates).setHTML(battleHTML(bt.properties.b, true)).addTo(map);
+    fitPopup(battlePopup);
     return;
   }
   const mil = featuresNear(pt, 7, MIL_LAYERS)[0];
@@ -1406,6 +1435,7 @@ function handleClick(e) {
     if (battlePopup) battlePopup.remove();
     battlePopup = new maplibregl.Popup({ maxWidth: "320px", className: "battle-popup", offset: 10 })
       .setLngLat(nb[0].geometry.coordinates).setHTML(notableHTML(nb.map(f => f.properties.n), true)).addTo(map);
+    fitPopup(battlePopup);
     return;
   }
   const hitCluster = clusterNear(pt, 9);
@@ -2296,7 +2326,7 @@ function notableHTML(ns, links) {
       const r = relationOf(id), nm = (GRAPH.people[id] || {}).name || "";
       return `${links ? personLink(id, nm) : nm}${r ? ` (${r})` : ""}`; }).join("; ");
     const kind = e.k === "arrival" ? "arrival" : e.k === "story" ? "family story" : "";
-    return `<span class="t-name">${e.d} &middot; ${e.l}</span>${e.t}` +
+    return (links ? figureHTML(mediaForEvent(e)) : "") + `<span class="t-name">${e.d} &middot; ${e.l}</span>${e.t}` +
       (e.sh ? `<br><span class="t-year">ship: ${e.sh}</span>` : "") +
       (who ? `<br><span class="t-note">${who}</span>` : "") +
       `<br><span class="t-year">${kind ? kind + " &middot; " : ""}source: ${e.s}</span>`;
