@@ -1562,10 +1562,12 @@ function computeFocusSegs(pid) {
 // Renders any already-assembled chain of people as the focused thread --
 // shared by click-to-anchor (chain = deepest ancestors -> target) and the
 // explicit path-between-two-people tool (chain = findPath(A,B) directly).
-function renderFocusedChain(segs, titleHTML, peopleLabel) {
+// `always`: focus even with no moves (Life journey of someone who never moved: everyone else dims,
+// their birthplace dot and service still show)
+function renderFocusedChain(segs, titleHTML, peopleLabel, always) {
   peopleLabel = peopleLabel || "generation";
   currentFocusSegs = segs;
-  focusActive = segs.length > 0;
+  focusActive = segs.length > 0 || !!always;
   const years = segs.map(s=>s.year);
   const people = [...new Set(segs.map(s=>s.person))];
   document.getElementById("focus-title").innerHTML = titleHTML;
@@ -1722,12 +1724,12 @@ function showLifeJourney(pid) {
     renderFocusedChain(segs, `${p.name}'s life journey${service ? " and military service" : ""}`);
   } else if (serviceSegs.length) {
     zoomToFitSegs(serviceSegs);
-    renderFocusedChain([], `${p.name}'s military service`);
+    renderFocusedChain([], `${p.name}'s military service`, null, true);
   } else if (person.fx != null) {
     zoomToPoint(person.fx, person.fy);
-    renderFocusedChain([], `${p.name} \u2014 no recorded moves (lived at one known location)`);
+    renderFocusedChain([], `${p.name} \u2014 no recorded moves (lived at one known location)`, null, true);
   } else {
-    renderFocusedChain([], `${p.name} \u2014 no location data recorded`);
+    renderFocusedChain([], `${p.name} \u2014 no location data recorded`, null, true);
   }
 }
 function selectSearchResult(i) {
