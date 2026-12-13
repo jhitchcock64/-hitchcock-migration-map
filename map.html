@@ -221,6 +221,21 @@ svg#overlay-svg .interactive { pointer-events:auto; }
 .battle-popup .maplibregl-popup-content { font-family:var(--font-body, Georgia, serif); font-size:12px; color:#2c2417;
   background:#fbf6ea; border:1px solid rgba(156,122,46,0.5); border-radius:6px; padding:10px 22px 10px 12px; max-height:min(420px, 46vh); overflow:auto; }
 /* a historical picture in a pinned popup (pipeline/media/images.py -> media.js) */
+/* the era strip (Time period mode): the decade's line and picture (pipeline/media/eras.py), and the family's moves then */
+#era-strip { display:none; position:absolute; left:340px; bottom:30px; z-index:11; width:min(560px, calc(100% - 560px)); min-width:300px;
+  background:#fbf6ea; border:1px solid rgba(156,122,46,0.5); border-radius:8px; box-shadow:0 3px 12px rgba(0,0,0,.15);
+  font-family:var(--font-body, Georgia, serif); color:#2c2417; }
+#era-strip.on { display:flex; }
+#era-strip .es-pic { flex:0 0 auto; width:150px; margin:0; position:relative; }
+#era-strip .es-pic img { display:block; width:150px; height:100%; min-height:118px; object-fit:cover; border-radius:7px 0 0 7px; background:#efe6d2; }
+#era-strip .es-pic figcaption { display:none; }
+#era-strip .es-body { padding:9px 12px 9px 13px; min-width:0; }
+#era-strip .es-dec { font-family:var(--font-display, Georgia, serif); font-size:20px; font-weight:600; line-height:1.1; }
+#era-strip .es-line { font-size:13px; line-height:1.35; margin-top:3px; }
+#era-strip .es-fam { font-size:12px; line-height:1.4; color:#6b5a3e; margin-top:5px; }
+#era-strip .es-credit { font-size:11px; color:#6b5a3e; margin-top:4px; }
+#era-strip .es-credit a { color:inherit; }
+#era-strip .es-x { display:none; }
 .pop-fig { margin:0 0 8px; }
 .pop-fig img { display:block; width:100%; height:auto; max-height:180px; object-fit:contain; background:#efe6d2;
   border:1px solid rgba(156,122,46,0.35); border-radius:3px; }
@@ -339,6 +354,14 @@ svg#overlay-svg .interactive { pointer-events:auto; }
   #map-wrap #legend { display:none; left:10px; right:64px; bottom:76px; max-width:none; max-height:calc(100% - 150px); overflow-y:auto;
     box-shadow:0 3px 12px rgba(0,0,0,.18); }
   body.m-legend-open #map-wrap #legend { display:block; }
+  /* the era strip: one line under the Search button, tap to open */
+  #map-wrap #era-strip { left:10px; right:64px; top:54px; bottom:auto; width:auto; min-width:0; flex-direction:column; }
+  body.m-search-open #map-wrap #era-strip, body.m-legend-open #map-wrap #era-strip { display:none; }
+  #era-strip .es-pic, #era-strip .es-line, #era-strip .es-fam, #era-strip .es-credit { display:none; }
+  #era-strip.open .es-line, #era-strip.open .es-fam, #era-strip.open .es-credit { display:block; }
+  #era-strip.open .es-pic { display:block; width:100%; } #era-strip.open .es-pic img { width:100%; height:120px; border-radius:7px 7px 0 0; }
+  #era-strip .es-body { padding:7px 11px; } #era-strip .es-dec { font-size:15px; cursor:pointer; }
+  #era-strip .es-dec::after { content:" \25BE"; font-size:11px; color:#6b5a3e; } #era-strip.open .es-dec::after { content:" \25B4"; }
   #legend .hint:not(.credit) { display:none; }          /* the mouse instructions */
   .maplibregl-ctrl-bottom-right { max-width:calc(100% - 165px); }   /* the credits, open, stay clear of the Legend button */
   /* inside the panel: fields as wide as it, results in the flow below the field */
@@ -494,6 +517,7 @@ svg#overlay-svg .interactive { pointer-events:auto; }
     <button class="hud-btn" id="zoomReset" title="Reset view" aria-label="Reset view" style="font-size:13px;">&#8634;</button>
     <span id="zoomLevel">1.0&times;</span>
   </div>
+  <div id="era-strip" aria-live="polite"></div>
   <div id="legend">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="yeargrad">
       <stop offset="0" stop-color="#0f8a7a"/><stop offset=".17" stop-color="#2050d6"/><stop offset=".33" stop-color="#8033d6"/>
@@ -1191,6 +1215,7 @@ function applyAggregation(force) {
 let shownTarget = null, shownThread = null, shownLikely = null, shownEdgeRoutes = new Map(), shownMil = null, shownGhost = null, shownNotable = null;
 function redrawAll() {
   if (!mapReady) return;
+  eraStripUpdate();
   if (shownTarget !== CURRENT_TARGET + "|" + eraKey() || shownLikely !== likelyRoutes) {
     shownTarget = CURRENT_TARGET + "|" + eraKey();
     if (shownLikely !== likelyRoutes) shownThread = null;
@@ -1902,6 +1927,41 @@ function setEra(range) {
   span.textContent = ERA ? `showing ${ERA[0]}\u2013${ERA[1]}` : `${Math.floor(YEAR_MIN)}\u2013${Math.ceil(YEAR_MAX)}`;
   redrawAll();
 }
+// the era strip: the decade in the middle of the period, its line and picture (media.js MEDIA.d, from
+// pipeline/media/eras.py), and what the ancestors shown did then (their moves in PERSON_LEGS, notable events)
+var eraStripKey = "";   // var: redrawAll can run before this line
+function escHTML(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+window.addEventListener("load", () => { if (mapReady) eraStripUpdate(); });
+function eraStripUpdate() {
+  const eraStrip = document.getElementById("era-strip");
+  const D = typeof MEDIA !== "undefined" && MEDIA.d;
+  if (searchMode !== "era" || !ERA || !D || !D.length) { eraStrip.classList.remove("on"); eraStripKey = ""; return; }
+  const mid = Math.floor((ERA[0] + ERA[1]) / 2 / 10) * 10;
+  const d = D.reduce((best, x) => Math.abs(x.y - mid) < Math.abs(best.y - mid) ? x : best, D[0]);
+  const key = d.y + "|" + CURRENT_TARGET;
+  eraStrip.classList.add("on");
+  if (key === eraStripKey) return;
+  eraStripKey = key;
+  const inDec = y => y != null && y >= d.y && y < d.y + 10;
+  let moves = 0; const movers = new Set();
+  for (const pid of TARGET_ANCESTOR_SET) for (const L of (PERSON_LEGS[pid] || [])) if (inDec(L.year)) { moves++; movers.add(pid); }
+  const evs = NB_EVENTS.filter(e => inDec(e.y) && e.p.some(id => TARGET_ANCESTOR_SET.has(id)))
+    .sort((a, b) => (a.k === "arrival") - (b.k === "arrival") || a.y - b.y).slice(0, 2);
+  const cut = t => t.length > 150 ? t.slice(0, t.lastIndexOf(" ", 147)) + "\u2026" : t;
+  const fam = [];
+  if (moves) fam.push(`${moves} move${moves > 1 ? "s" : ""} by ${movers.size} ancestor${movers.size > 1 ? "s" : ""}.`);
+  for (const e of evs) fam.push(`${e.y}: ${escHTML(cut(e.t))}`);
+  const m = d.m;
+  const when = m && (m.l ? "artist's impression, " + m.l : (m.t.includes(m.m) ? "" : m.m));
+  const credit = m ? `Picture: ${escHTML(m.t)}${m.c && !m.t.includes(m.c) ? ", " + escHTML(m.c) : ""}${when ? ", " + escHTML(when) : ""}. ` +
+    `<a href="${escHTML(m.u)}" target="_blank" rel="noopener">${escHTML(m.i)}</a>.` : "";
+  eraStrip.innerHTML = (m ? `<figure class="es-pic"><img src="${escHTML(m.f)}" alt="${escHTML(m.t)}"` +
+      (m.x ? ` referrerpolicy="no-referrer-when-downgrade" onerror="this.parentNode.style.display='none'"` : "") + `></figure>` : "") +
+    `<div class="es-body"><div class="es-dec">The ${d.y}s</div><div class="es-line">${escHTML(d.t)}</div>` +
+    (fam.length ? `<div class="es-fam">In the family: ${fam.join(" ")}</div>` : "") +
+    (credit ? `<div class="es-credit">${credit}</div>` : "") + `</div>`;
+}
+document.getElementById("era-strip").addEventListener("click", e => { if (e.target.closest(".es-dec")) e.currentTarget.classList.toggle("open"); });
 function scheduleYearRangeApply() {
   if (playInterval) stopPlayback();
   clearTimeout(yearRangeDebounce);

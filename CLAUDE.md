@@ -755,3 +755,16 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   44 battles, 3 ships, 19 events, 141 of 126 places. Map clicks check battles, events, places, then service lines.
 - loc.gov passes its Cloudflare check in James's Chrome: search there (item ?fo=json gives rights and files; the
   image server tile.loc.gov answers plain requests).
+- Person pages (2026-12-12): "Places they knew" lists every place in their timeline, oldest first, pictured where
+  media.js has a picture (by name, else the nearest within 0.08 projected units), the rest under "Also:" (James: the
+  first version showed only pictured places and looked arbitrary). A place picture may be used for any place that is a
+  dot on the public map. "Their own words": pipeline/media/quotes.py (14 people, public sources only, checked word for
+  word; family letters stay behind the password). "Their own documents": pipeline/media/documents.py (NARA pages, 27
+  men). Birth-week newspaper: pipeline/media/find_newspapers.py asks loc.gov's Chronicling America for a front page
+  from the week of a full birth date in a US state, 1777-1925 (their state that week, else within 15 days, else
+  another state that week, which the page says) -> newspapers.json (121 of 160 found); slow (8 s apart) because
+  loc.gov answers 525 under load. Shown from tile.loc.gov's IIIF server, not copied.
+- Era strip (2026-12-13): in Time period mode a card over the map gives the decade in the middle of the period, a
+  line of general history and a picture already on the site (pipeline/media/eras.py -> MEDIA.d; build_media.py fails
+  if a picture isn't one of the site's), and "In the family": the target's ancestors' moves that decade and up to
+  two of their notable events. On phones it is one line under the Search button, tapped open.
