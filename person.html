@@ -140,7 +140,7 @@ async function render() {
   const [bio, stories] = await Promise.all([Profile.loadBio(pid, open), Profile.loadStories(open)]);
   if (token !== current) return;
   const photo = pr.ph ? pr.ph[0] : await Family.photo(pid);
-  const sections = [...Profile.story(pid, pr, bio, Family.shown), Profile.anecdotes(pid, stories, Family.shown), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr),
+  const sections = [Profile.quotes(pid), ...Profile.story(pid, pr, bio, Family.shown), Profile.anecdotes(pid, stories, Family.shown), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr), Profile.newspaper(pid), Profile.documents(pid),
                     Profile.service(pid), Profile.events(pid), Profile.records(pr)].filter(Boolean);
   // a contents line from the sections' own headings
   const body = document.createElement("div");

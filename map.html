@@ -228,7 +228,12 @@ svg#overlay-svg .interactive { pointer-events:auto; }
 .pop-fig figcaption a { color:inherit; }
 .pop-fig.nofig img { display:none; }
 .pf-places { display:grid; grid-template-columns:1fr; gap:10px; }
+.pf-docs { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .pf-doc img { max-height:220px; object-fit:contain; background:#fff; }
+.pf-placelist { margin:8px 0 0; line-height:1.6; } .pf-placelist .sub-in { color:#6b5a3e; font-size:11px; }
 .battle-popup .t-name + .pop-fig { margin-top:4px; }
+.pf-quote { margin:4px 0 14px; padding:2px 0 2px 12px; border-left:3px solid #b08a3e; }
+.pf-quote blockquote { margin:0; font-family:var(--font-display, Georgia, serif); font-size:16px; line-height:1.35; font-style:italic; color:#2c2417; }
+.pf-quote figcaption { margin-top:5px; font-size:11px; color:#6b5a3e; } .pf-quote figcaption a { color:inherit; }
 .pop-place { border-top:1px solid rgba(156,122,46,0.35); margin-top:8px; padding-top:8px; }
 .battle-popup .t-name { display:block; font-weight:bold; font-size:13px; }
 .battle-popup .t-year, .battle-popup .t-note { font-size:11px; color:#6b5a3e; }
@@ -2474,7 +2479,7 @@ async function openProfile(pid) {
   if (facts) H.push(`<div class="pf-sec">${facts}</div>`);
   const open = familyKM && (blob => openPrivate(familyKM, blob));
   const [bio, stories] = await Promise.all([Profile.loadBio(pid, open), Profile.loadStories(open)]);
-  H.push(...Profile.story(pid, pr, bio, !!familyKM), Profile.anecdotes(pid, stories, !!familyKM), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr), Profile.service(pid),
+  H.push(Profile.quotes(pid), ...Profile.story(pid, pr, bio, !!familyKM), Profile.anecdotes(pid, stories, !!familyKM), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr), Profile.newspaper(pid), Profile.documents(pid), Profile.service(pid),
          Profile.events(pid), Profile.family(pid, pr, o), Profile.records(pr));
   box.innerHTML = H.join("");
   const ph = box.querySelector(".pf-photo.has");

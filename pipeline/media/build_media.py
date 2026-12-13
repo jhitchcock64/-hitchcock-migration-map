@@ -16,6 +16,8 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'pipeline', 'military'))
 from images import IMAGES          # noqa: E402
+from quotes import QUOTES          # noqa: E402
+from documents import DOCUMENTS    # noqa: E402
 from battles import BATTLES        # noqa: E402
 from PIL import Image              # noqa: E402
 
@@ -37,11 +39,15 @@ def main():
     events = [e for e in arr(data, 'NOTABLE')['events'] if e['k'] != 'arrival']
     ships = {e['sh'] for e in arr(data, 'NOTABLE')['events'] if e.get('sh')}
     battles = {b[0] for b in BATTLES}
-    where = {}                                       # every place on a move before 1926, with its map position
-    for legs in arr(data, 'PERSON_LEGS').values():
+    where = {}          # every place a named (not living) person moved to or from, with its map position; places
+    named_ = {k for k, g in arr(data, 'GRAPH')['people'].items() if g.get('name') not in (None, 'Private')}
+    for pid_, legs in arr(data, 'PERSON_LEGS').items():   # known only from the living stay out (James, 2026-12-12)
         for l in legs:
-            if (l.get('year') or 9999) < 1926:
+            if True:                                     # every place is already a labelled dot on the public map
                 where.setdefault(l['from'], (l['x1'], l['y1'])); where.setdefault(l['to'], (l['x2'], l['y2']))
+    for g in arr(data, 'GRAPH')['people'].values():  # and every birthplace before 1926 (some never moved)
+        if g.get('bplace') and g.get('bx') is not None and g.get('name') not in (None, 'Private') and (g.get('by') or 0) < 1926:
+            where.setdefault(g['bplace'], (g['bx'], g['by_y']))
     errors, seen = [], set()
     for im in IMAGES:
         s = im.get('slug', '?')
@@ -59,7 +65,7 @@ def main():
             errors.append(f'{s}: CC BY needs license_url and attribution')
         kinds = [k for k in ('battle', 'ship', 'event', 'place') if im.get(k)]
         if len(kinds) != 1: errors.append(f'{s}: needs exactly one of battle / ship / event / place'); continue
-        if im.get('place') and im['place'] not in where: errors.append(f'{s}: no place {im["place"]!r} on a move')
+        if im.get('place') and im['place'] not in where: errors.append(f'{s}: no place {im["place"]!r} on a move or birthplace')
         if im.get('battle') and im['battle'] not in battles: errors.append(f'{s}: no battle {im["battle"]!r}')
         if im.get('ship') and im['ship'] not in ships: errors.append(f'{s}: no ship {im["ship"]!r}')
         if im.get('event'):
@@ -114,13 +120,40 @@ def main():
             q['m'].append(rec)
         else: out['e'].append(dict(rec, y=im['event'][0], x=im['event'][1]))
         print(f'{s}: {pic.width}x{pic.height}' + ('' if im.get('embed') else f', {os.path.getsize(dest) // 1024} KB'))
+    people = arr(data, 'GRAPH')['people']
+    for q in QUOTES:                                 # their own words (quotes.py): only for people on the map
+        if q['pid'] not in people or (people[q['pid']].get('by') or 0) >= 1926:
+            raise SystemExit(f"quote for {q['name']}: not on the map, or born 1926 or later")
+        out.setdefault('q', {}).setdefault(q['pid'], []).append(
+            {k: v for k, v in (('t', q['quote']), ('k', q['kind']), ('w', q.get('speaker')), ('c', q['context']),
+                               ('s', q['source']), ('u', q.get('url'))) if v})
+    for d in DOCUMENTS:                              # their own documents (documents.py), from NARA
+        if d['pid'] not in people: raise SystemExit(f"document for {d['name']}: not on the map")
+        raw = os.path.join(CACHE, d['slug'] + '.orig')
+        if not os.path.exists(raw):
+            with urllib.request.urlopen(urllib.request.Request(d['image_url'], headers={'User-Agent': UA}), timeout=60) as r:
+                open(raw, 'wb').write(r.read())
+            time.sleep(2)
+        pic = Image.open(raw).convert('L' if Image.open(raw).mode in ('L', '1') else 'RGB')
+        pic.thumbnail((1100, 1400), Image.LANCZOS)       # larger than the pictures: old handwriting must stay legible
+        dest = os.path.join(OUT, d['slug'] + '.jpg')
+        pic.save(dest, 'JPEG', quality=78, optimize=True, progressive=True); keep.add(d['slug'] + '.jpg')
+        out.setdefault('r', {}).setdefault(d['pid'], []).append(
+            {'f': 'media/' + d['slug'] + '.jpg', 'w': pic.width, 'h': pic.height, 't': d['what'], 'm': d['date'],
+             'c': d['title'], 'u': d['page']})
+    npath = os.path.join(HERE, 'newspapers.json')    # birth-week front pages (find_newspapers.py), from loc.gov
+    for pid, n in (json.load(open(npath, encoding='utf8')) if os.path.exists(npath) else {}).items():
+        if n and pid in people and people[pid].get('name') not in (None, 'Private'):
+            out.setdefault('n', {})[pid] = {k: n[k] for k in ('d', 'how', 't', 'u', 'st', 'img', 'date')}
     for f in os.listdir(OUT):                       # pictures no longer listed are removed
         if f.endswith('.jpg') and f not in keep: os.remove(os.path.join(OUT, f))
     js = ('// generated by pipeline/media/build_media.py from pipeline/media/images.py: do not edit\n'
           'const MEDIA = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
     open(os.path.join(ROOT, 'media.js'), 'w', encoding='utf-8', newline='\n').write(js)
     print(f'media.js: {len(out["b"])} battles, {len(out["s"])} ships, {len(out["e"])} events, '
-          f'{sum(len(q["m"]) for q in out["p"].values())} pictures of {len(out["p"])} places')
+          f'{sum(len(q["m"]) for q in out["p"].values())} pictures of {len(out["p"])} places, '
+          f'quotes for {len(out.get("q", {}))} people, documents for {len(out.get("r", {}))}, '
+          f'birth-week newspapers for {len(out.get("n", {}))}')
 
 
 if __name__ == '__main__':

@@ -181,22 +181,65 @@ const Profile = (() => {
       `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.i)}</a>, ${lic}.</figcaption></figure>`;
   }
   const placeMedia = label => { const M = MEDIA_(); return M && M.p && M.p[label] ? M.p[label].m : []; };
-  // the towns someone lived in that have old pictures, with their years there (up to 4 places)
+  // their own words (media.js MEDIA.q, from pipeline/media/quotes.py): set large, with the source under it
+  function quotes(pid) {
+    const M = MEDIA_(), qs = (M && M.q && M.q[pid]) || [];
+    return qs.map(q => `<figure class="pf-quote"><blockquote>“${esc(q.t)}”</blockquote><figcaption>` +
+      `${q.k === "about" && q.w ? esc(q.w) + ", " : ""}${esc(q.c)}. <span class="src">${q.u ? `<a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(q.s)}</a>` : esc(q.s)}</span>` +
+      `</figcaption></figure>`).join("");
+  }
+  // their own documents (MEDIA.r, from pipeline/media/documents.py): pages of NARA's files, full size on a click
+  function documents(pid) {
+    const M = MEDIA_(), ds = (M && M.r && M.r[pid]) || [];
+    if (!ds.length) return "";
+    return `<div class="pf-sec"><div class="pf-eyebrow">Their own documents</div><div class="pf-docs">` + ds.map(d =>
+      `<figure class="pop-fig pf-doc"><a href="${esc(d.f)}" target="_blank" rel="noopener"><img src="${esc(d.f)}" width="${d.w}" height="${d.h}" alt="${esc(d.t)}" loading="lazy"></a>` +
+      `<figcaption><b>${esc(d.t.charAt(0).toUpperCase() + d.t.slice(1))}</b>${/\b1[5-9]\d\d\b/.test(d.t) ? "" : ` (${esc(d.m)})`}. <a href="${esc(d.u)}" target="_blank" rel="noopener">National Archives</a>, ${esc(d.c)}. Public domain.</figcaption></figure>`
+    ).join("") + `</div></div>`;
+  }
+  // "the world when they were born" (MEDIA.n, from pipeline/media/find_newspapers.py): a front page from that week
+  function newspaper(pid) {
+    const M = MEDIA_(), n = M && M.n && M.n[pid];
+    if (!n) return "";
+    const g = (typeof GRAPH !== "undefined" && GRAPH.people[pid]) || {}, first = (g.name || "").split(" ")[0] || "they";
+    const d = new Date(n.date + "T12:00:00"), day = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const when = n.how === "month" ? `the month ${esc(first)} was born` : `the week ${esc(first)} was born`;
+    const note = n.how === "week-elsewhere" ? ` No newspaper from their state survives for that week in the Library of Congress's collection; this one is from ${esc(n.st)}.` : "";
+    return `<div class="pf-sec"><div class="pf-eyebrow">The world when they were born</div>` +
+      `<figure class="pop-fig pf-news"><a href="${esc(n.u)}" target="_blank" rel="noopener"><img src="${esc(n.img)}" alt="Front page of ${esc(n.t)}" loading="lazy" onerror="this.closest('figure').classList.add('nofig')"></a>` +
+      `<figcaption>From ${when}: the front page of <b>${esc(n.t.replace(/,\s*[A-Z][a-z]+ \d+, \d{4}$/, ""))}</b>, ${day}.${note} ` +
+      `<a href="${esc(n.u)}" target="_blank" rel="noopener">Library of Congress, Chronicling America</a>, public domain.</figcaption></figure></div>`;
+  }
+  // every place someone lived, in order, with their years there; a picture where media.js has one at that spot
+  // (by name, else within ~8 km, the way map dots group places: Evansville finds Vanderburgh County's view)
+  function pictureAt(label, xy) {
+    const own = placeMedia(label); if (own.length) return own[0];
+    const M = MEDIA_(); if (!M || !M.p || !xy) return null;
+    let best = null, bd = 0.08;
+    for (const q of Object.values(M.p)) { const d = Math.max(Math.abs(q.x - xy[0]), Math.abs(q.y - xy[1])); if (d < bd) { bd = d; best = q.m[0]; } }
+    return best;
+  }
   function places(pid, pr) {
-    const legs = (typeof PERSON_LEGS !== "undefined" && PERSON_LEGS[pid]) || [], yrs = new Map();
-    const add = (pl, y) => { if (!pl || !placeMedia(pl).length) return; const a = yrs.get(pl) || []; if (y) a.push(+y); yrs.set(pl, a); };
-    ((pr && pr.t) || []).forEach(r => {                  // the timeline: [year, date, kind, place, ...]; "1820–1860" spans
-      add(r[3], r[0]); const span = String(r[1] || "").match(/^(\d{4})\D+(\d{4})$/); if (span) add(r[3], span[2]); });
-    legs.forEach(l => { add(l.from, l.year); add(l.to, l.year); });
+    const legs = (typeof PERSON_LEGS !== "undefined" && PERSON_LEGS[pid]) || [], P = new Map();
+    const add = (pl, y, xy) => { if (!pl || /^[A-Za-z ]+$/.test(pl)) return;          // skip bare states and countries
+      const e = P.get(pl) || { ys: [], xy: null }; if (+y) e.ys.push(+y); if (xy && !e.xy) e.xy = xy; P.set(pl, e); };
     const g = (typeof GRAPH !== "undefined" && GRAPH.people[pid]) || {};
-    if (g.bplace) add(g.bplace, g.by);
-    if (!yrs.size) return "";
-    const list = [...yrs.entries()].slice(0, 4).map(([pl, ys]) => {
-      const lo = Math.min(...ys), hi = Math.max(...ys);
-      const span = ys.length ? (lo === hi ? ` (${lo})` : ` (${lo}–${hi})`) : "";
-      return figure(placeMedia(pl)[0], esc(pl) + span + ".");
-    });
-    return `<div class="pf-sec"><div class="pf-eyebrow">Places they knew</div><div class="pf-places">${list.join("")}</div></div>`;
+    if (g.bplace) add(g.bplace, g.by, g.bx != null ? [g.bx, g.by_y] : null);
+    legs.forEach(l => { add(l.from, l.year, [l.x1, l.y1]); add(l.to, l.year, [l.x2, l.y2]); });
+    ((pr && pr.t) || []).forEach(r => {                  // the timeline: [year, date, kind, place, ...]; "1820–1860" spans
+      if (!r[3] || r[2] === "buried") return;
+      if (!P.has(r[3]) && (r[3].length > 40 || /\bvia\b|\bthe\b|\band\b/i.test(r[3]))) return;   // a voyage note, not a place
+      add(r[3], r[0]); const span = String(r[1] || "").match(/^(\d{4})\D+(\d{4})$/); if (span) add(r[3], span[2]); });
+    if (!P.size) return "";
+    const rows = [...P.entries()].map(([pl, e]) => {
+      const lo = e.ys.length ? Math.min(...e.ys) : 0, hi = e.ys.length ? Math.max(...e.ys) : 0;
+      return { pl, lo, span: lo ? (lo === hi ? `${lo}` : `${lo}–${hi}`) : "", m: pictureAt(pl, e.xy) };
+    }).sort((a, b) => (a.lo || 9999) - (b.lo || 9999));
+    const pics = rows.filter(r => r.m), rest = rows.filter(r => !r.m);
+    return `<div class="pf-sec"><div class="pf-eyebrow">Places they knew</div>` +
+      (pics.length ? `<div class="pf-places">${pics.map(r => figure(r.m, esc(r.pl) + (r.span ? ` (${r.span})` : "") + ".")).join("")}</div>` : "") +
+      (rest.length ? `<p class="pf-placelist">${pics.length ? "Also: " : ""}${rest.map(r => esc(r.pl) + (r.span ? ` <span class="sub-in">${r.span}</span>` : "")).join(" · ")}</p>` : "") +
+      `</div>`;
   }
 
   const records = pr => pr.r.length ? `<div class="pf-sec"><details><summary>${pr.r.length} record${pr.r.length === 1 ? "" : "s"} attached in the tree</summary><ul class="pf-recs">` +
@@ -221,5 +264,5 @@ const Profile = (() => {
   descent.reset = () => { descent.kids = null; };
 
   return { esc, longDate, when, years, yearColor, loadBio, hasBio, bioHTML, autoSummary, facts, factsHTML, story, loadStories, anecdotes, notes,
-           timeline, service, events, family, records, descent, sexOf, figure, placeMedia, places };
+           timeline, service, events, family, records, descent, sexOf, figure, placeMedia, places, quotes, documents, newspaper };
 })();

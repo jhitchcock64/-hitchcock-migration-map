@@ -31,3 +31,14 @@ a { color: inherit; }
 .pop-fig figcaption a { color:inherit; text-decoration:underline; }
 .pop-fig.nofig img { display:none; }
 .pf-places { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+.pf-placelist { margin:10px 0 0; line-height:1.7; }
+.pf-placelist .sub-in { color:#6b5a3e; font-size:var(--t-xs, 12px); }
+/* their own words (profile.js quotes) */
+.pf-quote { margin:6px 0 22px; padding:4px 0 4px 18px; border-left:3px solid #b08a3e; }
+.pf-quote blockquote { margin:0; font-family:var(--font-display, Georgia, serif); font-size:var(--t-xl, 22px); line-height:1.35;
+  color:#2c2417; font-style:italic; }
+.pf-quote figcaption { margin-top:8px; font-size:var(--t-xs, 12px); color:#6b5a3e; line-height:1.45; }
+.pf-quote figcaption a { color:inherit; }
+.pf-docs { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px; }
+.pf-doc img { max-height:320px; object-fit:contain; background:#fff; cursor:zoom-in; }
+.pf-news { max-width:420px; } .pf-news img { max-height:560px; background:#fff; cursor:zoom-in; }
