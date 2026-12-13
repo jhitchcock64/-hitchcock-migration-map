@@ -41,7 +41,10 @@ a { color: inherit; }
 .pf-quote figcaption a { color:inherit; }
 .pf-docs { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px; }
 .pf-doc img { max-height:320px; object-fit:contain; background:#fff; cursor:zoom-in; }
-.pf-news { max-width:420px; } .pf-news img { max-height:560px; background:#fff; cursor:zoom-in; }
+/* the birth-week newspaper: a thumbnail (click for the whole page) with its caption beside it */
+.pf-news { display:grid; grid-template-columns:200px 1fr; gap:18px; align-items:start; } .pf-news img { background:#fff; cursor:zoom-in; }
+.pf-news figcaption { margin-top:0; font-size:var(--t-sm, 14px); line-height:1.5; }
+@media (max-width: 560px) { .pf-news { grid-template-columns:120px 1fr; gap:12px; } }
 
 /* the paper (2026-12-13, James's plan, step 9): a warmer page with a faint grain; pictures in a double-ruled frame */
 body { background-color: #ebdfc2;
@@ -57,9 +60,5 @@ figure.period img { display: block; width: 100%; height: auto; }
 figure.period figcaption { font-size: var(--t-xs, 12px); line-height: 1.4; color: #6b5a3e; margin-top: 8px; }
 figure.period figcaption a { color: inherit; text-decoration: underline; }
 @media (max-width: 700px) { figure.period { float: none; width: auto; margin: 6px 4px 16px; } }
-/* the decade someone was born in, beside its picture (profile.js decade()) */
-.pf-decade { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 14px; align-items: start; margin-bottom: 14px; }
-.pf-decade .pop-fig { margin: 4px; } .pf-decade p { margin: 2px 0 0; line-height: 1.5; }
-@media (max-width: 560px) { .pf-decade { grid-template-columns: 1fr; } }
 figure.period.small { width: 230px; margin-top: 0; }
 @media (max-width: 900px) { figure.period.small { display: none; } }   /* People: the list matters more on a narrow screen */

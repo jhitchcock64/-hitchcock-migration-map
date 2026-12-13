@@ -198,23 +198,15 @@ const Profile = (() => {
     ).join("") + `</div></div>`;
   }
   // "the world when they were born" (MEDIA.n, from pipeline/media/find_newspapers.py): a front page from that week
-  // the decade they were born in (media.js MEDIA.d, from pipeline/media/eras.py): its line of history and picture
-  function decade(pid) {
-    const M = MEDIA_(), g = (typeof GRAPH !== "undefined" && GRAPH.people[pid]) || {};
-    if (!M || !M.d || !g.by || g.by >= 1926 || !g.name || g.name === "Private") return "";
-    const dec = Math.floor(g.by / 10) * 10, d = M.d.find(x => x.y === dec);
-    if (!d) return "";
-    return `<div class="pf-decade">${d.m ? figure(d.m) : ""}<p><b>The ${dec}s.</b> ${esc(d.t)}</p></div>`;
-  }
   function newspaper(pid) {
-    const M = MEDIA_(), n = M && M.n && M.n[pid], dec = decade(pid);
-    if (!n) return dec ? `<div class="pf-sec"><div class="pf-eyebrow">The world when they were born</div>${dec}</div>` : "";
+    const M = MEDIA_(), n = M && M.n && M.n[pid];
+    if (!n) return "";
     const g = (typeof GRAPH !== "undefined" && GRAPH.people[pid]) || {}, first = (g.name || "").split(" ")[0] || "they";
     const d = new Date(n.date + "T12:00:00"), day = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const when = n.how === "month" ? `the month ${esc(first)} was born` : `the week ${esc(first)} was born`;
     const note = n.how === "week-elsewhere" ? ` No newspaper from their state survives for that week in the Library of Congress's collection; this one is from ${esc(n.st)}.` : "";
-    return `<div class="pf-sec"><div class="pf-eyebrow">The world when they were born</div>${dec}` +
-      `<figure class="pop-fig pf-news"><a href="${esc(n.u)}" target="_blank" rel="noopener"><img src="${esc(n.img)}" alt="Front page of ${esc(n.t)}" loading="lazy" onerror="this.closest('figure').classList.add('nofig')"></a>` +
+    return `<div class="pf-sec"><div class="pf-eyebrow">The world when they were born</div>` +
+      `<figure class="pop-fig pf-news"><a href="${esc(n.u)}" target="_blank" rel="noopener" title="Open the whole page at the Library of Congress"><img src="${esc(n.img)}" alt="Front page of ${esc(n.t)}" loading="lazy" onerror="this.closest('figure').classList.add('nofig')"></a>` +
       `<figcaption>From ${when}: the front page of <b>${esc(n.t.replace(/,\s*[A-Z][a-z]+ \d+, \d{4}$/, ""))}</b>, ${day}.${note} ` +
       `<a href="${esc(n.u)}" target="_blank" rel="noopener">Library of Congress, Chronicling America</a>, public domain.</figcaption></figure></div>`;
   }
