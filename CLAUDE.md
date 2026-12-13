@@ -768,3 +768,9 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   line of general history and a picture already on the site (pipeline/media/eras.py -> MEDIA.d; build_media.py fails
   if a picture isn't one of the site's), and "In the family": the target's ancestors' moves that decade and up to
   two of their notable events. On phones it is one line under the Search button, tapped open.
+- Paper and period pictures (2026-12-13, step 9 of the image plan): site.css gives the pages other than the map a
+  warmer paper with a faint grain and puts pictures in a double-ruled frame. About and People open with a period
+  picture beside the heading (`<figure class="period" data-f="media/...">`, filled by site.js from media.js, so the
+  credit comes from images.py); People hides it under 900 px. Person pages (and the map's profile panel) show the
+  decade they were born in, its line and picture from eras.py, in "The world when they were born", with the
+  newspaper. The map's own panels wait for step 4 of the redesign.

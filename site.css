@@ -42,3 +42,24 @@ a { color: inherit; }
 .pf-docs { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px; }
 .pf-doc img { max-height:320px; object-fit:contain; background:#fff; cursor:zoom-in; }
 .pf-news { max-width:420px; } .pf-news img { max-height:560px; background:#fff; cursor:zoom-in; }
+
+/* the paper (2026-12-13, James's plan, step 9): a warmer page with a faint grain; pictures in a double-ruled frame */
+body { background-color: #ebdfc2;
+  background-image: radial-gradient(ellipse at 50% 0, rgba(255,250,235,0.55), rgba(255,250,235,0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed; }
+.pop-fig img, figure.period img { padding: 4px; background: #fbf6ea; border: 1px solid #b69a62; border-radius: 1px;
+  outline: 1px solid rgba(156,122,46,0.35); outline-offset: 3px; box-sizing: border-box; }
+.pop-fig { margin: 4px 4px 12px; }
+/* a period picture beside a page's opening (About, People): site.js fills it from media.js */
+figure.period { float: right; width: 300px; margin: 6px 4px 14px 24px; }
+figure.period img { display: block; width: 100%; height: auto; }
+figure.period figcaption { font-size: var(--t-xs, 12px); line-height: 1.4; color: #6b5a3e; margin-top: 8px; }
+figure.period figcaption a { color: inherit; text-decoration: underline; }
+@media (max-width: 700px) { figure.period { float: none; width: auto; margin: 6px 4px 16px; } }
+/* the decade someone was born in, beside its picture (profile.js decade()) */
+.pf-decade { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 14px; align-items: start; margin-bottom: 14px; }
+.pf-decade .pop-fig { margin: 4px; } .pf-decade p { margin: 2px 0 0; line-height: 1.5; }
+@media (max-width: 560px) { .pf-decade { grid-template-columns: 1fr; } }
+figure.period.small { width: 230px; margin-top: 0; }
+@media (max-width: 900px) { figure.period.small { display: none; } }   /* People: the list matters more on a narrow screen */

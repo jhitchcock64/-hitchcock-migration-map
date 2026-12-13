@@ -125,3 +125,26 @@ const Family = (() => {
   return { ready, mountLock, onChange: f => listeners.push(f), get shown() { return shown; }, photo, openBlob, script,
            esc, years, generations, relation, firstName, sex, yearOf };
 })();
+
+// a period picture on a page (About, People): <figure class="period" data-f="media/<file>.jpg" data-cap="..."></figure>,
+// filled from media.js (pipeline/media/images.py: its title, maker, date, institution and rights)
+(function () {
+  const figs = document.querySelectorAll("figure.period[data-f]");
+  if (!figs.length) return;
+  const fill = () => {
+    if (typeof MEDIA === "undefined") return;
+    const recs = new Map();
+    for (const r of [...Object.values(MEDIA.b), ...Object.values(MEDIA.s), ...MEDIA.e, ...Object.values(MEDIA.p).flatMap(p => p.m)])
+      if (!recs.has(r.f)) recs.set(r.f, r);
+    const E = Family.esc;
+    figs.forEach(f => {
+      const m = recs.get(f.dataset.f); if (!m) { f.remove(); return; }
+      const when = m.l ? `artist's impression, ${E(m.l)}` : E(m.m);
+      const lic = m.ru ? `<a href="${E(m.ru)}" target="_blank" rel="noopener">${E(m.r)}</a>` : E(m.r);
+      f.innerHTML = `<img src="${E(m.f)}" width="${m.w}" height="${m.h}" alt="${E(m.t)}">` +
+        `<figcaption>${f.dataset.cap ? `<b>${E(f.dataset.cap)}</b> ` : ""}${E(m.t)}. ${E(m.c)}, ${when}. ` +
+        `<a href="${E(m.u)}" target="_blank" rel="noopener">${E(m.i)}</a>, ${lic}.</figcaption>`;
+    });
+  };
+  if (typeof MEDIA !== "undefined") fill(); else Family.script("media.js").then(fill, () => figs.forEach(f => f.remove()));
+})();
