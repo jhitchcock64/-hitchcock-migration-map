@@ -749,6 +749,9 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   (loc.gov blocks automated reads with a Cloudflare check). No maps here: old maps wait for the map layer (last step).
 - map.html shows the picture only in pinned (clicked) battle and notable-event popups, with a credit link; arrivals use
   the ship's picture (`sh`). `fitPopup` pans the map so a tall popup stays on screen.
-- 45 pictures: 36 battles, 8 events, the Mayflower. None found yet for Paducah, Brice's Crossroads, Trevilian Station,
-  Tupelo, Fort St. Johns, Ridgefield, Lochry's Defeat, Sacramento, Brandywine, Bentonville, Newtown, Green Spring,
-  most events and the other ships; many could be filled from loc.gov by hand.
+- Since 2026-12-12 (James): CC BY / CC BY-SA allowed (credited, licence linked); copyrighted pictures only embedded
+  from the owner's server (`embed=True`), never copied. Place pictures (`place=` a PERSON_LEGS name) show when a town's
+  dot, or the events at it, is clicked, and on person pages ("Places they knew", profile.js `places`). 207 pictures:
+  44 battles, 3 ships, 19 events, 141 of 126 places. Map clicks check battles, events, places, then service lines.
+- loc.gov passes its Cloudflare check in James's Chrome: search there (item ?fo=json gives rights and files; the
+  image server tile.loc.gov answers plain requests).
