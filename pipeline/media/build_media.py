@@ -21,7 +21,7 @@ from PIL import Image              # noqa: E402
 
 NEVER = ('findagrave', 'ancestry', 'familysearch', 'fold3', 'gettyimages', 'alamy', 'bridgeman', 'shutterstock',
          'pinterest', 'myheritage', 'granger', 'ebay', 'worthpoint')
-FREE = re.compile(r'^(public domain|cc0|cc by(-sa)? [0-9.]+( [a-z]+)?|no known restrictions)$', re.I)
+FREE = re.compile(r'^(public domain|cc0|cc by(-sa)? [0-9.]+( [a-z]+)?|no (known )?restrictions)$', re.I)
 MAX_W, MAX_H = 640, 720
 CACHE = os.path.join(HERE, 'cache')
 OUT = os.path.join(ROOT, 'media')
@@ -104,7 +104,7 @@ def main():
         lic = str(im.get('license') or '')
         if im.get('embed'): rec['x'] = 1; rec['r'] = im['rights']
         else:
-            rec['r'] = 'public domain' if re.match(r'public domain|no known', lic, re.I) else lic
+            rec['r'] = 'public domain' if re.match(r'public domain|no (known )?restrictions', lic, re.I) else lic
             if im.get('license_url'): rec['ru'] = im['license_url']
             if im.get('attribution'): rec['a'] = im['attribution']
         if im.get('battle'): out['b'][im['battle']] = rec
