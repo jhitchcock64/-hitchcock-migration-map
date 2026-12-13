@@ -2540,7 +2540,7 @@ async function openProfile(pid) {
   if (facts) H.push(`<div class="pf-sec">${facts}</div>`);
   const open = familyKM && (blob => openPrivate(familyKM, blob));
   const [bio, stories] = await Promise.all([Profile.loadBio(pid, open), Profile.loadStories(open)]);
-  H.push(Profile.quotes(pid), ...Profile.story(pid, pr, bio, !!familyKM), Profile.anecdotes(pid, stories, !!familyKM), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr), Profile.newspaper(pid), Profile.documents(pid), Profile.service(pid),
+  H.push(Profile.quotes(pid), ...Profile.story(pid, pr, bio, !!familyKM), Profile.anecdotes(pid, stories, !!familyKM), Profile.notes(pr), Profile.timeline(pr), Profile.places(pid, pr), Profile.documents(pid), Profile.service(pid),
          Profile.events(pid), Profile.family(pid, pr, o), Profile.records(pr));
   box.innerHTML = H.join("");
   const ph = box.querySelector(".pf-photo.has");

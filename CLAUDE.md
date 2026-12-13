@@ -771,6 +771,6 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
 - Paper and period pictures (2026-12-13, step 9 of the image plan): site.css gives the pages other than the map a
   warmer paper with a faint grain and puts pictures in a double-ruled frame. About and People open with a period
   picture beside the heading (`<figure class="period" data-f="media/...">`, filled by site.js from media.js, so the
-  credit comes from images.py); People hides it under 900 px. Person pages show the birth-week newspaper as a thumbnail
-  beside its caption. (A decade line of national history was tried there and dropped, James 2026-12-13: on a
-  person page history has to be hyperlocal, about where they lived.) The map's own panels wait for step 4 of the redesign.
+  credit comes from images.py); People hides it under 900 px. Person pages show neither a decade line nor the birth-week
+  newspaper (both tried and dropped, James 2026-12-13: history on a person page has to be about them or where they
+  lived). The newspapers stay in media.js (MEDIA.n) and profile.js keeps newspaper(), unused. The map's own panels wait for step 4 of the redesign.
