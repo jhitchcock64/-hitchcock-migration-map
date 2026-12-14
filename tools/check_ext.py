@@ -1,5 +1,5 @@
 """
-Smoke test for the extended data (data_ext.js): opens the map, tree, People and Ask pages as a cousin
+Smoke test for the extended data (data_ext.js): opens the front page, map, tree, People and a person page as a cousin
 ("Viewing as" a child of Joy Marie Howard and Thomas Clay Baskett Jr.) and checks that the pages load
 the extended file, start from that family, and draw their routes. Then checks that going back to the
 default drops the extended file again.
@@ -21,14 +21,18 @@ with sync_playwright() as p:
     core = pg.evaluate("Object.keys(GRAPH.people).length")
     # choose the cousin; the page reloads itself with the extended data
     pg.evaluate("(async () => { await Viewer.load(); const k = RELATIVES.n.indexOf('Joy Marie Howard'); setTimeout(() => Viewer.choose(k, 1, null), 50); })()")
-    pg.wait_for_function("window.HM_EXT === true && typeof GRAPH !== 'undefined' && typeof Ask !== 'undefined'", timeout=30000)
+    pg.wait_for_function("window.HM_EXT === true && typeof GRAPH !== 'undefined'", timeout=30000)
     v = json.loads(pg.evaluate("localStorage.getItem('hm-viewer')"))
     ext = pg.evaluate("Object.keys(GRAPH.people).length")
     print(f'core {core} people; as a cousin {ext}; starts from {pg.evaluate("GRAPH.people[Viewer.mapId()].name")}')
     if not v.get('ext') or ext <= core: problems.append('the extended data did not load for a cousin')
-    ans = pg.evaluate("(async () => { const d = document.createElement('div'); d.innerHTML = await Ask.answer('How am I related to Daniel Baskett?'); return d.innerText.slice(0, 90); })()")
-    print('ask:', ans.replace('\n', ' '))
-    if '6th great-grandfather' not in ans: problems.append('Ask: Daniel Baskett should be a 6th great-grandfather')
+    # the relationship line on a person page (the Ask engine, ask.js; the Ask page itself went 2026-12-14)
+    dan = pg.evaluate("Object.keys(GRAPH.people).find(k => GRAPH.people[k].name === 'Daniel Baskett')")
+    pg.goto((ROOT / 'person.html').as_uri() + '#p=' + dan)
+    pg.wait_for_function("document.getElementById('rel') && /grand/.test(document.getElementById('rel').textContent)", timeout=30000)
+    ans = pg.evaluate("document.getElementById('rel').textContent")
+    print('relationship:', ans)
+    if '6th great-grandfather' not in ans: problems.append('person page: Daniel Baskett should be a 6th great-grandfather')
 
     pg.goto((ROOT / 'map.html').as_uri())
     pg.wait_for_function("typeof mapReady !== 'undefined' && mapReady && map.loaded()", timeout=40000)

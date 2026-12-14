@@ -15,81 +15,90 @@
 <link rel="stylesheet" href="site-head.css">
 <link rel="stylesheet" href="site.css">
 <style>
-body { min-height: 100vh; }
-main { max-width: 1120px; margin: 0 auto; padding: 0 16px 60px; }
-.hero { text-align: center; padding: clamp(34px, 7vw, 76px) 0 22px; }
-.hero h1 { font-family: var(--font-display); font-weight: normal; font-size: clamp(30px, 5.4vw, 58px); line-height: 1.08; letter-spacing: -0.015em; margin: 0 auto 8px; max-width: 900px; text-wrap: balance; }
-.hero .by { font-size: var(--t-xs); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 16px; }
-.hero .sub { font-size: clamp(15px, 2vw, 18px); color: var(--muted); margin: 0 auto; max-width: 620px; line-height: 1.5; }
+/* The front page (2026-12-14, concept A of the site rethink, "stories first"; it replaced the Ask page): a story of
+   the day, three doors, "Did you know?" and the centuries. The stories are hooks.js (pipeline/media/hooks.py, each
+   approved by James); every picture belongs to the person, event or battle it is shown with. */
+main { max-width: 1160px; margin: 0 auto; padding: 0 20px 56px; }
+.kick { font-size: var(--t-xs); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 44px 0 8px; }
+.hero h1 { font-family: var(--font-display); font-weight: normal; font-size: clamp(34px, 4.6vw, 52px); line-height: 1.07; margin: 8px 0 14px; text-wrap: balance; }
+.hero .lede { font-size: var(--t-lg); color: var(--muted); line-height: 1.55; margin: 0 0 22px; max-width: 34em; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.pill { display: inline-block; padding: 10px 18px; border-radius: 999px; font-size: var(--t-md); text-decoration: none;
+  background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+.pill.ghost { background: transparent; color: var(--accent); }
+.pill:hover { filter: brightness(1.08); }
+.pill.ghost:hover { background: rgba(156,60,46,.07); }
 
-/* the question box */
-#ask { position: relative; max-width: 760px; margin: 28px auto 0; }
-#ask .box { display: flex; align-items: center; background: #fff; border-radius: 999px; padding: 6px 6px 6px 24px;
-  box-shadow: 0 8px 30px rgba(60,40,10,0.14), 0 0 0 1px rgba(156,122,46,0.25); }
-#ask .box:focus-within { box-shadow: 0 8px 30px rgba(60,40,10,0.18), 0 0 0 2px var(--accent); }
-#q { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 17px; padding: 12px 0; background: transparent; color: var(--ink); }
-#q-hint { position: absolute; left: 24px; right: 70px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #8f846e;
-  font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; transition: opacity .25s; }
-#ask button.go { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; font-size: 20px; cursor: pointer; }
-#ask button.go:hover { background: var(--accent); }
-#asking-as { margin-top: 12px; font-size: 13px; color: var(--muted); }
-#asking-as a { color: var(--accent); }
-#examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px auto 0; max-width: 860px; }
+/* story of the day */
+.today { position: relative; }
+.today .pic { display: block; height: 330px; border-radius: 4px; overflow: hidden; background: #3b3325; }
+.today .pic img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+.today .cap { position: relative; margin: -38px 22px 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 20px 18px; box-shadow: 0 10px 28px rgba(44,36,23,.16); }
+.today .cap p { font-family: var(--font-display); font-size: clamp(18px, 1.9vw, 21px); line-height: 1.38; margin: 6px 0 14px; }
+.today .who { font-size: var(--t-sm); color: var(--muted); margin: 0 0 12px; }
+.today .who a { color: var(--accent); }
+.today .another { display: block; margin: 10px auto 0; background: none; border: 0; font: inherit; font-size: var(--t-sm); color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.today .another:hover { color: var(--accent); }
 
-.chip { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(156,122,46,0.45);
-  background: rgba(255,255,255,0.55); color: var(--ink); cursor: pointer; text-align: left; }
-.chip:hover { background: #fff; border-color: var(--accent); }
-.chip .yrs, .yrs { color: var(--muted); font-size: .9em; }
-.chip .off { color: var(--gold); font-size: var(--t-xs); }
+h2.sec { font-family: var(--font-display); font-weight: normal; font-size: var(--t-2xl); margin: 50px 0 16px; display: flex; align-items: baseline; gap: 12px; }
+h2.sec .more { margin-left: auto; font-family: var(--font-body); font-size: var(--t-sm); }
+h2.sec .more a, h2.sec .more button { color: var(--accent); background: none; border: 0; font: inherit; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 
-/* answers */
-#answer { max-width: 820px; margin: 26px auto 0; }
-.answer { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; box-shadow: 0 4px 18px rgba(60,40,10,0.07); }
-.answer.thinking { color: var(--muted); font-style: italic; }
-.answer h2 { font-family: var(--font-display); font-weight: normal; font-size: clamp(21px, 2.8vw, 27px); line-height: 1.3; margin: 0 0 12px; }
-.answer h2 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.answer p { font-size: 15px; line-height: 1.6; margin: 0 0 10px; }
-.answer .lead { color: var(--muted); }
-.answer .note { font-size: 13px; color: var(--muted); }
-.answer .note a { color: var(--accent); }
-.answer .src { font-size: 12.5px; color: var(--muted); }
-.answer .story { font-size: 14.5px; }
-.answer .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.answer .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.answer .list { margin: 4px 0 10px; padding-left: 20px; }
-.answer .list li { margin: 0 0 8px; line-height: 1.45; font-size: 14.5px; }
-.answer .list a, .answer .line a { color: var(--accent); }
-.answer .sub { color: var(--muted); font-size: 12.5px; }
-.answer .svc { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
-.answer .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.line { list-style: none; margin: 6px 0 8px; padding: 0 0 0 14px; border-left: 2px solid rgba(156,60,46,0.35); }
-.line li { position: relative; padding: 3px 0 3px 4px; font-size: 14px; }
-.line li::before { content: ""; position: absolute; left: -20px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.line li.gap { color: var(--muted); font-style: italic; }
-.answer mark { background: #f3dfa6; color: inherit; padding: 0 2px; border-radius: 2px; }
-.photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.photos img { height: 220px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
-.photos.small img { height: 76px; width: 61px; object-fit: cover; border-radius: 5px; }
-.picker input { width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(156,122,46,0.5); margin: 4px 0 10px; }
-.me-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
-.me-acts { display: flex; flex-wrap: wrap; gap: 5px; }
-.me-acts .chip { font-size: 12px; padding: 4px 9px; }
+/* the three doors */
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.door { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s; }
+.door:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(44,36,23,.14); }
+.door .vis { height: 180px; background: #3b3325 center / cover; position: relative; }
+.door .faces { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 90px 90px; }
+.door .faces img { width: 100%; height: 90px; object-fit: cover; display: block; filter: sepia(.25); }
+.door .vis small { position: absolute; right: 6px; bottom: 4px; font-size: 11px; color: #4b4030; background: rgba(255,255,255,.75); padding: 0 5px; border-radius: 3px; }
+.door .tx { padding: 14px 18px 18px; }
+.door h3 { font-family: var(--font-display); font-weight: normal; font-size: var(--t-xl); margin: 0 0 4px; }
+.door p { margin: 0; color: var(--muted); font-size: var(--t-sm); line-height: 1.5; }
+.door .go { display: block; margin-top: 10px; color: var(--accent); font-size: var(--t-sm); }
 
-/* the portrait wall, like america.gov's photograph */
-.wall { margin: 40px auto 0; border-radius: 28px; overflow: hidden; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
-  background: #3b3325; box-shadow: 0 10px 40px rgba(60,40,10,0.18); }
-.wall a { display: block; aspect-ratio: 4 / 5; overflow: hidden; }
-.wall img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.35) saturate(.85); transition: filter .3s, transform .3s; }
-.wall a:hover img { filter: none; transform: scale(1.04); }
-body.answered .wall { opacity: .9; }
-.foot { text-align: center; margin: 22px 0 0; font-size: 13px; color: var(--muted); }
+/* did you know */
+.dyk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.card .im { height: 150px; background: #3b3325; }
+.card .im img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+.card .tx { padding: 12px 15px 15px; display: flex; flex-direction: column; flex: 1; }
+.yr { align-self: flex-start; font-size: var(--t-xs); padding: 2px 9px; border-radius: 10px; color: #fff; font-weight: 600; }
+.card p { font-family: var(--font-display); font-size: 16px; line-height: 1.4; margin: 8px 0 10px; flex: 1; }
+.card .who { font-size: var(--t-sm); }
+.card .who a { color: var(--accent); }
+.card.noim .tx { padding-top: 16px; }
+#all-hooks .dyk { margin-top: 16px; }
+
+/* the centuries, in the map's year colours */
+.cents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 6px solid transparent; border-image: var(--yeargrad) 1; }
+.cents a { display: block; padding: 12px 12px 14px; text-decoration: none; color: var(--ink); border-left: 1px solid var(--line); }
+.cents a:first-child { border-left: 0; }
+.cents a:hover { background: rgba(255,255,255,.45); }
+.cents b { display: block; font-family: var(--font-display); font-weight: normal; font-size: var(--t-xl); }
+.cents span { font-size: var(--t-sm); color: var(--muted); }
+.foot { text-align: center; margin: 46px 0 0; font-size: var(--t-sm); color: var(--muted); }
 .foot a { color: var(--accent); }
-@media (max-width: 700px) {
-  .wall { grid-template-columns: repeat(4, 1fr); border-radius: 18px; }
-  .answer { padding: 18px 16px; }
-  body.answered #examples { display: none; }
-  .answer .two { grid-template-columns: 1fr; }
-  #q, #q-hint { font-size: 15.5px; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 26px; }
+  .doors { grid-template-columns: 1fr; }
+  .door { flex-direction: row; } .door .vis { width: 38%; height: auto; min-height: 150px; flex: none; }
+  .door .faces { grid-template-columns: repeat(2, 1fr); grid-template-rows: 75px 75px; } .door .faces img { height: 75px; }
+  .door .faces img:nth-child(n+5) { display: none; }
+  .dyk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cents { grid-template-columns: 1fr; } .cents a { border-left: 0; border-top: 1px solid var(--line); }
+  .cents a:first-child { border-top: 0; }
+}
+@media (max-width: 520px) {
+  main { padding: 0 14px 44px; }
+  .today .pic { height: 260px; } .today .cap { margin: -30px 10px 0; }
+  .door { flex-direction: column; } .door .vis { width: auto; height: 150px; min-height: 0; }
+  .door .faces { grid-template-columns: repeat(4, 1fr); } .door .faces img:nth-child(n+5) { display: block; }
+  .dyk { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -98,22 +107,40 @@ body.answered .wall { opacity: .9; }
 <script src="header.js"></script>
 <main>
   <section class="hero">
-    <h1>&ldquo;The past is never dead. It&rsquo;s not even past.&rdquo;</h1>
-    <p class="by">William Faulkner</p>
-    <p class="sub">On this website, you&rsquo;ll find one family&rsquo;s history: five centuries of ancestors, where they lived, the wars they fought in, and how you may be related to them. Ask about anyone.</p>
-    <form id="ask" autocomplete="off">
-      <div class="box">
-        <input id="q" type="text" aria-label="Ask a question about the family" enterkeyhint="search">
-        <span id="q-hint" aria-hidden="true"></span>
-        <button class="go" type="submit" aria-label="Ask">&#x2192;</button>
-      </div>
-    </form>
-    <div id="asking-as"></div>
-    <div id="examples"></div>
+    <div>
+      <div class="kick" id="kick">Five centuries of one family</div>
+      <h1>Meet the people who made this family.</h1>
+      <p class="lede">Mayflower passengers and Sea Venture castaways, Revolutionary soldiers, Kentucky pioneers, Gold Rush
+        travellers and New York schoolteachers. Every one of them has a page, a journey on the map and a place in the tree.</p>
+      <div class="acts"><a class="pill" href="people.html">Meet the family</a><a class="pill ghost" href="map.html">Open the map</a><a class="pill ghost" href="tree.html">See the tree</a></div>
+    </div>
+    <div class="today" id="today"></div>
   </section>
-  <div id="answer" hidden aria-live="polite"></div>
-  <div class="wall" id="wall"></div>
-  <p class="foot">Answers come from the family tree and the research behind the <a href="map.html">map</a>, not from an AI model. New here? <a href="about.html">About this site</a>.</p>
+
+  <h2 class="sec">Where would you like to start?</h2>
+  <div class="doors">
+    <a class="door" href="people.html?photo=1"><div class="vis faces" id="door-faces"></div>
+      <div class="tx"><h3>Who were they?</h3><p id="door-people"></p><span class="go">Meet the family &rarr;</span></div></a>
+    <a class="door" href="map.html"><div class="vis" style="background-image:url(img/map-teaser.jpg)"><small>Map data &copy; OpenStreetMap contributors</small></div>
+      <div class="tx"><h3>Where did they go?</h3><p id="door-map"></p><span class="go">Open the map &rarr;</span></div></a>
+    <a class="door" href="people.html?served=1"><div class="vis" id="door-war"></div>
+      <div class="tx"><h3>What did they live through?</h3><p id="door-war-t"></p><span class="go">The soldiers &rarr;</span></div></a>
+  </div>
+
+  <h2 class="sec">Did you know?<span class="more"><button type="button" id="more">All the stories</button></span></h2>
+  <div class="dyk" id="dyk"></div>
+  <div id="all-hooks" hidden></div>
+
+  <h2 class="sec">Through the centuries<span class="more"><a href="map.html?era=1600-1699">Play the family through time on the map</a></span></h2>
+  <nav class="cents" aria-label="Centuries on the map">
+    <a href="map.html?era=1500-1599"><b>1500s</b><span>Tudor England</span></a>
+    <a href="map.html?era=1600-1699"><b>1600s</b><span>Jamestown, Plymouth, New Haven</span></a>
+    <a href="map.html?era=1700-1799"><b>1700s</b><span>Virginia, the frontier, the Revolution</span></a>
+    <a href="map.html?era=1800-1899"><b>1800s</b><span>Kentucky, the Gold Rush, the Civil War</span></a>
+    <a href="map.html?era=1900-2026"><b>1900s</b><span>Brooklyn, Alabama, Evansville</span></a>
+  </nav>
+
+  <p class="foot">Everything here comes from the family tree and the research behind it. <a href="about.html">About this site</a>.</p>
 </main>
 <script>
 // The data: data.js (the core map), or data_ext.js (the core plus cousins and their other lines; extset.py)
@@ -128,21 +155,76 @@ body.answered .wall { opacity: .9; }
 <script src="viewer.js"></script>
 <script>document.write('<script src="' + (window.HM_EXT ? "profiles_ext.js" : "profiles.js") + '"><\/script>');</script>
 <script src="site.js"></script>
-<script src="ask.js"></script>
+<script src="hooks.js"></script>
 <script>
-Family.mountLock("lock-slot");
-Viewer.mount("viewer-slot");
-Family.onChange(() => Viewer.refresh());
-Ask.mount();
-// the portrait wall: a different selection each visit
-(function () {
-  var P = PROFILES.people, ids = Object.keys(P).filter(function (id) { return P[id].ph && GRAPH.people[id]; });
-  for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
-  document.getElementById("wall").innerHTML = ids.slice(0, 16).map(function (id) {
-    var n = Family.esc(GRAPH.people[id].name);
-    return '<a href="person.html#p=' + encodeURIComponent(id) + '" title="' + n + '"><img src="' + Family.esc(P[id].ph[0]) + '" alt="' + n + '" loading="lazy"></a>';
-  }).join("");
-})();
+{
+  const E = Family.esc, P = GRAPH.people;
+  // the map's year colours (map.html colorForYear): rank among all route years, seven stops
+  const STOPS = ["#0f8a7a", "#2050d6", "#8033d6", "#e0359e", "#f0453f", "#ff8c1a", "#e8c020"];
+  const YRS = ROUTES.map(r => r.mean_year).filter(Boolean).sort((a, b) => a - b);
+  const mix = (a, b, t) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = p(a), B = p(b);
+    return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  function colour(y) {
+    let lo = 0, hi = YRS.length; while (lo < hi) { const m = (lo + hi) >> 1; if (YRS[m] < y) lo = m + 1; else hi = m; }
+    const t = Math.min(1, Math.max(0, lo / Math.max(1, YRS.length - 1))) * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(t));
+    return mix(STOPS[i], STOPS[i + 1], t - i);
+  }
+  document.documentElement.style.setProperty("--yeargrad", `linear-gradient(90deg, ${STOPS.join(", ")})`);
+  const link = id => `<a href="person.html#p=${encodeURIComponent(id)}">${E(P[id].name)}</a>`;
+  const who = h => h.p.length > 3 ? h.p.map(link).join(", ") : h.p.map(link).join(" and ");
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const hooks = HOOKS.filter(h => h.p.every(id => P[id] && P[id].name !== "Private"));
+
+  // story of the day: the same one all day, a new one tomorrow ("another story" steps on)
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const pics = hooks.filter(h => h.f);
+  let ti = day % pics.length;
+  function today() {
+    const h = pics[ti];
+    document.getElementById("today").innerHTML = `<a class="pic" href="person.html#p=${encodeURIComponent(h.p[0])}"><img src="${E(h.f)}" alt=""></a>
+      <div class="cap"><div class="kick">${ti === day % pics.length ? "Today’s story" : "Another story"} &middot; ${h.y}</div><p>${E(h.t)}</p>
+      <div class="who">${who(h)}</div>
+      <div class="acts"><a class="pill" href="person.html#p=${encodeURIComponent(h.p[0])}">${h.p.length > 1 ? "Read more" : "Read the story"}</a>
+      ${PERSON_LEGS[h.p[0]] ? `<a class="pill ghost" href="map.html?life=${encodeURIComponent(h.p[0])}">The journey on the map</a>` : ""}</div></div>
+      <button class="another" type="button">Another story</button>`;
+    document.querySelector("#today .another").onclick = () => { ti = (ti + 1) % pics.length; today(); };
+  }
+  today();
+
+  // did you know: four more, from different centuries where possible, a different set each visit
+  const card = h => `<div class="card${h.f ? "" : " noim"}">${h.f ? `<a class="im" href="person.html#p=${encodeURIComponent(h.p[0])}"><img src="${E(h.f)}" alt="" loading="lazy"></a>` : ""}
+    <div class="tx"><span class="yr" style="background:${colour(h.y)}">${h.y}</span><p>${E(h.t)}</p><div class="who">${who(h)}</div></div></div>`;
+  const rest = shuffle(hooks.filter(h => h !== pics[ti])), picked = [], cents = new Set();
+  for (const h of rest) if (picked.length < 4 && h.f && !cents.has(Math.floor(h.y / 100))) { picked.push(h); cents.add(Math.floor(h.y / 100)); }
+  for (const h of rest) if (picked.length < 4 && h.f && !picked.includes(h)) picked.push(h);
+  document.getElementById("dyk").innerHTML = picked.sort((a, b) => a.y - b.y).map(card).join("");
+  document.getElementById("more").onclick = function () {
+    const all = document.getElementById("all-hooks");
+    all.hidden = !all.hidden;
+    if (!all.innerHTML) all.innerHTML = `<div class="dyk">${hooks.filter(h => !picked.includes(h)).sort((a, b) => a.y - b.y).map(card).join("")}</div>`;
+    this.textContent = all.hidden ? "All the stories" : "Fewer stories";
+  };
+
+  // the doors: counts from the data, faces from the portraits
+  const people = Object.values(P).filter(p => p.name !== "Private").length;
+  const faces = shuffle(Object.entries(PROFILES.people).filter(([id, p]) => p.ph && P[id] && P[id].name !== "Private"));
+  const moves = Object.values(PERSON_LEGS).reduce((a, l) => a + l.length, 0);
+  const services = Object.values(MILITARY).flat().length;
+  const battles = new Set(Object.values(MILITARY).flat().flatMap(e => e.stops.filter(s => s.b).map(s => s.b))).size;
+  const arrivals = NOTABLE.events.filter(e => e.k === "arrival").length;
+  const gens = Math.max(...Family.generations(GRAPH.james_id).values());
+  document.getElementById("kick").textContent = `Five centuries · ${people.toLocaleString()} people · ${gens} generations`;
+  document.getElementById("door-faces").innerHTML = faces.slice(0, 8).map(([id, p]) => `<img src="${E(p.ph[0])}" alt="" loading="lazy">`).join("");
+  document.getElementById("door-people").textContent = `${faces.length} portraits and ${people.toLocaleString()} people, with their stories, records and families.`;
+  document.getElementById("door-map").textContent = `${moves.toLocaleString()} moves along the roads, rivers, railroads and sea lanes of their day.`;
+  document.getElementById("door-war-t").textContent = `${services} military services from the Pequot War to Saint-Mihiel, ${battles} battles, and ${arrivals} arrivals in America.`;
+  document.getElementById("door-war").innerHTML = `<small>Monmouth, 1778: six of the family fought there</small>`;
+  document.getElementById("door-war").style.backgroundImage = "url(media/battle-monmouth.jpg)";
+
+  Family.mountLock("lock-slot");
+  Viewer.mount("viewer-slot");
+  Family.onChange(() => Viewer.refresh());
+}
 </script>
 </body>
 </html>

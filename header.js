@@ -4,7 +4,7 @@
 // Styles: site-head.css. "Find a person" searches everyone in the tree: the map's people (GRAPH; the living only once
 // the family password has put them back) first, then relatives.js, loaded on the first keystroke; it opens person.html.
 (() => {
-  const SECTIONS = [["people.html", "People"], ["map.html", "Map"], ["tree.html", "Tree"], ["index.html", "Ask"], ["about.html", "About"]];
+  const SECTIONS = [["index.html", "Home"], ["people.html", "People"], ["map.html", "Map"], ["tree.html", "Tree"], ["about.html", "About"]];   // Ask became Home (2026-12-14)
   const head = document.querySelector("header.site-head");
   if (!head) return;
   const page = head.dataset.page || "";

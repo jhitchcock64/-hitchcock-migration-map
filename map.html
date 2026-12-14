@@ -2562,7 +2562,16 @@ openFromHash();
     if (t && GRAPH.people[t]) { setTarget(t); openProfile(t); }
     if (l && GRAPH.people[l]) { document.querySelector('.mode-btn[data-mode="life"]').click(); searchResults.classList.remove("active"); showLifeJourney(l); openProfile(l); }
   };
-  if (t || l) go(); }
+  if (t || l) go();
+  // ?era=1700-1799 (the front page's centuries): open Time period on those years
+  const er = (q.get("era") || "").match(/^(\d{3,4})-(\d{3,4})$/);
+  const goEra = () => {
+    if (!mapReady) return setTimeout(goEra, 150);
+    document.querySelector('.mode-btn[data-mode="era"]').click();
+    yearFromInput.value = er[1]; yearToInput.value = er[2]; yearFromInput.blur();
+    applyYearRange();
+  };
+  if (er) goEra(); }
 // phones: the search/views panel and the legend open from their buttons and close on a tap of the map
 {
   const pairs = [["m-search-toggle", "m-search-open"], ["m-legend-toggle", "m-legend-open"]];

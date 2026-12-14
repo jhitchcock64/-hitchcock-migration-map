@@ -44,7 +44,8 @@ South and Midwest.
 ## Repo layout
 
 ```
-index.html                 the Ask page (the site's front door since 2026-09-29): questions answered from the data; ask.js
+index.html                 the front page (since 2026-12-14; the Ask page before): story of the day, doors, "Did you know?"
+                           (hooks.js), the centuries; ask.js is kept as the engine behind person pages' relationship line
                            (forwards old map links, ?target= ?life= #p= etc., to map.html)
 map.html                   the map page: inline CSS and JS; MapLibre GL + data.js (was index.html until 2026-09-29)
 relatives.js               everyone in the GEDCOM (~16k): names, years, family links; the living encrypted (stage 12)
@@ -83,7 +84,7 @@ tools/profile_gestures.py  frame-time profile under real wheel/drag gestures (an
 tools/profile_page.py      internals profile of the pre-MapLibre renderer (legacy.html only)
 tools/check_ext.py         smoke test of the extended data: the site viewed as a cousin (see "Cousins' maps")
 tools/check_person.py      smoke test of person.html: kinds of people, privacy while locked, links, search, phone
-tools/check_ask.py         runs every question in tools/ask_questions.txt through the Ask page and sorts the answers
+tools/check_ask.py         (retired with the Ask page, 2026-12-14) ran every question in tools/ask_questions.txt through the Ask page and sorts the answers
                            (answered / which-one / not found / not understood); HM_PASSPHRASE set = asks as James
 tools/compare_views.py     pixel comparison of two versions at identical views
 tools/parity_check.py      drives the same searches/modes/clicks on two versions and compares
@@ -603,7 +604,22 @@ Daniel Baskett and Mary Godbey. The long-assumed "Thomas Baskett Sr.
 stays gone. The Godbey line runs back to Thomas Godbey Sr., who sailed on the
 Sea Venture: Plymouth → Bermuda (wrecked 1609) → Jamestown (1610).
 
-## Ask page (index.html, ask.js; 2026-09-29, James's idea, modelled on america.gov)
+## Front page (index.html; 2026-12-14, concept A "stories first" of the site rethink, James)
+
+Plan: https://claude.ai/artifact/QBxakKKUiwhwbTWPTDceLt (mockups in mockups/rethink/, untracked). James dropped the Ask
+page, its box and its menu item; the menu is Home, People, Map, Tree, About. ask.js stays: person.html uses
+Ask.relationTo and Ask.person (check_ext.py checks the relationship line there). The front page: a story of the day
+(same all day, "Another story" steps on), three doors (people.html?photo=1, the map, people.html?served=1; People ticks
+a filter named in the link), four "Did you know?" cards from different centuries plus "All the stories", and the
+centuries strip (map.html?era=1700-1799 opens Time period on those years). The stories are hooks.js, from
+pipeline/media/hooks.py via `python pipeline/media/build_hooks.py` (only approved=True; fails on a family story, the
+living, anyone born from 1926, a source not matched exactly once, a missing picture; `--review DIR` writes a page of
+every hook beside its source for James). All 33 first hooks approved 2026-12-14. Every picture belongs to the person,
+event or battle it is shown with. img/map-teaser.jpg is a still of the map (OSM credit on the card). Next steps of the
+rethink: person page top (moments, small life map), People collections and faces, the map's first view with "Try this"
+story buttons, About links, phone bottom bar.
+
+## Ask engine (ask.js; 2026-09-29, James's idea, modelled on america.gov; its page was removed 2026-12-14)
 
 A big serif greeting, one question box with rotating examples, a random wall of 16 portraits. No AI
 model (James chose "A": answers only from the data; a Claude-backed version would need a server holding
@@ -700,7 +716,7 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
 
 - One header for every page, written by header.js into `<header class="site-head" data-page="...">` (the page keeps only
   its Viewing as and lock slots; the map keeps its hidden #page-title and its own lock). Sections in James's order:
-  People, Map, Tree, Ask, About; the name links to the Ask page (the front page). "Find a person" searches GRAPH (the
+  People, Map, Tree, Ask, About (since 2026-12-14: Home, People, Map, Tree, About); the name links to the front page. "Find a person" searches GRAPH (the
   living only once unlocked) and opens the map profile (map.html#p=) until person.html exists.
 - site-head.css (every page, the map too): Source Serif 4 as --font-display, the type scale (--t-xs 12 px to --t-2xl),
   the header, the lock and Viewing as buttons. site.css: the rest, for the pages other than the map (its global

@@ -131,6 +131,9 @@ function draw() {
     Family.photo(pid).then(u => { if (u) { const i = document.createElement("img"); i.className = "avatar"; i.src = u; el.replaceWith(i); } });
   }
 }
+// a filter named in the link (the front page's doors: people.html?served=1, ?photo=1 ...) starts ticked
+{ const q = new URLSearchParams(location.search);
+  for (const id of ["photo", "story", "bio", "served", "events"]) if (q.get(id) === "1") document.getElementById(id).checked = true; }
 for (const id of ["q", "side", "sort", "photo", "story", "bio", "served", "events", "only"]) document.getElementById(id).addEventListener("input", draw);
 Family.mountLock("lock-slot");
 Viewer.mount("viewer-slot");
