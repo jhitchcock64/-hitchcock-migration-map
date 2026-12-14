@@ -2,12 +2,12 @@
 Check the "Did you know?" hooks (pipeline/media/hooks.py) and publish the approved ones to hooks.js (HOOKS).
 
     python pipeline/media/build_hooks.py                  # check; write hooks.js if any hook is approved
-    python pipeline/media/build_hooks.py --review DIR     # also write DIR/index.html + DIR/img/: every hook beside
+    python pipeline/media/build_hooks.py --review DIR     # also write DIR/index.html + DIR/img/: every hook awaiting approval (else all) beside
                                                           # its source text, for James to approve
 
 No GEDCOM or family password needed: everything is read from the published data.js and media.js. Fails (and writes
 nothing) if a hook names someone not on the public map, anyone living or born from 1926, rests on a family story or
-on a source it can't find exactly once, or uses a picture the site doesn't have.
+on a source it can't find exactly once, quotes words its source doesn't have, or uses a picture the site doesn't have.
 """
 import html, json, os, shutil, sys
 
@@ -15,6 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 from hooks import HOOKS  # noqa: E402
+from quotes import QUOTES  # noqa: E402
+import re  # noqa: E402
 
 
 def const(name, file):
@@ -37,7 +39,8 @@ def main():
         for p in h['pids']:
             g = G.get(p)
             if not g or g.get('name') in (None, 'Private'): errors.append(f'{i}: {p} is not a named person on the map')
-            elif not g.get('by') or g['by'] >= 1926: errors.append(f'{i}: {g["name"]} has no birth year before 1926')
+            elif (g.get('by') or 0) >= 1926 or (not g.get('by') and h['year'] >= 1850):   # undated is fine only long ago
+                errors.append(f'{i}: {g["name"]} is born from 1926, or undated in a story after 1850')
         kind = h['basis'][0]
         if kind == 'notable':
             hits = [e for e in N if h['basis'][1] in e['t']]
@@ -56,8 +59,16 @@ def main():
             who = sorted({p for p, v in M.items() for s in v for st in s['stops'] if st.get('b') == h['basis'][1]})
             if sorted(h['pids']) != who: errors.append(f'{i}: people differ from those at {h["basis"][1]}')
             source = f'{h["basis"][1]}: ' + ', '.join(G[p]['name'] for p in who) + f' ({len(who)})'
+        elif kind == 'quote':
+            hits = [q for q in QUOTES if q['pid'] == h['basis'][1]]
+            if len(hits) != 1: errors.append(f'{i}: {len(hits)} quotes for {h["basis"][1]}'); continue
+            q = hits[0]
+            source = f'Quotation ({q["kind"]}, {q["date"]}), {q["context"]}: "{q["quote"]}" (Source: {q["source"]})'
         else:
             errors.append(f'{i}: unknown basis {kind}'); continue
+        # words in quotation marks must be the source's own words, exactly
+        for qq in re.findall(r'"([^"]+)"', h['text']):
+            if qq.strip(' .,') not in source: errors.append(f'{i}: quoted words not in the source: "{qq}"')
         pic = h.get('pic') or ''
         if pic == 'photo':
             f = 'photos/' + h['pids'][0].strip('@') + '.jpg'
@@ -82,6 +93,7 @@ def main():
 
 def write_review(d, rows, G):
     os.makedirs(os.path.join(d, 'img'), exist_ok=True)
+    if any(not h.get('approved') for h, _, _ in rows): rows = [r for r in rows if not r[0].get('approved')]   # only what awaits James
     cards = []
     for n, (h, rec, source) in enumerate(sorted(rows, key=lambda r: r[1]['y']), 1):
         img = ''

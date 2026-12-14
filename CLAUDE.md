@@ -613,8 +613,9 @@ Ask.relationTo and Ask.person (check_ext.py checks the relationship line there).
 a filter named in the link), four "Did you know?" cards from different centuries plus "All the stories", and the
 centuries strip (map.html?era=1700-1799 opens Time period on those years). The stories are hooks.js, from
 pipeline/media/hooks.py via `python pipeline/media/build_hooks.py` (only approved=True; fails on a family story, the
-living, anyone born from 1926, a source not matched exactly once, a missing picture; `--review DIR` writes a page of
-every hook beside its source for James). All 33 first hooks approved 2026-12-14. Every picture belongs to the person,
+living, anyone born from 1926 (or undated after 1850), a source not matched exactly once, quoted words not in the
+source, a missing picture; `--review DIR` writes a page of the hooks awaiting approval beside their sources for James;
+sources: notable events, military summaries, battles, quotes.py). 87 hooks, all approved 2026-12-14 (33, then 54). Every picture belongs to the person,
 event or battle it is shown with. img/map-teaser.jpg is a still of the map (OSM credit on the card). Next steps of the
 rethink: person page top (moments, small life map), People collections and faces, the map's first view with "Try this"
 story buttons, About links, phone bottom bar.
