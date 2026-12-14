@@ -1218,6 +1218,7 @@ TOWN_COORDS_BARE.setdefault("east sutton", (51.186, 0.599))
 # Raw strings that are OCR garble, addresses, or otherwise need a direct override
 # rather than generic parsing. Each maps to (label, lat, lon, tier).
 SPECIAL_CASES = {
+    "landau, waldeck-frankenberg, hesse, germany": ("Landau (Waldeck), Germany", 51.362, 9.117, "town"),  # Grube family; the gazetteer gave the county centre, 35 km off (2026-12-14)
     "bermuda": ("Bermuda", 32.300, -64.783, "town"),  # Sea Venture wreck, 1609 -- Thomas Godbey Sr. (v15)
     "new england": ("New England", 42.41, -71.38, "region"),
     "memphis tenn": ("Memphis, Tennessee", 35.15, -90.05, "town"),
