@@ -119,7 +119,15 @@ const Family = (() => {
   })();
 
   // ---- helpers shared by the pages ----
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const esc = s => String(s == null ? "" : s)
+    // A nickname is stored the way the tree stores it, Mary Gene "Jean" Baskett, with the
+    // ASCII quote -- and IM Fell English draws that character the way a 1600s typeface does,
+    // as a CLOSING quote, so both ends of the nickname leaned the same way. The data is right
+    // and the glyph is wrong, so the fix belongs here, where text becomes display: a matched
+    // pair turns into real typographic quotes. A lone " (6" of snow) is left alone and still
+    // escapes below (James, reported three times; 2026-12-24).
+    .replace(/"([^"\n]*)"/g, "\u201C$1\u201D")
+    .replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const sex = pid => (typeof NOTABLE !== "undefined" && NOTABLE.sex[pid]) || "";
   const yearOf = s => { const m = /\d{4}/.exec(s || ""); return m ? m[0] : ""; };
   function years(pid) {

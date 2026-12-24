@@ -3,7 +3,9 @@
 // Needs data.js (GRAPH, MILITARY, NOTABLE, ROUTES) and profiles.js (PROFILES); bios_index.js for the research bios.
 // The page passes what differs between pages: how to link a person, how someone is related, whose line of descent.
 const Profile = (() => {
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const esc = s => String(s == null ? "" : s)
+    .replace(/"([^"\n]*)"/g, "\u201C$1\u201D")   // see the note in site.js: the Fell "
+    .replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const MIL = () => (typeof MILITARY !== "undefined" ? MILITARY : {});
   const NB = () => (typeof NOTABLE !== "undefined" ? NOTABLE : { sex: {}, events: [] });
   const sexOf = pid => NB().sex[pid];

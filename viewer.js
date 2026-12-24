@@ -11,7 +11,9 @@
 // Needs data.js (GRAPH). relatives.js (everyone in the tree) loads when the picker first opens.
 const Viewer = (() => {
   const KEY = "hm-viewer";
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const esc = s => String(s == null ? "" : s)
+    .replace(/"([^"\n]*)"/g, "\u201C$1\u201D")   // see the note in site.js: the Fell "
+    .replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let v = null;
   const listeners = [];
   try { v = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("hm-ask-me") || "null"); } catch (e) {}

@@ -1364,7 +1364,9 @@ function setEra(range) {
 // the era strip: the decade in the middle of the period, its line and picture (media.js MEDIA.d, from
 // pipeline/media/eras.py), and what the ancestors shown did then (their moves in PERSON_LEGS, notable events)
 var eraStripKey = "";   // var: redrawAll can run before this line
-function escHTML(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function escHTML(s) { return String(s == null ? "" : s)
+    .replace(/"([^"\n]*)"/g, "\u201C$1\u201D")   // see the note in site.js: the Fell "
+    .replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 window.addEventListener("load", () => { if (mapReady) eraStripUpdate(); });
 function eraStripUpdate() {
   const eraStrip = document.getElementById("era-strip");
@@ -1887,7 +1889,9 @@ function loadProfiles() {
   }));
   return PROFILES_LOADED;
 }
-const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const esc = s => String(s == null ? "" : s)
+    .replace(/"([^"\n]*)"/g, "\u201C$1\u201D")   // see the note in site.js: the Fell "
+    .replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const personLink = (pid, name) => `<a class="plink" data-pid="${esc(pid)}">${esc(name)}</a>`;
 document.addEventListener("click", ev => {
   const a = ev.target.closest && ev.target.closest("a.plink[data-pid]");
