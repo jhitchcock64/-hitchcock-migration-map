@@ -89,9 +89,26 @@ with sync_playwright() as p:
         except PWTimeout:
             pass                    # genuinely nothing drawn: let the problem check report it
     pg.wait_for_timeout(1200)
+    # Wait for the names CHECKS is about to read, rather than inferring from the map that the
+    # scripts must have run. One run in four died on "YEAR_MIN is not defined" or "Profile is not
+    # defined" -- both top-level consts, which live in the script scope and appear only when their
+    # file has finished evaluating. Measured 2026-12-24: 1 failure in 4 runs, and the same 1 in 4
+    # before the day's changes, so this is an old race and not a new one.
+    # A ReferenceError inside the try returns false, which is exactly the "not yet" we want; a
+    # typeof chain would say the same thing at four times the length.
+    pg.wait_for_function(
+        "() => { try { return [ROUTES, CLUSTERS, PLACES, GRAPH, PERSON_LEGS, SEARCH_INDEX,"
+        " YEAR_MIN, YEAR_MAX].every(v => v !== undefined); } catch (e) { return false; } }",
+        timeout=30000)
     r = pg.evaluate(CHECKS)
     if shot: pg.screenshot(path=shot)
     # profiles: profiles.js loads and a known ancestor's opens with its sections (MapLibre page only)
+    if pg.evaluate("typeof openProfile === 'function'"):
+        try:
+            pg.wait_for_function("() => { try { return !!Profile; } catch (e) { return false; } }",
+                                 timeout=15000)
+        except PWTimeout:
+            pass            # let the probe below report what it finds
     r['profile'] = pg.evaluate('''typeof openProfile !== 'function' ? null : openProfile('@I242209901667@').then(() => ({
         name: (document.querySelector('#profile h2') || {}).textContent,
         sections: [...document.querySelectorAll('#profile .pf-eyebrow')].map(e => e.textContent),
