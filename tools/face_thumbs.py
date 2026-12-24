@@ -109,6 +109,36 @@ def cut(img, face):
         x0 += pl; y0 += pt
     return img[y0:y0 + s, x0:x0 + s], s
 
+# Thumbnails pinned by hand, as fractions [x0, y0, x1, y1] of the published picture in photos/.
+#
+# A face detector finds A face, not THE face, and on a picture with several people in it the two
+# are not the same. Henry Filmer's picture is a line engraving of the Filmer family monument at
+# East Sutton, eighteen children in rows with a number and a name written over each head; his is
+# the profile under "8 Henry". The detector passed straight over him -- profiles score far below
+# front-on faces -- and locked onto the small frontal face of the sibling below and to the right,
+# so the site has been showing one of his brothers or sisters as Henry (James spotted it,
+# 2026-12-23). No amount of tuning fixes that: the picture has a dozen valid faces and only one
+# right answer, which has to be said out loud.
+#
+# The box is the finished square, not a face box: it is used as given (squared off on the longer
+# side), so what is written here is what appears.
+HAND = {
+    "@I242216133694@": [0.22, 0.12, 0.90, 0.68],   # Henry Filmer, the profile labelled "8 Henry"
+}
+
+def hand_square(img, box):
+    h, w = img.shape[:2]
+    x0, y0, x1, y1 = box[0] * w, box[1] * h, box[2] * w, box[3] * h
+    side = max(x1 - x0, y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    x, y = int(round(cx - side / 2)), int(round(cy - side / 2))
+    s = int(round(side))
+    pl, pt = max(0, -x), max(0, -y)
+    pr, pb = max(0, x + s - w), max(0, y + s - h)
+    if pl or pt or pr or pb:
+        img = pad(img, pt, pb, pl, pr); x += pl; y += pt
+    return img[y:y + s, x:x + s], s
+
 def main():
     if not os.path.exists(MODEL): sys.exit("the face model is missing: " + MODEL)
     report = "--report" in sys.argv
@@ -120,9 +150,12 @@ def main():
     for pid, rel in sorted(ph.items(), key=lambda kv: names.get(kv[0], "zz")):
         img = cv2.imread(os.path.join(ROOT, rel.replace("/", os.sep)))
         if img is None: missed.append((pid, rel, "unreadable")); continue
-        face, score = best_face(det, img)
-        if face is None: missed.append((pid, rel, "no face found")); continue
-        sq, side = cut(img, face)
+        if pid in HAND:
+            sq, side = hand_square(img, HAND[pid]); score = 1.0
+        else:
+            face, score = best_face(det, img)
+            if face is None: missed.append((pid, rel, "no face found")); continue
+            sq, side = cut(img, face)
         if side < 150: tight.append((names.get(pid, pid), f"{side}px square"))
         if not report:
             cv2.imwrite(os.path.join(OUT, os.path.basename(rel)),
