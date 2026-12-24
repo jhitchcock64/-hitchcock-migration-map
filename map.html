@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitchcock Family History</title>
+<link rel="stylesheet" href="vendor/maplibre-gl-4.7.1/maplibre-gl.css">
+<link rel="stylesheet" href="site-head.css">
+<link rel="stylesheet" href="map.css">
+</head>
+<body class="map-page">
+<header class="site-head" data-page="map">
+  <h1 id="page-title">Hitchcock Family History</h1>
+  <div id="viewer-slot"></div>
+  <div id="lock">
+    <button id="lock-btn" type="button" aria-expanded="false">&#x1F512;<span class="lk-t"> Living family hidden</span></button>
+    <div id="lock-pop" role="dialog" aria-label="Show living family">
+      <p id="lock-text">Living family members appear as &ldquo;Private&rdquo;. Enter the family password to show them on this device.</p>
+      <form id="lock-form"><input id="lock-pw" type="password" autocomplete="current-password" aria-label="Family password"><button type="submit" id="lock-go">Show</button></form>
+      <div id="lock-msg"></div>
+    </div>
+  </div>
+</header>
+<script src="header.js"></script>
+<div id="map-wrap">
+  <aside id="profile" aria-label="Profile"><button class="pf-close" aria-label="Close profile">&times;</button><div class="pf-in"></div></aside>
+  <div id="map" role="application" aria-label="Interactive migration map. Use the search box to find an ancestor, or the zoom buttons to navigate."></div>
+  <button id="m-search-toggle" class="m-toggle" type="button" aria-expanded="false" aria-controls="search-box">Search &amp; views &#9662;</button>
+  <button id="m-legend-toggle" class="m-toggle" type="button" aria-expanded="false" aria-controls="legend">Legend &amp; layers &#9652;</button>
+  <div id="search-box">
+    <div id="search-modes" role="group" aria-label="Search mode">
+      <button class="mode-btn active" data-mode="target" title="Click a result to make them the map's target">Family journey</button>
+      <button class="mode-btn" data-mode="life" title="Click a result to see just their own movement">Life journey</button>
+      <button class="mode-btn" data-mode="path" title="Pick two people to isolate the path between them">Path between</button>
+      <button class="mode-btn" data-mode="era" title="Enter a year range to highlight journeys taken then">Time period</button>
+      <button class="mode-btn" data-mode="surname" title="Highlight every journey by anyone with a matching surname">Surname</button>
+    </div>
+    <div id="path-status"></div>
+    <input id="search-input" type="text" placeholder="Show family history of..." aria-label="Search for an ancestor by name" autocomplete="off">
+    <input id="surname-input" type="text" placeholder="e.g. Speer" aria-label="Filter by surname" autocomplete="off" style="display:none;">
+    <div id="year-range-box" style="display:none;">
+      <input id="year-from" type="number" placeholder="From" aria-label="Start year" inputmode="numeric">
+      <span class="yr-dash">&ndash;</span>
+      <input id="year-to" type="number" placeholder="To" aria-label="End year" inputmode="numeric">
+      <button id="era-play-btn" type="button" title="Play: sweep this range forward through time" aria-label="Play">&#9654;</button>
+    </div>
+    <div id="era-person-filter" style="display:none;">
+      <input id="era-person-input" type="text" placeholder="Limit to one person's ancestors (optional)..." aria-label="Optional: limit to one person's ancestors" autocomplete="off">
+      <div id="era-person-chip" style="display:none;"><span id="era-person-chip-name"></span><span class="chip-clear" title="Remove this filter">&times;</span></div>
+      <div id="era-person-results" role="listbox"></div>
+    </div>
+    <div id="search-results" role="listbox"></div>
+  </div>
+  <div id="focus-panel">
+    <span id="focus-title"></span>
+    <span id="focus-sub"></span>
+    <button id="focus-clear">&times; clear</button>
+  </div>
+  <div id="focus-dropdown"></div>
+  <div id="route-picker"></div>
+  <div id="tooltip"></div>
+  <div id="hud">
+    <button class="hud-btn" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+    <button class="hud-btn" id="zoomOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
+    <button class="hud-btn" id="zoomReset" title="Reset view" aria-label="Reset view" style="font-size:13px;">&#8634;</button>
+    <span id="zoomLevel">1.0&times;</span>
+  </div>
+  <div id="era-strip" aria-live="polite"></div>
+  <div id="legend">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="yeargrad">
+      <stop offset="0" stop-color="#0f8a7a"/><stop offset=".17" stop-color="#2050d6"/><stop offset=".33" stop-color="#8033d6"/>
+      <stop offset=".5" stop-color="#e0359e"/><stop offset=".67" stop-color="#f0453f"/><stop offset=".83" stop-color="#ff8c1a"/>
+      <stop offset="1" stop-color="#e8c020"/></linearGradient></defs></svg>
+    <div class="layers" role="group" aria-label="Layers">
+      <button class="layer-toggle" id="layer-likely" aria-pressed="true" title="Moves along the roads, rivers, railroads and highways of their time"><span class="box"></span>Likely routes</button>
+      <div class="sub">
+        <div class="sub-note">Moves follow the roads, rivers, railroads and highways of their time. The route is inferred; the records give only the places and years.</div>
+        <span><span class="stripe-swatch"></span>a road or river several ancestors used: one stripe per route, width by number of ancestors</span>
+      </div>
+      <button class="layer-toggle" id="layer-known" aria-pressed="false" title="Each documented move as a line from the old home to the new one"><span class="box"></span>Known movements only</button>
+      <div class="sub">
+        <span><svg class="sw" width="26" height="10" viewBox="0 0 26 10"><path d="M2 8Q13 0 24 8" fill="none" stroke="url(#yeargrad)" stroke-width="2.2"/></svg>each documented move, old home to new<span class="with-likely">&nbsp;(faint and dashed under the likely routes)</span></span>
+      </div>
+      <button class="layer-toggle" id="mil-toggle" aria-pressed="false" title="Where ancestors served: campaigns, battles, camps and captivity, from pension files, service records and family histories"><span class="box"></span>Military service</button>
+      <div class="sub">
+        <span><svg class="sw" width="26" height="10" viewBox="0 0 26 10"><circle cx="4.5" cy="5" r="2.5" fill="url(#yeargrad)"/><circle cx="11.5" cy="5" r="2.5" fill="url(#yeargrad)"/><circle cx="18.5" cy="5" r="2.5" fill="url(#yeargrad)"/></svg>documented for him</span>
+        <span><svg class="sw" width="26" height="10" viewBox="0 0 26 10"><circle cx="4.0" cy="5" r="2" fill="url(#yeargrad)"/><circle cx="10.0" cy="5" r="2" fill="url(#yeargrad)"/><circle cx="16.0" cy="5" r="2" fill="url(#yeargrad)"/><circle cx="22.0" cy="5" r="2" fill="url(#yeargrad)"/></svg>his regiment's movements</span>
+        <span><svg class="sw" width="26" height="10" viewBox="0 0 26 10" style="opacity:.5"><circle cx="4.0" cy="5" r="2" fill="url(#yeargrad)"/><circle cx="10.0" cy="5" r="2" fill="url(#yeargrad)"/><circle cx="16.0" cy="5" r="2" fill="url(#yeargrad)"/><circle cx="22.0" cy="5" r="2" fill="url(#yeargrad)"/></svg>family account or history</span>
+        <span><svg class="sw" width="26" height="10" viewBox="0 0 26 10"><rect x="2" y="3.8" width="4" height="2.4" fill="url(#yeargrad)"/><rect x="9" y="3.8" width="4" height="2.4" fill="url(#yeargrad)"/><rect x="16" y="3.8" width="4" height="2.4" fill="url(#yeargrad)"/><rect x="23" y="3.8" width="2" height="2.4" fill="url(#yeargrad)"/></svg>a guess</span>
+        <span><svg class="sw" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke-linecap="round"><g stroke="#2c2417" stroke-width="6"><path d="M7 7L25 25M25 7L7 25M18 25l6-6M8 19l6 6"/></g><g stroke="#e0359e" stroke-width="3"><path d="M7 7L25 25M25 7L7 25M18 25l6-6M8 19l6 6"/></g></svg>a battle: hover or click for who was there</span>
+      </div>
+      <button class="layer-toggle" id="layer-notable" aria-pressed="false" title="Arrivals in America and other moments from the family's history"><span class="box"></span>Notable events</button>
+      <div class="sub">
+        <span><svg class="sw" width="15" height="15" viewBox="0 0 32 32"><path d="M16 3.5 L19.1 12.3 L28.4 12.5 L21 18.1 L23.7 27 L16 21.7 L8.3 27 L11 18.1 L3.6 12.5 L12.9 12.3 Z" fill="url(#yeargrad)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>an event</span>
+        <span><svg class="sw" width="15" height="15" viewBox="0 0 32 32"><path d="M16 3.5 L19.1 12.3 L28.4 12.5 L21 18.1 L23.7 27 L16 21.7 L8.3 27 L11 18.1 L3.6 12.5 L12.9 12.3 Z" fill="none" stroke="url(#yeargrad)" stroke-width="3.6" stroke-linejoin="round"/></svg>a family story</span>
+        <span><svg class="sw" width="15" height="15" viewBox="0 0 32 32" fill="none" stroke="url(#yeargrad)" stroke-width="2.8" stroke-linecap="round"><circle cx="16" cy="6" r="2.6"/><path d="M16 9v18M10 12h12M7 19a9 9 0 0 0 18 0M7 19l-2-3M25 19l2-3"/></svg>arrival in America</span>
+      </div>
+    </div>
+    <div class="hint">scroll = zoom &middot; drag = pan &middot; hover = who traveled &middot; click = trace the line to the target &middot; search top-left</div>
+    <div class="timeline">
+      <div class="tl-cap">colour = year, on every layer</div>
+      <canvas class="cb-gradient" id="cbGradientCanvas" width="160" height="10"></canvas>
+      <div class="cb-labels" id="cb-labels"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="vendor/maplibre-gl-4.7.1/maplibre-gl.js"></script>
+<script>
+// The data: data.js (the core map), or data_ext.js (the core plus cousins and their other lines; extset.py)
+// when the "Viewing as" person is outside the core. Ordinary visitors never download the extended file.
+(function () {
+  var x = false;
+  try { var v = JSON.parse(localStorage.getItem("hm-viewer") || "null"); x = !!(v && v.ext); } catch (e) {}
+  if (/[?&]ext=1\b/.test(location.search)) x = true;      // a cousin looked up from the core map: this visit only
+  window.HM_EXT = x;
+  document.write('<script src="' + (x ? "data_ext.js" : "data.js") + '"><\/script>');
+})();
+</script>
+<script src="viewer.js"></script>
+<script src="profile.js"></script>
+<script src="media.js" defer></script>
+<script src="map.js"></script>
+</body>
+</html>

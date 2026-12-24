@@ -1,0 +1,215 @@
+{
+ "_note": "Per-portrait thumbnail crops, from a visual audit of all 123 on 2026-12-22. Every portrait is 4:5, so a round thumbnail can pan over only a quarter of its height; y is where in that run to sit (default 20). Faces were measured off the grid tools/contact_sheet.py draws. Enlarging a small head was tried and dropped: these are low-resolution scans and scaling turned them to mush. The ones that still frame poorly are listed in too_small -- they need re-cropping from the originals, not different CSS. Rebuild with `python -I tools/contact_sheet.py --sync` and LOOK at the sheet.",
+ "bad_sources": {
+  "@I242216133694@": "Henry Filmer: a pencil sketch of two figures captioned \"Henry\" -- not a portrait of him, and probably the wrong picture entirely",
+  "@I242611467612@": "Maria Eliza Jane Lawson: an indistinct blur in foliage; no face can be made out",
+  "@I242611468659@": "Jonathan Wesley Sandlin: a coarse newspaper halftone; a figure, but barely a face",
+  "@I242611468675@": "Eunice \"Sinia\" Missinah West: halftone noise, no face can be made out"
+ },
+ "crops": {
+  "@I240014571879@": {
+   "y": 39.5
+  },
+  "@I240014571936@": {
+   "y": 14.5
+  },
+  "@I240014572068@": {
+   "y": 57.0
+  },
+  "@I240014575248@": {
+   "y": 0
+  },
+  "@I240015673789@": {
+   "y": 19.5
+  },
+  "@I240015992033@": {
+   "y": 0
+  },
+  "@I240016443118@": {
+   "y": 2.0
+  },
+  "@I240020560712@": {
+   "y": 0
+  },
+  "@I240020560743@": {
+   "y": 42.0
+  },
+  "@I240023089395@": {
+   "y": 0
+  },
+  "@I240024525980@": {
+   "y": 0
+  },
+  "@I242568882040@": {
+   "y": 19.5
+  },
+  "@I242611466135@": {
+   "y": 0
+  },
+  "@I242611466181@": {
+   "y": 69.5
+  },
+  "@I242611466297@": {
+   "y": 62.0
+  },
+  "@I242611466310@": {
+   "y": 0
+  },
+  "@I242611466333@": {
+   "y": 64.5
+  },
+  "@I242611466488@": {
+   "y": 67.0
+  },
+  "@I242611467149@": {
+   "y": 42.0
+  },
+  "@I242611820353@": {
+   "y": 32.0
+  }
+ },
+ "default": {
+  "y": 20,
+  "z": 1
+ },
+ "no_face": {},
+ "thumbs": [
+  "@I240014481745@",
+  "@I240014481746@",
+  "@I240014571694@",
+  "@I240014571697@",
+  "@I240014571714@",
+  "@I240014571792@",
+  "@I240014571802@",
+  "@I240014571845@",
+  "@I240014571879@",
+  "@I240014571936@",
+  "@I240014571958@",
+  "@I240014571979@",
+  "@I240014572068@",
+  "@I240014572374@",
+  "@I240014573249@",
+  "@I240014573857@",
+  "@I240014574980@",
+  "@I240014574981@",
+  "@I240014575248@",
+  "@I240014575250@",
+  "@I240015597668@",
+  "@I240015597669@",
+  "@I240015597693@",
+  "@I240015673788@",
+  "@I240015673789@",
+  "@I240015675115@",
+  "@I240015675177@",
+  "@I240015881283@",
+  "@I240015881285@",
+  "@I240015992033@",
+  "@I240015992036@",
+  "@I240016223823@",
+  "@I240016223840@",
+  "@I240016225477@",
+  "@I240016245475@",
+  "@I240016442984@",
+  "@I240016443011@",
+  "@I240016443118@",
+  "@I240016590217@",
+  "@I240016590471@",
+  "@I240016590580@",
+  "@I240016590692@",
+  "@I240020560711@",
+  "@I240020560712@",
+  "@I240020560743@",
+  "@I240020560939@",
+  "@I240022524185@",
+  "@I240023089324@",
+  "@I240023089395@",
+  "@I240024525859@",
+  "@I240024525980@",
+  "@I240180929342@",
+  "@I240180929343@",
+  "@I240181210562@",
+  "@I242087821909@",
+  "@I242144605966@",
+  "@I242144605997@",
+  "@I242178845880@",
+  "@I242190138084@",
+  "@I242192403278@",
+  "@I242209900843@",
+  "@I242209901667@",
+  "@I242209903698@",
+  "@I242212051036@",
+  "@I242212051042@",
+  "@I242216133694@",
+  "@I242216133710@",
+  "@I242216133718@",
+  "@I242568882040@",
+  "@I242568882041@",
+  "@I242568882630@",
+  "@I242608012288@",
+  "@I242608012299@",
+  "@I242611466111@",
+  "@I242611466122@",
+  "@I242611466135@",
+  "@I242611466156@",
+  "@I242611466175@",
+  "@I242611466181@",
+  "@I242611466189@",
+  "@I242611466218@",
+  "@I242611466278@",
+  "@I242611466297@",
+  "@I242611466310@",
+  "@I242611466333@",
+  "@I242611466336@",
+  "@I242611466357@",
+  "@I242611466380@",
+  "@I242611466398@",
+  "@I242611466405@",
+  "@I242611466433@",
+  "@I242611466481@",
+  "@I242611466488@",
+  "@I242611466494@",
+  "@I242611466502@",
+  "@I242611467113@",
+  "@I242611467120@",
+  "@I242611467149@",
+  "@I242611467525@",
+  "@I242611467535@",
+  "@I242611467556@",
+  "@I242611467583@",
+  "@I242611467606@",
+  "@I242611467612@",
+  "@I242611467681@",
+  "@I242611468645@",
+  "@I242611468659@",
+  "@I242611468675@",
+  "@I242611468681@",
+  "@I242611468684@",
+  "@I242611468809@",
+  "@I242611471046@",
+  "@I242611471091@",
+  "@I242611471104@",
+  "@I242611471264@",
+  "@I242611471352@",
+  "@I242611471413@",
+  "@I242611471495@",
+  "@I242611525597@",
+  "@I242611586263@",
+  "@I242611820068@",
+  "@I242611820353@",
+  "@I242780504216@"
+ ],
+ "too_small": {
+  "@I240014571936@": "Elizabeth Loughead: 218x272, head 46px \u2014 too few pixels to fill a circle well",
+  "@I240014572068@": "Susan Maria Sweet: 292x365, head 98px \u2014 too few pixels to fill a circle well",
+  "@I240014575248@": "Arthur John Mehrle: 172x215, head 68px \u2014 too few pixels to fill a circle well",
+  "@I240020560712@": "Anna Fette: 246x308, head 98px \u2014 too few pixels to fill a circle well",
+  "@I240020560743@": "Catharine Wilhelmine Grube: 86x108, head 21px \u2014 too few pixels to fill a circle well",
+  "@I240023089395@": "Elizabeth Schneider: 360x450, head 76px \u2014 too few pixels to fill a circle well",
+  "@I242611466135@": "Alridge Fleming Shiflet: 259x324, head 113px \u2014 too few pixels to fill a circle well",
+  "@I242611466297@": "Benjamin David Lawson: 211x264, head 84px \u2014 too few pixels to fill a circle well",
+  "@I242611466310@": "Anna Tabitha Pate: 244x305, head 54px \u2014 too few pixels to fill a circle well",
+  "@I242611466488@": "Dovie Zulia Poston: 276x345, head 103px \u2014 too few pixels to fill a circle well",
+  "@I242611467149@": "Beulah Posey: 221x276, head 77px \u2014 too few pixels to fill a circle well",
+  "@I242611820353@": "Susan Wells: 205x256, head 76px \u2014 too few pixels to fill a circle well"
+ }
+}

@@ -1,0 +1,111 @@
+/* Shared look for the pages other than the map (tree, people, about, Ask). site-head.css, loaded first, has
+   the fonts, colours, type scale and header. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+a { color: inherit; }
+
+/* the family-password lock (site.js) */
+.lock { position: relative; }
+.lock-btn.open { color: #a8c06a; border-color: #a8c06a; }
+.lock-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: 250px; background: var(--panel-bg);
+  border: 1px solid rgba(156,122,46,0.5); border-radius: 6px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15); font-size: var(--t-sm); }
+.lock-pop.show { display: block; }
+.lock-pop p { margin: 0 0 7px; color: var(--muted); line-height: 1.35; }
+/* Two rows, because the submit now says what it does ("Show living family") and will not sit
+   beside the box in 250px. The eye rides inside the box: "Show" on its own read as "show me what
+   I am typing", which is what people reach for (James, 2026-12-23). */
+.lock-pop form { display: flex; flex-wrap: wrap; gap: 6px; }
+.lock-pop .lock-field { flex: 1 1 100%; position: relative; display: flex; }
+.lock-pop input { flex: 1; min-width: 0; font: inherit; padding: 4px 48px 4px 6px; border: 1px solid rgba(156,122,46,0.5); border-radius: 4px; }
+.lock-pop button[type="submit"] { flex: 1 1 100%; }
+.lock-pop .lock-eye {
+  position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; color: var(--muted); cursor: pointer;
+  font-size: 11px; letter-spacing: .02em; padding: 2px 5px; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lock-pop .lock-eye:hover { color: var(--ink); }
+.lock-pop button { font: inherit; padding: 4px 8px; border-radius: 4px; border: 1px solid #2f3d12; background: #2f3d12; color: #fff; cursor: pointer; }
+.lock-msg { color: var(--accent); margin-top: 6px; min-height: 1em; }
+
+.eyebrow { font-family: var(--font-sc); font-size: var(--t-sm); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--t-md); padding: 6px 14px; border-radius: 2px;
+  border: 1px solid var(--accent); color: var(--accent); background: #fdf7ea; cursor: pointer; text-decoration: none; }
+.btn:hover { background: #f7ecd8; }
+.btn.solid { background: var(--accent); color: #fdf3e2; }
+.btn.solid:hover { background: #8e3327; }
+.avatar { width: 38px; height: 46px; border-radius: 4px; object-fit: cover; object-position:50% 50%; background: #d9ccad; display: block; flex: none; }
+.avatar.none { display: grid; place-items: center; color: #8a7a5c; font-family: var(--font-display); font-size: 16px; }
+
+/* historical pictures (profile.js figure(); media.js): "Places they knew" on person pages */
+.pop-fig { margin:0 0 8px; }
+.pop-fig img { display:block; width:100%; height:auto; max-height:260px; object-fit:contain; background:#efe6d2;
+  border:1px solid rgba(156,122,46,0.35); border-radius:3px; }
+.pop-fig figcaption { font-size:var(--t-xs, 12px); line-height:1.4; color:#6b5a3e; margin-top:4px; }
+.pop-fig figcaption a { color:inherit; text-decoration:underline; }
+.pop-fig.nofig img { display:none; }
+.pf-places { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+.pf-placelist { margin:10px 0 0; line-height:1.7; }
+.pf-placelist .sub-in { color:#6b5a3e; font-size:var(--t-xs, 12px); }
+/* their own words (profile.js quotes) */
+.pf-quote { margin:6px 0 22px; padding:4px 0 4px 18px; border-left:3px solid #b08a3e; }
+.pf-quote blockquote { margin:0; font-family:var(--font-display, Georgia, serif); font-size:var(--t-xl, 22px); line-height:1.35;
+  color:#2c2417; font-style:italic; }
+.pf-quote figcaption { margin-top:8px; font-size:var(--t-xs, 12px); color:#6b5a3e; line-height:1.45; }
+.pf-quote figcaption a { color:inherit; }
+.pf-docs { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px; }
+.pf-doc img { max-height:320px; object-fit:contain; background:#fff; cursor:zoom-in; }
+/* the birth-week newspaper: a thumbnail (click for the whole page) with its caption beside it */
+.pf-news { display:grid; grid-template-columns:200px 1fr; gap:18px; align-items:start; } .pf-news img { background:#fff; cursor:zoom-in; }
+.pf-news figcaption { margin-top:0; font-size:var(--t-sm, 14px); line-height:1.5; }
+@media (max-width: 560px) { .pf-news { grid-template-columns:120px 1fr; gap:12px; } }
+
+/* the paper (2026-12-13, James's plan, step 9): a warmer page with a faint grain; pictures in a double-ruled frame */
+body { background-color: var(--bg);
+  background-image: radial-gradient(ellipse at 50% 0, rgba(255,250,235,0.6), rgba(255,250,235,0) 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed; }
+.pop-fig img, figure.period img { padding: 4px; background: #fbf6ea; border: 1px solid #b69a62; border-radius: 1px;
+  outline: 1px solid rgba(156,122,46,0.35); outline-offset: 3px; box-sizing: border-box; }
+.pop-fig { margin: 4px 4px 12px; }
+/* a period picture beside a page's opening (About, People): site.js fills it from media.js */
+figure.period { float: right; width: 300px; margin: 6px 4px 14px 24px; }
+figure.period img { display: block; width: 100%; height: auto; }
+figure.period figcaption { font-size: var(--t-xs, 12px); line-height: 1.4; color: #6b5a3e; margin-top: 8px; }
+/* The caption is written by site.js once media.js lands, and the figure floats, so until then
+   the float was 109 px short and everything below it sat too high, then dropped (2026-12-21).
+   This holds the gap. Measured on the New Haven credit at the 300 px width: remeasure if the
+   picture or its credit changes. Only where the figure floats -- under 700 px it runs full
+   width, the caption is shorter, and reserving this much would push the page the other way. */
+@media (min-width: 701px) { figure.period figcaption:empty { min-height: 109px; } }
+figure.period figcaption a { color: inherit; text-decoration: underline; }
+@media (max-width: 700px) { figure.period { float: none; width: auto; margin: 6px 4px 16px; } }
+figure.period.small { width: 230px; margin-top: 0; }
+@media (max-width: 900px) { figure.period.small { display: none; } }   /* People: the list matters more on a narrow screen */
+
+/* ---- the engraved dress (2026-12-20, James: old, fanciful, and not bland) ---------------
+   Headings and pull quotes are set in Fell, the types Oxford has cut since the 1670s;
+   labels in its small caps; the reading text in Garamond. The page furniture is cut square
+   with a hairline and a second rule inside it, the way a plate is mounted in a book. */
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: .005em; }
+h1 { line-height: 1.1; }
+p, li { line-height: 1.6; }
+
+/* a label set in small caps -- section heads, plate titles, the year on a card */
+.sc { font-family: var(--font-sc); letter-spacing: .14em; text-transform: uppercase; }
+
+/* a rule between sections: a hairline either side of a small gold lozenge */
+.rule { display: flex; align-items: center; justify-content: center; gap: 13px; margin: 0 auto 30px; max-width: 280px; }
+.rule::before, .rule::after { content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent); }
+.rule i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--gold); opacity: .85; }
+
+/* an opening capital, as a book sets one */
+.dropcap { float: left; font-family: var(--font-display); font-size: 3.4em; line-height: .82;
+  margin: .09em .09em 0 0; color: var(--accent); }
+
+/* plates: anything shown as an object on the page -- a card, a picture, a panel */
+.plate, .card, .door, .today .cap { border-radius: 2px !important; }
+.plate { background: var(--card); border: 1px solid var(--line); padding: 9px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 8px 20px rgba(60,44,18,.13); }
+.plate > img, .plate > .im img { display: block; width: 100%; border: 1px solid rgba(60,44,18,.5); }

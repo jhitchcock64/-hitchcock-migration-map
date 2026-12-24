@@ -1,0 +1,38 @@
+/* The profile sections, lifted out of person.html's inline <style> (2026-12-22).
+   profile.js writes this markup and three places render it -- the person page, the map's panel and now the
+   canvas's person sheet -- so the rules belong in a file all three can load rather than pasted into each.
+   Unchanged from the person page's copy except for being in a file. */
+
+article .pf-sec { margin: 0 0 26px; scroll-margin-top: 70px; }
+article .pf-eyebrow, aside .pf-eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 21px; color: var(--ink); margin: 0 0 8px;
+  padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+aside .pf-eyebrow { font-size: 16px; margin-top: 14px; }
+article .pf-story p, article .pf-bio p, article .pf-anec p { font-family: var(--font-display); font-size: 17.5px; line-height: 1.62; margin: 0 0 14px; max-width: 68ch; }
+article .pf-bio p.lead { font-size: 19px; }
+article .pf-bio h4 { font-family: var(--font-display); font-weight: 600; font-size: 18px; margin: 22px 0 6px; }
+article .pf-bio sup { font-size: 11px; line-height: 0; margin-left: 1px; }
+article .pf-bio sup a, article .pf-bio sup span { color: var(--accent); text-decoration: none; }
+.pf-title { font-family: var(--font-display); font-style: italic; font-size: 18px; margin: 0 0 8px; }
+.pf-auto { font-size: var(--t-sm); color: var(--muted); font-style: italic; }
+.pf-note { font-size: var(--t-sm); color: var(--muted); border-left: 3px solid rgba(156,122,46,0.4); padding: 4px 0 4px 10px; margin: 8px 0 16px; line-height: 1.5; }
+.pf-anec .pf-src { display: block; font-family: var(--font-body); font-size: var(--t-xs); color: var(--muted); margin-top: 3px; }
+.pf-anec .pf-src a { color: inherit; }
+.pf-tl { list-style: none; padding: 0; margin: 0; font-size: var(--t-md); }
+.pf-tl li { display: grid; grid-template-columns: 64px 14px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(156,122,46,0.12); }
+.pf-tl .y { font-variant-numeric: tabular-nums; color: var(--muted); }
+.pf-tl .dot { width: 11px; height: 11px; border-radius: 50%; margin-top: 6px; }
+.pf-tl .where { display: block; color: var(--muted); font-size: var(--t-sm); }
+.pf-tl a { font-size: var(--t-xs); margin-left: 6px; color: var(--accent); }
+article .pf-sec > b { font-family: var(--font-display); font-size: 17px; }
+aside .pf-sec { margin-top: 4px; }
+aside .pf-fam { font-weight: 600; margin: 10px 0 4px; }
+aside .pf-kids { list-style: none; padding: 0; margin: 0; }
+aside .pf-kids li { padding: 4px 0; border-bottom: 1px solid rgba(156,122,46,0.12); }
+aside .pf-kids .rel { color: var(--muted); }
+aside .pf-tag { margin-left: 6px; font-size: var(--t-xs); color: var(--accent); border: 1px solid rgba(156,60,46,.4); border-radius: 3px; padding: 0 4px; }
+aside .pf-descent { line-height: 1.7; }
+aside .pf-descent .arr { color: var(--muted); margin: 0 5px; }
+aside .pf-sec > div > a.plink { display: inline-block; margin: 2px 0; }
+@media (max-width: 860px) {
+  article .pf-story p, article .pf-bio p, article .pf-anec p { font-size: 17px; }
+}

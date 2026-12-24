@@ -1,0 +1,492 @@
+/* ============================================================================
+   The canvas: one full-bleed surface with chrome floating over it that never
+   moves (James, 2026-12-22, from the site in Tyler Beauchamp's video).
+   Their shell, our palette and our features.
+
+   The rules of the thing, so later work does not quietly break them:
+     1. Nothing in #chrome is ever re-rendered. It is painted once at startup
+        and only its state changes. That is the whole reason the site reads as
+        one continuous surface instead of a sequence of pages.
+     2. Views are stacked in #canvas and shown one at a time. They are never
+        thrown away -- the map in particular keeps its WebGL context and its
+        tiles for the whole visit (tested 22 Dec: alive after 45 s hidden,
+        99 ms back to a painted frame against 6.4 s to rebuild it).
+     3. Colour comes from the site's own palette. The one borrowed idea is the
+        shape: a pale ground, white pills with a soft shadow, a portrait that
+        stays put, tabs at the bottom.
+     4. Year colour (--yeargrad, the map's seven stops) is the site's through
+        line: the map, the fan, the timeline and every date chip use it.
+   ========================================================================= */
+
+:root {
+  /* the ground. Lighter than the pages' --bg so the pills read as paper on paper */
+  --canvas: #ece2c8;
+  --canvas-deep: #e2d5b4;          /* the vignette at the edges */
+  --pill: rgba(252, 248, 238, .93);
+  --pill-line: rgba(92, 68, 28, .26);
+  --pill-shadow: 0 6px 22px rgba(60, 44, 18, .17), 0 1px 0 rgba(255,255,255,.7) inset;
+  --chip: #241c11;                 /* the active tab, and the lightbox ground */
+  --chip-ink: #f3e8cd;
+  --dark: #15110a;
+  --z-canvas: 1; --z-chrome: 40; --z-sheet: 60; --z-light: 80; --z-welcome: 90;
+}
+
+/* ---- the surface ------------------------------------------------------- */
+
+html, body { height: 100%; }
+body.canvas {
+  margin: 0; overflow: hidden;                 /* the canvas scrolls, never the document */
+  background: var(--canvas); color: var(--ink);
+  font-family: var(--font-body);
+  overscroll-behavior: none;
+}
+
+#canvas {
+  position: fixed; inset: 0; z-index: var(--z-canvas);
+  background:
+    radial-gradient(130% 100% at 50% 0%, #f4ecd8 0%, var(--canvas) 46%, var(--canvas-deep) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* every view fills the surface; only one is shown. Views that scroll say so
+   themselves (.view.scrolls), because the map and the fan must not. */
+.view { position: absolute; inset: 0; display: none; }
+.view.on { display: block; }
+.view.scrolls { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* room for the chrome: the tab bar at the bottom, the brand and avatar at the top */
+/* The top padding clears the brand pill and the portrait, which float over the top-left corner:
+   content may pass under them as it scrolls, but the first screenful must not start there. */
+.view.scrolls > .inner { max-width: 1180px; margin: 0 auto; padding: 158px 28px 132px; }
+
+/* ---- the chrome: painted once, never moved ----------------------------- */
+
+#chrome { position: fixed; inset: 0; z-index: var(--z-chrome); pointer-events: none; }
+#chrome > * { pointer-events: auto; }
+
+.pill {
+  position: absolute; display: flex; align-items: center; gap: 2px;
+  background: var(--pill); border: 1px solid var(--pill-line); border-radius: 999px;
+  box-shadow: var(--pill-shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+}
+
+/* the name, top left, in the Fell italic -- their "Family Tree ⌄" slot */
+/* There was a floating "Hitchcock Family History" pill here, over the top-left of every view
+   (James, 2026-12-23: "why the floating bubble on every page?"). It said what the tab title and the
+   Story page both say already, its caret was wired to nothing at all, and over the map and the fan
+   it was one more thing between the reader and the picture. The name lives on the Story page now,
+   and About with it. */
+
+/* The person the site is counting from. This was a bare circle with a dot in it, and James could not
+   tell what it was for -- fairly, since a portrait of somebody who has no portrait is just a disc
+   (2026-12-22). It says what it is now, and keeps the portrait when there is one. */
+#whoami { position: absolute; top: 22px; left: 24px; display: flex; align-items: center; gap: 9px;
+  border: 0; padding: 5px 15px 5px 5px; cursor: pointer; border-radius: 999px;
+  background: var(--pill); border: 1px solid var(--pill-line); box-shadow: var(--pill-shadow);
+  font: inherit; font-size: 13px; color: var(--muted); text-align: left; max-width: 250px;
+  transition: color .18s, box-shadow .18s; }
+#whoami .face { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none;
+  background: var(--card); display: grid; place-items: center; }
+#whoami img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#whoami .ini { font-family: var(--font-display); font-size: 14px; color: var(--muted); }
+#whoami .wt { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#whoami .wt b { display: block; font-weight: 600; color: var(--ink); font-size: 13.5px; }
+#whoami .wt i { font-style: normal; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase;
+  opacity: .72; }
+#whoami:hover { color: var(--accent); box-shadow: 0 10px 26px rgba(40,28,10,.17); }
+
+/* the views, bottom left -- their Tree / Artifacts / Timeline / Places / Summary */
+#tabs { left: 24px; bottom: 24px; padding: 5px; gap: 1px; }
+#tabs button { background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer;
+  color: var(--muted); padding: 8px 15px; border-radius: 999px; white-space: nowrap;
+  transition: background .18s, color .18s; }
+#tabs button:hover { color: var(--ink); background: rgba(92,68,28,.09); }
+#tabs button[aria-selected=true] { background: var(--chip); color: var(--chip-ink); }
+
+/* the contextual control, top centre -- their Gallery | Index */
+#modes { top: 22px; left: 50%; transform: translateX(-50%); padding: 4px; }
+#modes:empty { display: none; }
+#modes button { background: none; border: 0; font: inherit; font-size: 13.5px; cursor: pointer;
+  color: var(--muted); padding: 7px 16px; border-radius: 999px; }
+#modes button[aria-selected=true] { background: var(--chip); color: var(--chip-ink); }
+
+/* contextual filters, bottom right -- their "19 generations ⌄" */
+#opts { right: 24px; bottom: 24px; padding: 5px; gap: 4px; background: none; border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+#opts:empty { display: none; }
+#opts .opt { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted);
+  background: var(--pill); border: 1px solid var(--pill-line); border-radius: 999px;
+  box-shadow: var(--pill-shadow); padding: 8px 14px; cursor: pointer; font-family: var(--font-body); }
+#opts .opt b { color: var(--ink); font-weight: 600; }
+#opts .opt:hover { color: var(--ink); }
+
+/* search and the lock, top right */
+#tools { top: 22px; right: 24px; padding: 5px 6px; gap: 4px; }
+#tools button, #tools .slot > button { background: none; border: 0; cursor: pointer; color: var(--muted);
+  padding: 8px 11px; border-radius: 999px; font: inherit; font-size: 13.5px; line-height: 1; }
+#tools button:hover { color: var(--accent); background: rgba(92,68,28,.09); }
+#tools .slot { display: flex; }
+/* The lock already carried its own wording; the canvas was simply not showing it, so the header read
+   as a padlock and a magnifier and nothing else (James, 2026-12-22). Both labels together overran the
+   right edge of a 1200px window, so the lock keeps its words only where there is room for them. */
+#tools { max-width: calc(100vw - 48px); }
+#tools button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#tools .ft { display: inline; }
+/* The lock is the symbol and nothing else (James, 2026-12-23). It used to grow its words back at
+   1340px, which is how they came to run off the edge of the window as "Living fami" and then
+   nothing; the state is in the symbol -- shut or open -- and in the button's own tooltip. */
+#tools .lk-t { display: none; }
+
+/* ---- the lightbox: a picture grown out of its thumbnail ---------------- */
+
+#light { position: fixed; inset: 0; z-index: var(--z-light); display: none;
+  background: rgba(13, 10, 6, .96); }
+#light.on { display: grid; grid-template-rows: auto 1fr auto; }
+#light .count { font-family: var(--font-sc); font-size: 12px; letter-spacing: .14em;
+  color: rgba(226,210,172,.6); padding: 20px 26px; }
+#light .frame { display: grid; place-items: center; padding: 0 6vw; min-height: 0; }
+#light .frame img { max-width: 100%; max-height: 100%; object-fit: contain; display: block;
+  box-shadow: 0 24px 70px rgba(0,0,0,.6); }
+#light .cap { text-align: center; padding: 18px 8vw 34px; }
+#light .cap .t { font-family: var(--font-display); font-style: italic; font-size: 20px;
+  color: #f0e4c6; margin: 0 0 7px; }
+#light .cap .s { font-size: 12px; line-height: 1.5; color: rgba(222,206,170,.55); margin: 0; }
+#light .cap .s a { color: inherit; }
+#light .nav { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: 0;
+  color: rgba(238,226,196,.5); font-size: 30px; cursor: pointer; padding: 22px 18px; line-height: 1; }
+#light .nav:hover { color: #f5ead0; }
+#light .prev { left: 6px; } #light .next { right: 6px; }
+#light .shut { position: absolute; top: 14px; right: 18px; background: none; border: 0;
+  color: rgba(238,226,196,.5); font-size: 24px; cursor: pointer; padding: 10px 14px; line-height: 1; }
+#light .shut:hover { color: #f5ead0; }
+
+/* ---- the person sheet: a panel down the right-hand side ----------------
+   It was a near-full-width card rising from the bottom over a heavy dimmed, blurred page. The
+   reference does something quite different, and these are measurements off its own pixels rather
+   than an impression of them (2026-12-23):
+     - the panel takes 37.9% of the canvas width, inset about 1.8% top and bottom and 1% right;
+     - it SLIDES IN from the right edge, and fades as it comes: its leading edge crosses from off
+       screen to within 8px of home in about 60ms, then settles the last few pixels over another
+       130ms -- so roughly 190ms, very heavily front-loaded;
+     - the canvas behind is dimmed, but only just: sampling the same five points of the fan with
+       the panel shut and open, luminance falls from ~221 to ~207, a ratio of .936, so the scrim is
+       about 6.5% black -- not the 42% we had;
+     - and it is NOT blurred. Local contrast across a patch of fan reads 158.7 with the panel shut
+       and 154.1 with it open; a 3px backdrop blur would have flattened that to nothing. */
+
+#sheet { position: fixed; z-index: var(--z-sheet); inset: 0;
+  visibility: hidden; transition: visibility 0s linear .19s; }
+#sheet.on { visibility: visible; transition-delay: 0s; }
+#sheet:not(.on) { pointer-events: none; }
+#sheet .scrim { position: absolute; inset: 0; background: rgba(28, 20, 8, .065);
+  opacity: 0; transition: opacity .19s ease; }
+#sheet.on .scrim { opacity: 1; }
+#sheet .card {
+  position: absolute; top: 14px; right: 13px; bottom: 14px;
+  width: 37.9%; min-width: 360px; max-width: 620px;
+  background: var(--panel-bg); border: 1px solid var(--pill-line);
+  /* site.css squares off every .card to 2px with !important, which is right for the paper pages and
+     their double-ruled frames. The canvas is not those pages: its chrome is all rounded pills, and
+     the reference's panel is generously rounded, so this one opts out by name. */
+  border-radius: 18px !important;
+  box-shadow: 0 10px 50px rgba(32, 22, 8, .3); overflow-y: auto; overscroll-behavior: contain;
+  container-type: inline-size;                 /* the sections below lay out to the PANEL, not the window */
+  transform: translateX(calc(100% + 16px)); opacity: .5;
+  transition: transform .19s cubic-bezier(.16, 1, .3, 1), opacity .15s ease;
+}
+#sheet.on .card { transform: none; opacity: 1; }
+#sheet .card > .pad { padding: 26px 28px 60px; }
+#sheet .shut { position: sticky; top: 0; float: right; margin: 10px 10px 0 0; background: var(--pill);
+  border: 1px solid var(--pill-line); border-radius: 999px; width: 34px; height: 34px; cursor: pointer;
+  color: var(--muted); font-size: 17px; line-height: 1; z-index: 2; }
+
+/* ---- the moving parts -------------------------------------------------- */
+/* One shared-element name at a time: the thing that was clicked keeps its
+   identity across the swap, so a portrait grows into a page and a thumbnail
+   grows into the lightbox instead of one blinking out and the other in. */
+::view-transition-group(grow) { animation-duration: .42s; }
+::view-transition-old(grow), ::view-transition-new(grow) { animation-duration: .42s; }
+#canvas, #sheet .card, #light { view-transition-name: none; }
+
+/* The chrome is captured on its own so it stays nailed down while the content travels under it.
+   Without this the whole page slides, tab bar included, which reads as the page being replaced --
+   the very thing the canvas exists to avoid. In the reference the chrome is pin-sharp through the
+   whole swap, so its own fade is barely there: just enough to carry the changed title. */
+#chrome { view-transition-name: chrome; }
+::view-transition-old(chrome), ::view-transition-new(chrome) { animation-duration: .14s; }
+
+/* The swap, measured off the reference rather than guessed at (James, 2026-12-22, for the third
+   time: "really think how to emulate the way the site looked in that video").
+   Stepping the film frame by frame, the whole change of view happens between 10.40s and 10.49s and
+   the one caught frame in the middle, at 10.44s, shows both views at once: the outgoing one faded
+   and blown up a little, the incoming one already at its final size. No sliding at all.
+   What was here before was mine and it was wrong in both respects -- 440ms and a 44px slide, nearly
+   four times as long as the reference and moving sideways when the reference only dissolves. A long
+   slide of a dense view reads as the page being dragged away; a quick dissolve reads as the same
+   page changing its mind. Hence ~130ms, and scale in place of travel. */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; animation: hm-leave .12s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { z-index: 2; animation: hm-enter .17s cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes hm-leave { to   { opacity: 0; transform: scale(1.035); } }
+@keyframes hm-enter { from { opacity: 0; transform: scale(.992); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  #tabs button, .view { transition: none !important; }
+}
+
+/* ---- phones: the tab bar goes full width, the rest tucks in ------------ */
+
+@media (max-width: 760px) {
+  #whoami { top: 14px; left: 16px; padding: 4px; gap: 0; max-width: none; }
+  #whoami .wt { display: none; }
+  #whoami .face { width: 44px; height: 44px; }
+  #tools .lk-t, #tools .ft { display: none; }
+  #tools { top: 14px; right: 14px; }
+  #tools button { padding: 8px 9px; }
+  #modes { top: 68px; }
+  #tabs { left: 10px; right: 10px; bottom: 10px; justify-content: space-between; padding: 4px; }
+  #tabs button { padding: 9px 7px; font-size: 12.5px; flex: 1; text-align: center; }
+  #opts { right: 10px; bottom: 74px; }
+  .view.scrolls > .inner { padding: 118px 16px 108px; }
+  /* on a phone there is no room beside anything: the panel is the screen, and comes up from the
+     bottom the way a sheet should */
+  #sheet .card { inset: 30px 0 0; width: auto; min-width: 0; max-width: none;
+    border-radius: 14px 14px 0 0 !important; transform: translateY(calc(100% + 16px)); }
+  #sheet.on .card { transform: none; }
+  #sheet .card > .pad { padding: 22px 18px 90px; }
+  #light .frame { padding: 0 3vw; }
+  #light .cap { padding: 14px 20px 26px; }
+}
+
+/* the portrait with no picture: initials for someone we may name, a plain mark for the living */
+#whoami .ini.fig { font-size: 30px; color: var(--gold); opacity: .55; }
+
+/* ---- inside the person sheet ------------------------------------------- */
+/* profile.js writes the .pf-* sections; these are the sheet's own frame around them. */
+
+#sheet .ps-top { display: grid; grid-template-columns: 124px 1fr; gap: 22px; align-items: start;
+  padding-bottom: 20px; margin-bottom: 22px; border-bottom: 2px solid var(--yr, var(--accent)); }
+#sheet .ps-portrait { width: 124px; height: 124px; border-radius: 50%; overflow: hidden;
+  display: block; background: var(--card);
+  box-shadow: 0 0 0 3px #f6efdd, 0 0 0 5px var(--yr, var(--gold)), 0 10px 26px rgba(40,28,10,.26); }
+#sheet .ps-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#sheet .ps-portrait.none { background: var(--card) center/34px no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a48d5e'%3E%3Cpath d='M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E"); }
+#sheet .ps-head h1 { font-family: var(--font-display); font-size: 33px; line-height: 1.1; margin: 2px 0 8px; }
+#sheet .ps-life { margin: 0 0 6px; color: var(--muted); font-size: 15px; }
+#sheet .ps-rel { margin: 0 0 14px; color: var(--accent); font-size: 14px; font-style: italic; }
+#sheet .ps-acts { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+#sheet .ps-btn { background: var(--card); border: 1px solid var(--pill-line); border-radius: 999px;
+  padding: 8px 16px; font: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+#sheet .ps-btn:hover { background: #fffaee; }
+#sheet .ps-btn.solid { background: var(--chip); border-color: var(--chip); color: var(--chip-ink); }
+#sheet .ps-btn.solid:hover { background: #352a19; }
+
+/* One column inside the panel, always, as in the reference. There was a @container branch here
+   that put the side box back at 620px and could never fire: container-type: inline-size measures
+   the CONTENT box, so the panel at its 620px cap is 562px inside. It was not worth widening the
+   panel for -- 1fr + 268px + a 34px gap leaves the main column about 260px, which is no column at
+   all. person.html still has the two-column page for anyone who wants it. */
+#sheet .ps-cols { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+#sheet .ps-side { position: static; }
+
+/* The portrait is sized for a panel, not for a page. The reference's avatar is about 8% of its
+   panel's width; at the 124px the page uses, ours was 20% and squeezed the buttons into a column
+   too narrow to pair them. */
+#sheet .ps-top { grid-template-columns: 72px 1fr; gap: 16px; }
+#sheet .ps-portrait { width: 72px; height: 72px; }
+#sheet .ps-head h1 { font-size: 26px; }
+
+@container (max-width: 470px) {
+  #sheet .ps-top { grid-template-columns: 64px 1fr; gap: 14px; }
+  #sheet .ps-portrait { width: 64px; height: 64px; }
+  #sheet .ps-head h1 { font-size: 23px; margin-bottom: 6px; }
+  #sheet .ps-life { font-size: 13.5px; }
+  #sheet .ps-rel { font-size: 13px; margin-bottom: 11px; }
+  #sheet .ps-btn { font-size: 12.5px; padding: 6px 11px; }
+}
+#sheet .ps-quiet { color: var(--muted); font-style: italic; }
+#sheet .ps-main a, #sheet .ps-side a { color: var(--accent); }
+
+/* a tab whose view is not written yet */
+.hm-soon { color: var(--muted); font-style: italic; text-align: center; margin: 22vh auto 0; max-width: 34rem; }
+.hm-soon a { color: var(--accent); }
+
+/* ---- the opening screen -------------------------------------------------------------------------
+   Shown while data.js and the rest are read, and taken away by canvas.js once the first view has
+   painted. It is never on screen for less than a moment (MIN_BOOT in canvas.js), because a panel that
+   flashes past reads as a fault rather than as a pause. */
+#boot {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+  background: var(--canvas);
+  background-image: radial-gradient(ellipse at 50% 38%, #f3ead1 0%, var(--canvas) 55%, var(--canvas-deep) 100%);
+  transition: opacity .5s ease;
+}
+#boot.gone { opacity: 0; pointer-events: none; }
+
+#boot blockquote { margin: 0; text-align: center; padding: 0 24px; }
+#boot blockquote p {
+  margin: 0 0 18px; font-family: var(--font-display); font-style: italic;
+  font-size: clamp(26px, 4.6vw, 44px); line-height: 1.26; color: var(--ink);
+  animation: boot-in 1.1s ease both;
+}
+#boot cite {
+  display: block; font-style: normal; font-size: var(--t-xs); letter-spacing: .07em;
+  text-transform: uppercase; color: var(--muted); opacity: .82;
+  animation: boot-in 1.1s ease .35s both;
+}
+#boot cite i { font-style: italic; text-transform: none; letter-spacing: 0; }
+
+/* the year colours, travelling: the same scale the map and the timeline are coloured by */
+#boot .bar {
+  width: min(260px, 54vw); height: 3px; border-radius: 3px; overflow: hidden;
+  background: rgba(92, 68, 28, .16);
+  animation: boot-in 1.1s ease .6s both;
+}
+#boot .bar span {
+  display: block; width: 45%; height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, #0f8a7a, #2050d6, #8033d6, #e0359e, #f0453f, #ff8c1a, #e8c020);
+  animation: boot-sweep 1.5s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+
+@keyframes boot-in   { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+@keyframes boot-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(240%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #boot blockquote p, #boot cite, #boot .bar { animation: none; }
+  #boot .bar span { animation: none; width: 100%; opacity: .7; }
+}
+
+/* ---- Find a person ------------------------------------------------------------------------------
+   A card over whatever you were looking at, rather than a page of its own: looking someone up should
+   never cost you the map you had open. */
+#find { position: fixed; inset: 0; z-index: 160; display: none; }
+#find.on { display: block; }
+#find .fd-scrim { position: absolute; inset: 0; background: rgba(36, 28, 17, .34); backdrop-filter: blur(2px); }
+#find .fd-card {
+  position: absolute; left: 50%; top: 13vh; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  background: var(--pill); border: 1px solid var(--pill-line); border-radius: 16px;
+  box-shadow: 0 18px 54px rgba(40, 28, 10, .3); overflow: hidden;
+  -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+  animation: fd-in .18s ease both;
+}
+@keyframes fd-in { from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+                   to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+#find input {
+  width: 100%; box-sizing: border-box; border: 0; background: none; outline: none;
+  padding: 17px 20px; font-family: var(--font-display); font-size: var(--t-lg); color: var(--ink);
+}
+#find input::placeholder { color: var(--muted); opacity: .62; }
+
+#find .fd-list { max-height: 58vh; overflow: auto; border-top: 1px solid var(--line); }
+#find .fd-hit {
+  display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer;
+  padding: 9px 20px; font: inherit; color: var(--ink);
+}
+#find .fd-hit b { display: block; font-weight: 600; font-size: var(--t-sm); }
+#find .fd-hit span { display: block; font-size: var(--t-xs); color: var(--muted); }
+#find .fd-hit.cur, #find .fd-hit:hover { background: rgba(122, 90, 18, .13); }
+#find .fd-none { margin: 0; padding: 15px 20px; font-size: var(--t-xs); color: var(--muted); }
+
+/* No portrait: their initials, in the year's colour, rather than a stock silhouette of nobody. */
+#sheet .ps-portrait.none {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card);
+}
+#sheet .ps-portrait.none span {
+  font-family: var(--font-display); font-size: 40px; color: var(--gold); opacity: .62;
+}
+
+/* The "Viewing as" picker sits under the portrait button, which is what opens it; the picker's own
+   button is not drawn (canvas.html says why). */
+#viewer-slot { position: absolute; top: 72px; left: 24px; z-index: var(--z-chrome, 20); }
+#viewer-slot .viewer-btn { display: none; }
+#viewer-slot .viewer-pop { right: auto; left: 0; top: 0; }
+@media (max-width: 760px) { #viewer-slot { top: 64px; left: 16px; } }
+
+/* The first visit. One card, once per device, over the front page -- see the note beside
+   maybeWelcome() in canvas.js for why the password sits above the picker rather than beside it.
+   It sits over everything, because until it is answered or waved away nothing else is the point. */
+#welcome {
+  position: fixed; inset: 0; z-index: var(--z-welcome);
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(28, 20, 8, .34);
+  opacity: 0; transition: opacity .22s ease;
+}
+#welcome.on { opacity: 1; }
+#welcome .wc-card {
+  width: min(520px, 100%); max-height: 100%; overflow: auto;
+  background: var(--panel-bg); color: var(--ink);
+  border: 1px solid var(--pill-line); border-radius: 3px;
+  box-shadow: 0 30px 80px rgba(30, 20, 6, .34);
+  padding: 30px 34px 26px;
+  transform: translateY(8px) scale(.985);
+  transition: transform .22s cubic-bezier(.2,.7,.3,1);
+}
+#welcome.on .wc-card { transform: none; }
+#welcome .wc-eyebrow {
+  font-family: var(--font-sc); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gold); margin: 0 0 6px;
+}
+#welcome h2 { font-family: var(--font-display); font-size: 30px; line-height: 1.1; margin: 0 0 12px; }
+#welcome .wc-lede { font-size: 14.5px; line-height: 1.55; color: var(--muted); margin: 0 0 18px; }
+#welcome .wc-step {
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 16px 0; margin: 0 0 18px;
+}
+#welcome .wc-note { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0 0 11px; }
+#welcome .wc-pw { display: flex; gap: 8px; align-items: stretch; }
+#welcome .wc-field { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
+#welcome .wc-pw input {
+  flex: 1 1 auto; min-width: 0; font: inherit; font-size: 14px; padding: 8px 60px 8px 11px;
+  background: #fffdf6; color: var(--ink);
+  border: 1px solid var(--pill-line); border-radius: 2px;
+}
+/* The characters, revealed. The submit beside it says what it actually does. */
+#welcome .wc-eye {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; cursor: pointer; font: inherit; font-size: 12px;
+  color: var(--muted); padding: 3px 6px; text-decoration: underline; text-underline-offset: 2px;
+}
+#welcome .wc-eye:hover { color: var(--ink); }
+#welcome .wc-pw input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+#welcome .wc-pw button[type="submit"], #welcome .wc-go {
+  font: inherit; font-size: 14px; cursor: pointer; padding: 8px 16px;
+  background: var(--chip); color: var(--chip-ink);
+  border: 1px solid var(--chip); border-radius: 2px;
+}
+#welcome .wc-msg { font-size: 12.5px; color: var(--muted); margin: 9px 0 0; min-height: 1em; }
+/* One way out, not a row of choices: the password above is the question. */
+#welcome .wc-acts { display: flex; justify-content: flex-end; }
+#welcome .wc-skip {
+  font: inherit; font-size: 13.5px; cursor: pointer; padding: 8px 10px;
+  background: none; border: 0; color: var(--muted); text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#welcome .wc-skip:hover { color: var(--ink); }
+@media (max-width: 560px) {
+  #welcome .wc-card { padding: 24px 20px 20px; }
+  #welcome h2 { font-size: 25px; }
+  #welcome .wc-pw { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #welcome, #welcome .wc-card { transition: none; }
+}
+
+/* The lock popover lives inside #tools, whose `#tools button { background: none }` outranks
+   site.css's own `.lock-pop button` -- so every button in it, the submit included, has been
+   drawing as bare text in the canvas. It only became obvious once the submit stopped saying
+   "Show" and started saying what it does. */
+#tools .lock-pop button[type="submit"] {
+  background: var(--chip); color: var(--chip-ink); border: 1px solid var(--chip);
+  border-radius: 2px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer;
+}
+#tools .lock-pop .lock-eye {
+  color: var(--muted); text-decoration: underline; text-underline-offset: 2px; font-size: 11px;
+}
+#tools .lock-pop .lock-eye:hover { color: var(--ink); }

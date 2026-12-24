@@ -1,0 +1,136 @@
+"""
+Check the "Did you know?" hooks (pipeline/media/hooks.py) and publish the approved ones to hooks.js (HOOKS).
+
+    python pipeline/media/build_hooks.py                  # check; write hooks.js if any hook is approved
+    python pipeline/media/build_hooks.py --review DIR     # also write DIR/index.html + DIR/img/: every hook awaiting approval (else all) beside
+                                                          # its source text, for James to approve
+
+No GEDCOM or family password needed: everything is read from the published data.js and media.js. Fails (and writes
+nothing) if a hook names someone not on the public map, anyone living or born from 1926, rests on a family story or
+on a source it can't find exactly once, quotes words its source doesn't have, or uses a picture the site doesn't have.
+"""
+import html, json, os, shutil, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+from hooks import HOOKS  # noqa: E402
+from quotes import QUOTES  # noqa: E402
+import re  # noqa: E402
+
+
+def const(name, file):
+    s = open(os.path.join(ROOT, file), encoding='utf-8').read()
+    i = s.index('const ' + name + ' = ') + len('const ' + name + ' = ')
+    return json.JSONDecoder().raw_decode(s[i:])[0]
+
+
+def main():
+    review = sys.argv[sys.argv.index('--review') + 1] if '--review' in sys.argv else None
+    G = const('GRAPH', 'data.js')['people']
+    N = const('NOTABLE', 'data.js')['events']
+    M = const('MILITARY', 'data.js')
+    errors, out, rows, seen = [], [], [], set()
+    for h in HOOKS:
+        i = h.get('id', '?')
+        if i in seen: errors.append(f'{i}: repeated id')
+        seen.add(i)
+        if not h.get('text') or not h.get('pids'): errors.append(f'{i}: no text or people')
+        for p in h['pids']:
+            g = G.get(p)
+            if not g or g.get('name') in (None, 'Private'): errors.append(f'{i}: {p} is not a named person on the map')
+            elif (g.get('by') or 0) >= 1926 or (not g.get('by') and h['year'] >= 1850):   # undated is fine only long ago
+                errors.append(f'{i}: {g["name"]} is born from 1926, or undated in a story after 1850')
+        kind = h['basis'][0]
+        if kind == 'notable':
+            hits = [e for e in N if h['basis'][1] in e['t']]
+            if len(hits) != 1: errors.append(f'{i}: notable text matches {len(hits)} events'); continue
+            e = hits[0]
+            if e['k'] == 'story': errors.append(f'{i}: rests on a family story')
+            if not set(h['pids']) & set(e['p']): errors.append(f'{i}: none of its people are in the event')
+            source = f'Notable event, {e["d"]}, {e.get("l", "")}: {e["t"]}' + (f' (Source: {e["s"]})' if e.get('s') else '')
+        elif kind == 'military':
+            pid, war = h['basis'][1], h['basis'][2]
+            hits = [s for s in M.get(pid, []) if war in s['war']]
+            if len(hits) != 1: errors.append(f'{i}: military "{war}" matches {len(hits)} services'); continue
+            s = hits[0]
+            source = f'Military service, {s["war"]}, {s.get("unit", "")}: {s["summary"]}'
+        elif kind == 'battle':
+            who = sorted({p for p, v in M.items() for s in v for st in s['stops'] if st.get('b') == h['basis'][1]})
+            if sorted(h['pids']) != who: errors.append(f'{i}: people differ from those at {h["basis"][1]}')
+            source = f'{h["basis"][1]}: ' + ', '.join(G[p]['name'] for p in who) + f' ({len(who)})'
+        elif kind == 'quote':
+            hits = [q for q in QUOTES if q['pid'] == h['basis'][1]]
+            if len(hits) != 1: errors.append(f'{i}: {len(hits)} quotes for {h["basis"][1]}'); continue
+            q = hits[0]
+            source = f'Quotation ({q["kind"]}, {q["date"]}), {q["context"]}: "{q["quote"]}" (Source: {q["source"]})'
+        else:
+            errors.append(f'{i}: unknown basis {kind}'); continue
+        # words in quotation marks must be the source's own words, exactly
+        for qq in re.findall(r'"([^"]+)"', h['text']):
+            if qq.strip(' .,') not in source: errors.append(f'{i}: quoted words not in the source: "{qq}"')
+        pic = h.get('pic') or ''
+        if pic == 'photo':
+            f = 'photos/' + h['pids'][0].strip('@') + '.jpg'
+        elif pic:
+            f = 'media/' + pic + '.jpg'
+        else:
+            f = ''
+        if f and not os.path.exists(os.path.join(ROOT, f)): errors.append(f'{i}: no picture {f}')
+        rec = {'id': i, 'y': h['year'], 'p': h['pids'], 't': h['text'], 'f': f}
+        rows.append((h, rec, source))
+        if h.get('approved'): out.append(rec)
+    if errors:
+        print('\n'.join('ERROR ' + e for e in errors)); sys.exit(1)
+    print(f'{len(HOOKS)} hooks checked, {len(out)} approved')
+    if out:
+        with open(os.path.join(ROOT, 'hooks.js'), 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write('// Generated by pipeline/media/build_hooks.py from pipeline/media/hooks.py. Do not edit.\n')
+            fh.write('const HOOKS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        print('wrote hooks.js')
+    if review: write_review(review, rows, G)
+
+
+def write_review(d, rows, G):
+    os.makedirs(os.path.join(d, 'img'), exist_ok=True)
+    if any(not h.get('approved') for h, _, _ in rows): rows = [r for r in rows if not r[0].get('approved')]   # only what awaits James
+    cards = []
+    for n, (h, rec, source) in enumerate(sorted(rows, key=lambda r: r[1]['y']), 1):
+        img = ''
+        if rec['f']:
+            name = rec['f'].replace('/', '-')
+            shutil.copy(os.path.join(ROOT, rec['f']), os.path.join(d, 'img', name))
+            img = f'<img src="img/{name}" alt="">'
+        who = ', '.join(G[p]['name'] for p in h['pids'])
+        cards.append(f'<article>{img or "<div class=noimg>no picture</div>"}<div><p class=meta>{n} · {rec["y"]} · '
+                     f'{html.escape(who)} · <code>{h["id"]}</code>{" · approved" if h.get("approved") else ""}</p>'
+                     f'<p class=hook>{html.escape(rec["t"])}</p><p class=src>{html.escape(source)}</p></div></article>')
+    page = REVIEW.replace('{N}', str(len(rows))).replace('{CARDS}', '\n'.join(cards))
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
+    print('wrote review page', os.path.join(d, 'index.html'))
+
+
+REVIEW = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Did you know: hooks to approve</title>
+<meta name="claude:search" content="A review list of short family-history facts, each shown beside the source text it was drawn from and a picture, for approval one by one before they appear on a family website.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ecdc,#1d1912);--card:light-dark(#fbf7ee,#2a241b);--ink:light-dark(#2c2417,#efe6d2);--mut:light-dark(#65573d,#b9a988);--line:light-dark(rgba(156,122,46,.35),rgba(220,190,120,.25))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif}
+main{max-width:980px;margin:0 auto;padding:26px 16px 60px}h1{font-size:38px;line-height:1.1;font-weight:500;margin:0 0 10px}
+.lede{color:var(--mut);max-width:44em}
+article{display:grid;grid-template-columns:150px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+article img,.noimg{width:150px;height:150px;object-fit:cover;border-radius:6px}.noimg{display:grid;place-items:center;background:var(--line);color:var(--mut);font:13px system-ui,sans-serif}
+.meta{font:13px system-ui,sans-serif;color:var(--mut);margin:0}.hook{font-size:19px;margin:4px 0 8px;line-height:1.4}
+.src{font:14px/1.5 system-ui,sans-serif;color:var(--mut);margin:0;border-left:3px solid var(--line);padding-left:10px}
+@media(max-width:560px){article{grid-template-columns:1fr}article img,.noimg{width:100%;height:180px}}
+</style></head><body><main>
+<h1>"Did you know?": {N} lines to approve</h1>
+<p class="lede">Each line is shown beside the text it was drawn from: the map's notable event or the military itinerary.
+Nothing here is published yet. Tell me which to keep, change or drop (by number). Only the ones you approve go on the
+front page. Pictures are ones the site already has; "no picture" lines would show without one or with a map.</p>
+{CARDS}
+</main></body></html>'''
+
+if __name__ == '__main__':
+    main()

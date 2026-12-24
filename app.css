@@ -1,0 +1,21 @@
+/* The shell's own stylesheet (app.js, 2026-12-22). Everything a view looks like lives in views/<name>.css;
+   this file is only the container and the move between views. */
+
+/* #view is the <main> of whichever view is showing: each view's stylesheet styles it as .v-<name>, so two
+   views can carry rules for the same class names (.card, .hero) without reaching into each other. */
+#view { display: block; }
+
+/* Only the view cross-fades. Naming it takes it out of the root snapshot, so the header, the lock and
+   "Viewing as" are left alone -- they are the same pixels before and after, and now the browser knows it. */
+#view { view-transition-name: hm-view; }
+::view-transition-old(hm-view), ::view-transition-new(hm-view) { animation-duration: .22s; }
+::view-transition-old(hm-view) { animation-name: hm-out; }
+::view-transition-new(hm-view) { animation-name: hm-in; }
+@keyframes hm-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes hm-in { from { opacity: 0; transform: translateY(8px); } }
+/* the root group holds only the header and the paper, which do not change: no need to animate them */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(hm-view), ::view-transition-new(hm-view) { animation: none; }
+}

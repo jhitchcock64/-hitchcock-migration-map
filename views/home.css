@@ -1,0 +1,137 @@
+/* The front page (2026-12-14, concept A of the site rethink, "stories first"; it replaced the Ask page): a story of
+   the day, three doors, "Did you know?" and the centuries. The stories are hooks.js (pipeline/media/hooks.py, each
+   approved by James); every picture belongs to the person, event or battle it is shown with.
+   Moved out of index.html into a view of the shell 2026-12-22 (app.js). Every rule is scoped to .v-home, which is
+   the view's own <main>, so Home and About can both call a thing a .card without touching each other. */
+.v-home { max-width: 1160px; margin: 0 auto; padding: 0 20px 56px; }
+.v-home .kick { font-family: var(--font-sc); font-size: var(--t-sm); letter-spacing: .2em; text-transform: uppercase; color: #c9a559; }
+.v-home .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 42px; align-items: center;
+  margin: 26px 0 8px; padding: 46px 44px; color: #f1e6cd; background: #1f1810; overflow: hidden;
+  box-shadow: 0 14px 34px rgba(36,27,12,.34); }
+/* the Winthrop fleet, sunk right back, so the plate has weather in it rather than a flat ground */
+.v-home .hero::before { content: ""; position: absolute; inset: 0; background: url(../media/ship-the-winthrop-fleet.jpg) center/cover;
+  opacity: .34; filter: grayscale(1) sepia(.55) contrast(1.3) brightness(.6); }
+.v-home .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(125% 100% at 48% 34%, rgba(31,24,16,.1), rgba(31,24,16,.82) 60%, rgba(31,24,16,.97) 100%); }
+.v-home .hero > * { position: relative; z-index: 2; }
+/* the engraved frame: a hairline with a second rule inside it */
+.v-home .hero .frame { position: absolute; inset: 14px; z-index: 1; border: 1px solid rgba(201,165,89,.5); pointer-events: none; }
+.v-home .hero .frame::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(201,165,89,.26); }
+.v-home .hero h1 { font-family: var(--font-display); font-weight: normal; font-size: clamp(32px, 4.3vw, 50px); line-height: 1.12;
+  margin: 14px 0 12px; text-wrap: balance; color: #faf0da; }
+.v-home .hero .by { font-family: var(--font-display); font-style: italic; font-size: var(--t-md); color: rgba(226,201,137,.8); margin: -4px 0 18px; }
+/* a rule with a lozenge, between the quote and what the site is */
+.v-home .hero .orn { display: flex; align-items: center; gap: 12px; max-width: 340px; margin: 0 0 18px; color: rgba(201,165,89,.65); }
+.v-home .hero .orn i { flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent); }
+.v-home .hero .orn b { width: 7px; height: 7px; transform: rotate(45deg); background: #c9a559; }
+.v-home .hero .lede { font-size: var(--t-lg); color: rgba(240,229,204,.82); line-height: 1.62; margin: 0 0 24px; max-width: 34em; }
+.v-home .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.v-home .pill { display: inline-block; padding: 9px 20px; border-radius: 2px; font-size: var(--t-md); text-decoration: none;
+  background: #c9a559; color: #241c11; border: 1px solid #c9a559; }
+.v-home .pill.ghost { background: transparent; color: #e7d6ab; border-color: rgba(201,165,89,.55); }
+.v-home .pill:hover { background: #d8b76e; border-color: #d8b76e; }
+.v-home .pill.ghost:hover { background: rgba(201,165,89,.14); color: #f4e6c4; }
+
+/* story of the day */
+.v-home .today { position: relative; }
+.v-home .today .pic { display: block; height: 330px; border-radius: 0; overflow: hidden; background: #3b3325;
+  border: 1px solid rgba(201,165,89,.45); outline: 1px solid rgba(201,165,89,.2); outline-offset: 4px; }
+.v-home .today .pic img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+.v-home .today .cap { position: relative; margin: -38px 18px 0; background: var(--card); border: 1px solid rgba(92,68,28,.5); border-radius: 2px;
+  padding: 16px 20px 18px; box-shadow: 0 12px 30px rgba(14,10,4,.45); color: var(--ink); }
+.v-home .today .cap p { font-family: var(--font-display); font-size: clamp(18px, 1.9vw, 21px); line-height: 1.38; margin: 6px 0 14px; }
+.v-home .today .who { font-size: var(--t-sm); color: var(--muted); margin: 0 0 12px; }
+.v-home .today .who a { color: var(--accent); }
+/* the story card is cream, so its buttons go back to ink-on-paper, not the plate's gold */
+.v-home .today .cap .pill { background: var(--accent); color: #fdf3e2; border-color: var(--accent); }
+.v-home .today .cap .pill:hover { background: #8e3327; border-color: #8e3327; }
+.v-home .today .cap .pill.ghost { background: transparent; color: var(--accent); border-color: rgba(125,43,34,.5); }
+.v-home .today .cap .pill.ghost:hover { background: rgba(125,43,34,.08); color: var(--accent); }
+.v-home .today .another { display: block; margin: 12px auto 0; background: none; border: 0; font: inherit; font-size: var(--t-sm);
+  font-family: var(--font-sc); letter-spacing: .12em; text-transform: uppercase; color: rgba(226,201,137,.8);
+  cursor: pointer; text-decoration: none; border-bottom: 1px solid rgba(201,165,89,.45); padding-bottom: 2px; width: max-content; }
+.v-home .today .another:hover { color: #f2e4c2; border-color: #c9a559; }
+
+.v-home h2.sec { font-family: var(--font-sc); font-weight: normal; font-size: var(--t-xl); letter-spacing: .13em; text-transform: uppercase;
+  margin: 56px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 12px; }
+.v-home h2.sec .more { margin-left: auto; font-family: var(--font-body); font-size: var(--t-sm); }
+.v-home h2.sec .more a, .v-home h2.sec .more button { color: var(--accent); background: none; border: 0; font: inherit; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* the three doors */
+.v-home .doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.v-home .door { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 2px; overflow: hidden;
+  text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 7px 18px rgba(60,44,18,.12); }
+.v-home .door:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 14px 28px rgba(60,44,18,.2); }
+.v-home .door .vis { height: 180px; background: #3b3325 center / cover; position: relative; }
+.v-home .door .faces { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 90px 90px; }
+.v-home .door .faces img { width: 100%; height: 90px; object-fit: cover; display: block; filter: sepia(.25); }
+.v-home .door .vis small { position: absolute; right: 6px; bottom: 4px; font-size: 11px; color: #4b4030; background: rgba(255,255,255,.75); padding: 0 5px; border-radius: 3px; }
+.v-home .door .tx { padding: 14px 18px 18px; }
+.v-home .door h3 { font-family: var(--font-display); font-weight: normal; font-size: var(--t-xl); margin: 0 0 5px; }
+.v-home .door p { margin: 0; color: var(--muted); font-size: var(--t-sm); line-height: 1.5; }
+.v-home .door .go { display: block; margin-top: 11px; color: var(--accent); font-family: var(--font-sc); font-size: var(--t-sm); letter-spacing: .12em; text-transform: uppercase; }
+
+/* did you know */
+.v-home .dyk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.v-home .card { background: var(--card); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 6px 16px rgba(60,44,18,.1); }
+.v-home .card .im { height: 150px; background: #3b3325; }
+.v-home .card .im img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+.v-home .card .tx { padding: 12px 15px 15px; display: flex; flex-direction: column; flex: 1; }
+.v-home .yr { align-self: flex-start; font-size: var(--t-xs); padding: 2px 10px; border-radius: 2px; color: #fff;
+  font-family: var(--font-sc); letter-spacing: .1em; }
+.v-home .card p { font-family: var(--font-body); font-size: var(--t-md); line-height: 1.48; margin: 8px 0 10px; flex: 1; }
+.v-home .card .who { font-size: var(--t-sm); }
+.v-home .card .who a { color: var(--accent); }
+.v-home .card.noim .tx { padding-top: 16px; }
+.v-home #all-hooks .dyk { margin-top: 16px; }
+
+/* the dark band (2026-12-21, James): below the plate the page was one value — the paper and the cards are
+   about a tenth apart in lightness, so three doors, four cards and the centuries all sat at the same tone and
+   the page had no middle. The stories get their own ground, and the centuries strip goes with them. The band
+   paints past main's 1160px with a spread shadow rather than 100vw, which would add a horizontal scrollbar. */
+.v-home .band { position: relative; margin: 52px 0 0; padding: 28px 0 40px; background: var(--head-bg);
+  clip-path: inset(0 -100vmax); box-shadow: 0 0 0 100vmax var(--head-bg); }
+.v-home .band h2.sec { margin-top: 0; color: #e9dcb9; border-bottom-color: rgba(201,165,89,.32); }
+.v-home .band h2.sec .more a, .v-home .band h2.sec .more button { color: #d9a86a; }
+.v-home .band .card { background: #302617; border-color: rgba(201,165,89,.28); color: #ece0c4; box-shadow: none; }
+.v-home .band .card .im { background: #140f08; }
+.v-home .band .card .who { color: #b1a079; }
+.v-home .band .card .who a { color: #d9a86a; }
+
+/* the centuries, in the map's year colours */
+.v-home .cents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 6px solid transparent; border-image: var(--yeargrad) 1; }
+.v-home .cents a { display: block; padding: 12px 12px 14px; text-decoration: none; color: #f0e5cc; border-left: 1px solid rgba(201,165,89,.25); }
+.v-home .cents a:first-child { border-left: 0; }
+.v-home .cents a:hover { background: rgba(201,165,89,.12); }
+.v-home .cents b { display: block; font-family: var(--font-display); font-weight: normal; font-size: var(--t-xl); }
+/* dark, like the band above it: the strip is the page's second dark ground, not a third pale box (2026-12-21).
+   The year gradient is re-declared after the shorthand: `border:` resets border-image, so the strip had been
+   drawing without its colours since the page was written (2026-12-21). */
+.v-home .cents { background: var(--head-bg); border: 0 solid transparent; border-top: 6px solid transparent;
+  border-image: var(--yeargrad) 1; box-shadow: inset 0 0 0 1px rgba(201,165,89,.3); }
+.v-home .cents span { font-size: var(--t-sm); color: rgba(240,229,204,.72); }
+.v-home .foot { text-align: center; margin: 46px 0 0; font-size: var(--t-sm); color: var(--muted); }
+.v-home .foot a { color: var(--accent); }
+
+@media (max-width: 900px) {
+  .v-home .hero { grid-template-columns: 1fr; gap: 26px; padding: 30px 26px; }
+  .v-home .hero .frame { inset: 10px; }
+  .v-home .doors { grid-template-columns: 1fr; }
+  .v-home .door { flex-direction: row; } .v-home .door .vis { width: 38%; height: auto; min-height: 150px; flex: none; }
+  .v-home .door .faces { grid-template-columns: repeat(2, 1fr); grid-template-rows: 75px 75px; } .v-home .door .faces img { height: 75px; }
+  .v-home .door .faces img:nth-child(n+5) { display: none; }
+  .v-home .dyk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v-home .cents { grid-template-columns: 1fr; } .v-home .cents a { border-left: 0; border-top: 1px solid var(--line); }
+  .v-home .cents a:first-child { border-top: 0; }
+}
+@media (max-width: 520px) {
+  .v-home { padding: 0 14px 44px; }
+  .v-home .hero { padding: 24px 18px; margin-top: 16px; }
+  .v-home .hero .frame { inset: 7px; }
+  .v-home .today .pic { height: 260px; } .v-home .today .cap { margin: -30px 10px 0; }
+  .v-home .door { flex-direction: column; } .v-home .door .vis { width: auto; height: 150px; min-height: 0; }
+  .v-home .door .faces { grid-template-columns: repeat(4, 1fr); } .v-home .door .faces img:nth-child(n+5) { display: block; }
+  .v-home .dyk { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,32 @@
+/* About, moved out of about.html into a view of the shell 2026-12-22 (app.js). Every rule is scoped to
+   .v-about, which is the view's own <main>, so Home and About can both call a thing a .card or a .hero
+   without reaching into each other. */
+.v-about { max-width: 980px; margin: 0 auto; padding: 26px 16px 70px; }
+.v-about .hero h1 { font-family: var(--font-display); font-weight: normal; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 6px 0 12px; }
+.v-about .hero p { font-size: 16px; line-height: 1.6; max-width: 700px; margin: 0 0 18px; }
+.v-about .hero .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.v-about .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 28px 0; }
+.v-about .stat { background: var(--card); border: 1px solid var(--line); border-radius: 2px; padding: 12px 14px; }
+.v-about .stat b { display: block; font-family: var(--font-display); font-size: 28px; font-weight: normal; }
+.v-about .stat span { color: var(--muted); font-size: var(--t-sm); }
+.v-about h2 { font-family: var(--font-display); font-weight: normal; font-size: 23px; margin: 34px 0 10px; }
+.v-about .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.v-about .card { background: var(--card); border: 1px solid var(--line); border-radius: 2px; padding: 14px 16px; text-decoration: none; color: inherit; display: block; }
+.v-about a.card:hover { border-color: rgba(156,60,46,0.5); background: #fffaf1; }
+.v-about .card h3 { font-family: var(--font-display); font-weight: normal; font-size: 18px; margin: 0 0 6px; }
+.v-about .card p { margin: 0; font-size: 14px; line-height: 1.5; color: #4a3f2c; }
+.v-about .card .when { font-size: var(--t-xs); font-weight: 600; color: var(--gold); margin-bottom: 4px; }
+.v-about .faces { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+.v-about .faces .ph { width: 54px; height: 66px; border-radius: 5px; background: #e4d6b4; display: block; }
+.v-about .faces a img { width: 54px; height: 66px; border-radius: 5px; object-fit: cover; object-position:50% 50%; display: block; }
+.v-about .prose p, .v-about .prose li { font-size: var(--t-md); line-height: 1.6; max-width: 760px; }
+.v-about .prose ul { padding-left: 20px; }
+.v-about .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; max-width: 760px; }
+.v-about .contact label { display: block; font-size: 12.5px; color: var(--muted); }
+.v-about .contact .wide { grid-column: 1 / -1; }
+.v-about .contact input, .v-about .contact textarea { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 14.5px; color: var(--ink); padding: 8px 10px;
+  border: 1px solid rgba(156,122,46,0.5); border-radius: 2px; background: #fffdf7; }
+.v-about .contact .hp { display: none; }
+.v-about #contact-msg { font-size: 13.5px; margin-left: 8px; }
+@media (max-width: 640px) { .v-about .contact { grid-template-columns: 1fr; } }
+.v-about footer { margin-top: 40px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }

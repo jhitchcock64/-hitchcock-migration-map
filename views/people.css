@@ -1,0 +1,60 @@
+/* People: the wall of faces, and the index. */
+
+#v-people .pe-wrap { max-width: 1120px; margin: 0 auto; }
+
+#v-people .pe-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 20px; }
+#v-people .pe-face { background: none; border: 0; padding: 0; cursor: pointer; font: inherit;
+  display: grid; gap: 7px; justify-items: center; text-align: center; }
+/* The circle clips; the picture inside it is panned and, for a sitter who stands small in the frame,
+   enlarged (views/faces.js). Scaling the img itself would only make the circle bigger. */
+#v-people .pe-face .ring { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  overflow: hidden; background: var(--card);
+  box-shadow: 0 0 0 3px #f6efdd, 0 0 0 5px var(--yr), 0 8px 22px rgba(40,28,10,.22);
+  transition: transform .2s, box-shadow .2s; }
+#v-people .pe-face .ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#v-people .pe-face:hover .ring { transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 0 0 3px #fff8e6, 0 0 0 5px var(--yr), 0 12px 30px rgba(40,28,10,.34); }
+#v-people .pe-face .nm { font-family: var(--font-display); font-size: 14.5px; line-height: 1.25;
+  color: var(--ink); }
+#v-people .pe-face .yr { font-family: var(--font-sc); font-size: 11px; letter-spacing: .1em;
+  color: var(--muted); }
+
+#v-people .pe-list { columns: 2; column-gap: 34px; }
+@media (min-width: 1000px) { #v-people .pe-list { columns: 3; } }
+#v-people .pe-row { break-inside: avoid; width: 100%; display: grid;
+  grid-template-columns: 10px 1fr auto auto; align-items: baseline; gap: 9px;
+  background: none; border: 0; border-bottom: 1px solid rgba(92,68,28,.14); padding: 7px 4px;
+  font: inherit; text-align: left; cursor: pointer; }
+#v-people .pe-row:hover { background: rgba(255,250,238,.8); }
+#v-people .pe-row .dot { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+#v-people .pe-row .nm { font-size: 15px; color: var(--ink); }
+#v-people .pe-row .yr { font-family: var(--font-sc); font-size: 11.5px; color: var(--muted); }
+#v-people .pe-row .mk { font-size: 11px; color: var(--gold); letter-spacing: .15em; }
+#v-people .pe-none { color: var(--muted); font-style: italic; }
+
+@media (max-width: 760px) {
+  #v-people .pe-wall { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; }
+  #v-people .pe-face .nm { font-size: 12.5px; }
+  #v-people .pe-list { columns: 1; }
+}
+
+/* The search box: first thing on the page, as wide as the page, and plainly a thing to type in. */
+#v-people .pe-find { margin: 6px auto 14px; max-width: 640px; }
+#v-people .pe-q {
+  width: 100%; box-sizing: border-box; padding: 16px 22px;
+  font-family: var(--font-display); font-size: clamp(17px, 2.1vw, 22px); color: var(--ink);
+  background: var(--card); border: 1px solid var(--pill-line); border-radius: 999px;
+  box-shadow: inset 0 1px 3px rgba(60, 44, 16, .07);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+#v-people .pe-q::placeholder { color: var(--muted); opacity: .75; font-style: italic; }
+#v-people .pe-q:focus {
+  outline: none; border-color: var(--gold);
+  box-shadow: inset 0 1px 3px rgba(60, 44, 16, .07), 0 0 0 3px rgba(122, 90, 18, .14);
+}
+#v-people .pe-q::-webkit-search-cancel-button { cursor: pointer; }
+#v-people .pe-count {
+  text-align: center; margin: 0 0 22px; font-size: var(--t-xs);
+  letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+}
+#v-people .pe-none { text-align: center; color: var(--muted); max-width: 46ch; margin: 40px auto; line-height: 1.6; }

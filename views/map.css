@@ -1,0 +1,43 @@
+/* The map inside the canvas. map.css does the real work; these are the few differences that come from
+   the map no longer being a page of its own -- it has no header above it here, and the canvas's own
+   pills sit over it, so its panels keep out of their corners. */
+
+#v-map { background: var(--canvas); }
+#v-map #map-wrap { position: absolute; inset: 0; height: 100%; }
+
+/* the canvas's brand pill and portrait occupy the top left, its tabs the bottom left */
+#v-map #search-box { top: 150px; }
+#v-map #hud { bottom: 92px; }
+/* The legend is anchored to the bottom and grows upward, and the search box above it changes height
+   with the mode -- Time period adds the two year boxes, the play button and "Limit to one person".
+   On a short window the two met and drew over each other (James, 2026-12-23). --sb is the search
+   box's actual bottom edge, written by views/map.js whenever it changes size, so the legend can
+   never claim that space; if what is left is too short for it, it scrolls. */
+#v-map #legend {
+  bottom: 92px;
+  max-height: calc(100% - var(--sb, 280px) - 92px - 14px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+
+/* the map's own panels, given the canvas's paper and shadow so they read as the same family of thing */
+#v-map #search-box, #v-map #legend, #v-map #focus-panel, #v-map #route-picker, #v-map #hud {
+  border-radius: 14px; box-shadow: var(--pill-shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1); }
+
+@media (max-width: 760px) {
+  #v-map #search-box { top: 104px; }
+  #v-map #legend, #v-map #hud { bottom: 76px; }
+}
+
+/* map.js expects the page title and the map's own lock to exist; the canvas supplies the real lock,
+   so they come across only so its code runs to the end. */
+#v-map .map-hidden { display: none; }
+
+/* On a phone map.html puts its two panel buttons against the top and bottom of its own document. Here
+   the canvas's tab bar owns the bottom and there is no header at the top, so they move clear of both. */
+@media (max-width: 760px) {
+  /* below the portrait, which is also pinned top-left */
+  #v-map #m-search-toggle { top: 148px; }
+  #v-map #m-legend-toggle { bottom: 86px; }
+  #v-map .maplibregl-ctrl-bottom-right, #v-map .maplibregl-ctrl-bottom-left { bottom: 68px; }
+}

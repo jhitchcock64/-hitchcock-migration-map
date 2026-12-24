@@ -1,0 +1,124 @@
+/* The site's type, colours and header, loaded by every page including the map (site.css has the rest, for the
+   pages other than the map).
+   Type (James, 2026-11-29): Source Serif 4 for headings and reading, served from vendor/ (SIL OFL); a plain sans
+   for controls; nothing under 12 px. */
+/* The period faces, self-hosted like Source Serif before them (SIL Open Font License;
+   see vendor/<family>/LICENSE.md). IM Fell English is Igino Marini's digitisation of the
+   types John Fell gave Oxford in the 1670s; EB Garamond is Octavio Pardo's Garamond. */
+@font-face { font-family: 'IM Fell English'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(vendor/im-fell-english/normal-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(vendor/im-fell-english/italic-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IM Fell English SC'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(vendor/im-fell-english-sc/normal-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url(vendor/eb-garamond/normal-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url(vendor/eb-garamond/normal-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400 600; font-display: swap;
+  src: url(vendor/eb-garamond/italic-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400 600; font-display: swap;
+  src: url(vendor/eb-garamond/italic-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Metric-matched fallbacks (2026-12-21). Every face above is font-display: swap, so until it
+   arrives the text is set in Georgia -- and EB Garamond is only 86.2% of Georgia's width, so the
+   whole page reflowed when it landed (measured 0.1524 CLS on About). These faces scale Georgia to
+   each real font's own measure and line box, so the swap changes the letterforms and moves nothing.
+   The percentages were measured in the browser against the shipped woff2s: redo them with a canvas
+   measureText comparison if a face is ever changed. */
+@font-face { font-family: 'Fell fallback'; src: local('Georgia'); size-adjust: 91.4%;
+  ascent-override: 99.6%; descent-override: 39.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Fell SC fallback'; src: local('Georgia'); size-adjust: 94.2%;
+  ascent-override: 96.6%; descent-override: 38.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Garamond fallback'; src: local('Georgia'); size-adjust: 86.2%;
+  ascent-override: 117.2%; descent-override: 34.8%; line-gap-override: 0%; }
+:root {
+  /* iron-gall ink on foxed paper, with oxblood and gold leaf. The header is the one dark
+     band on every page (2026-12-20), so the site opens on contrast rather than on tan. */
+  --bg: #e7dabc; --panel-bg: #f4ecd6; --card: #f8f2e2; --ink: #241d13; --muted: #5d4e35; --gold: #7a5a12;
+  --accent: #7d2b22; --line: rgba(92,68,28,0.34);
+  --head-bg: #241c11; --head-ink: #f0e5cc; --head-gold: #c9a559; --head-line: rgba(201,165,89,0.3);
+  --font-display: 'IM Fell English', 'Fell fallback', Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-sc: 'IM Fell English SC', 'Fell SC fallback', 'IM Fell English', Georgia, serif;
+  --font-body: 'EB Garamond', 'Garamond fallback', Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-ui: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Consolas', 'Menlo', monospace;
+  /* the type scale: every size on the site is one of these. Garamond runs small on the
+     body, so each step is a little larger than the sans it replaced. */
+  --t-xs: 13px; --t-sm: 14px; --t-md: 16px; --t-lg: 19px; --t-xl: 25px; --t-2xl: 34px;
+}
+/* the header (header.js writes the name, the sections and "Find a person"; the page adds Viewing as and the lock) */
+.site-head { display: flex; align-items: center; gap: 8px 14px; padding: 8px 18px; min-height: 52px;
+  border-bottom: 2px solid var(--head-gold); background: var(--head-bg); color: var(--head-ink);
+  position: sticky; top: 0; z-index: 30; font-family: var(--font-body); font-size: var(--t-md);
+  box-shadow: 0 2px 10px rgba(36,28,17,.28); }
+.site-head .sh-lead { display: flex; align-items: center; gap: 22px; flex: none; }
+.site-head .brand { font-family: var(--font-sc); font-weight: 400; font-size: 22px; letter-spacing: .06em;
+  text-decoration: none; color: var(--head-ink); white-space: nowrap; }
+.site-head .brand:hover { color: var(--head-gold); }
+.site-nav { display: flex; gap: 2px; }
+.site-nav a { text-decoration: none; color: var(--head-ink); padding: 6px 10px; border-radius: 3px; white-space: nowrap; }
+.site-nav a:hover { background: rgba(240,229,204,0.12); }
+.site-nav a.on { color: var(--head-gold); box-shadow: inset 0 -2px 0 var(--head-gold); border-radius: 0; }
+.site-nav a:focus-visible, .site-head button:focus-visible, .site-head input:focus-visible { outline: 2px solid var(--head-gold); outline-offset: 1px; }
+.sh-find { position: relative; margin-left: auto; flex: 0 1 250px; min-width: 0; }
+.sh-find input { width: 100%; font: inherit; font-size: var(--t-md); color: var(--head-ink); padding: 6px 12px 6px 32px; border-radius: 999px;
+  border: 1px solid var(--head-line); background: rgba(240,229,204,0.10) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%23c9a559' stroke-width='2'/%3E%3Cpath d='M12.6 12.6 17 17' stroke='%23c9a559' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 11px 50% / 15px; }
+.sh-find input::placeholder { color: rgba(240,229,204,0.55); }
+.sh-find-open { display: none; }
+.sh-find-list { display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 300px; z-index: 70; max-height: 60vh; overflow-y: auto;
+  background: var(--card); border: 1px solid rgba(156,122,46,0.5); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.16); padding: 4px 0;
+  color: var(--ink); }   /* the panel is light paper: without this the names inherit the header's cream and vanish (James, 2026-12-21) */
+.sh-find-list.show { display: block; }
+.sh-hit { padding: 7px 14px; cursor: pointer; }
+.sh-hit b { display: block; font-family: var(--font-display); font-weight: 600; font-size: var(--t-md); }
+.sh-hit span { color: var(--muted); font-size: var(--t-sm); }
+.sh-hit.cur, .sh-hit:hover { background: #f1e6cc; }
+.sh-none { padding: 9px 14px; color: var(--muted); font-size: var(--t-sm); }
+
+/* Viewing as and the lock: the same quiet button */
+.lock-btn, #lock-btn { font: inherit; font-family: var(--font-body); font-size: var(--t-sm); color: var(--head-ink); white-space: nowrap;
+  background: none; border: 1px solid var(--head-line); border-radius: 999px; cursor: pointer; letter-spacing: 0; text-transform: none;
+  padding: 0; width: 34px; height: 34px; display: grid; place-items: center; }
+/* the lock says its state with the symbol alone; the words are in the panel it opens (James, 2026-12-20) */
+.lock-btn .lk-t, #lock-btn .lk-t { display: none; }
+.lock-btn:hover, #lock-btn:hover { background: rgba(240,229,204,0.12); border-color: var(--head-gold); }
+
+@media (max-width: 1120px) {
+  /* narrower windows: the lock and Viewing as become icons, so the sections never hide behind the search box */
+  .lock-btn, #lock-btn { padding: 0; width: 34px; height: 34px; }
+  .lock-btn .lk-t, #lock-btn .lk-t { display: none; }
+}
+@media (max-width: 820px) {
+  /* phones: the name and the buttons on one row, the sections on a second (a bar at the bottom comes in a later step) */
+  .site-head { flex-wrap: wrap; padding: 6px 12px 0; gap: 4px 8px; }
+  .site-head .sh-lead { display: contents; }
+  .site-head .brand { font-size: 16px; order: 0; margin-right: auto; }
+  .site-nav { order: 9; flex: 1 0 100%; justify-content: space-between; margin: 0 -6px; }
+  .site-nav a { padding: 9px 8px 10px; }
+  .sh-find { order: 1; flex: none; min-width: 0; margin-left: 0; position: static; }
+  .sh-find input { display: none; }
+  .sh-find-open { display: grid; place-items: center; width: 36px; height: 34px; border-radius: 999px; border: 1px solid var(--head-line);
+    background: none; color: var(--head-ink); cursor: pointer; }
+  .site-head.finding .sh-find { order: 8; flex: 1 0 100%; padding-bottom: 6px; }
+  .site-head.finding .sh-find input { display: block; }
+  .site-head.finding .sh-find-open { display: none; }
+  .sh-find-list { left: 12px; right: 12px; min-width: 0; top: auto; }
+  .site-head > :not(.sh-lead):not(.sh-find) { order: 2; }
+  .lock-btn, #lock-btn { padding: 0; width: 34px; height: 34px; }
+  .lock-btn .lk-t, #lock-btn .lk-t { display: none; }
+}
+
+
+/* Page to page: tried and taken out again (2026-12-21). @view-transition { navigation: auto }
+   is the right idea, but on this site the browser aborts it every time -- "Transition was aborted
+   because of invalid state. Page already revealed" in the console on every link -- because each
+   page writes its data.js with document.write() while the parser is running, and the document is
+   revealed before the transition can be captured. It gave no cross-fade and one console error per
+   navigation, so it is gone until the data loading changes. */

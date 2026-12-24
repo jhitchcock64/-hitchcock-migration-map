@@ -1,0 +1,140 @@
+/* The tree view: a fan, or the same walk as a pedigree. Colour is the year the person was born, on the
+   site's one year scale -- see years.js and the note at the top of views/tree.js. */
+
+#v-tree { overflow: hidden; }
+#v-tree .tx-stage {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 104px 20px 108px;
+}
+/* the fan insets its own drawing instead, so it can paint right up to the window */
+#v-tree .tx-stage.full { padding: 0; }
+#v-tree .tx-art { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+/* ---- the fan ---- */
+/* touch-action is what lets two fingers pinch the chart instead of scrolling the page under it, and
+   the grab cursor is the only thing on screen that says the fan can be dragged at all. */
+/* No max-width and no padding to sit inside: the element fills the stage so that a zoomed chart runs
+   to the edge of the window. What keeps the fitted chart clear of the chrome, and no wider than it
+   used to be, is the viewBox refit() chooses -- see the note beside INSET in tree.js. */
+#v-tree canvas.fan {
+  width: 100%; height: 100%; display: block;
+  touch-action: none; cursor: grab;
+}
+#v-tree canvas.fan.drag { cursor: grabbing; }
+
+/* The fan is drawn on a canvas (2026-12-23), so almost everything that used to be here has gone
+   with the elements it styled: the wedges, their hairline, their hover colour, the names and the
+   hub are all painted in tree.js now -- see the long note above paintCanvas() for why.
+   What went, and where it lives instead:
+     .w, .w:hover        -> ctx.fill with qFill / qHot, per cell, per frame
+     the hairline        -> ctx.stroke, rgba(255,253,245,.62), width from hair()
+     .lab, .lab.dt/.rad  -> arcText() and radText(), a glyph at a time around the ring
+     .hub*               -> drawHub()
+   The one thing a canvas cannot keep is per-element CSS, so those colours and sizes are now
+   written in the script. They are the same values; if you change one, change it there.
+   Gone with them: svg.fan.moving and its will-change. There is no composited layer to slide any
+   more, because nothing is being slid -- every frame is drawn where the view says. */
+
+
+/* ---- the pedigree ---- */
+#v-tree .chart {
+  display: flex; gap: 14px; align-items: stretch;
+  width: 100%; height: 100%; overflow: auto;
+  /* the brand pill and the portrait sit over the top-left corner, and this column is full height */
+  padding: 4px 4px 4px 148px;
+}
+#v-tree .pcol { display: flex; flex-direction: column; min-width: 124px; flex: 1 1 0; }
+#v-tree .phead {
+  font-size: var(--t-xs); letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px; text-align: center;
+}
+#v-tree .pcells { flex: 1; display: grid; grid-template-rows: repeat(var(--n), 1fr); gap: 3px; }
+#v-tree .pcard {
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  min-height: 0; overflow: hidden; text-align: left;
+  padding: 3px 7px; border: 0; border-left: 4px solid var(--yr); border-radius: 5px;
+  background: var(--card); color: var(--ink); cursor: pointer; font: inherit;
+  box-shadow: 0 1px 3px rgba(60, 44, 18, .12);
+}
+#v-tree .pcard:hover { background: #fffaee; }
+#v-tree .pcard.none { background: rgba(92, 68, 28, .05); border-left-color: transparent; box-shadow: none; cursor: default; }
+#v-tree .pcard .nm { font-size: 11.5px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v-tree .pcard .yr { font-size: 10px; color: var(--muted); }
+
+/* ---- the options in the chrome ---- */
+#opts .tx-opt {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--t-xs); color: var(--muted); background: none; border: 0; cursor: pointer;
+  font-family: inherit;
+}
+#opts .tx-opt select {
+  font: inherit; color: var(--ink); background: rgba(92, 68, 28, .08);
+  border: 0; border-radius: 6px; padding: 2px 4px; cursor: pointer;
+}
+#opts .tx-birth[aria-pressed="false"] { color: var(--accent); }
+#opts .tx-zoom { gap: 2px; }
+#opts .tx-zoom button {
+  font: inherit; font-size: var(--t-xs); color: var(--ink); background: rgba(92, 68, 28, .08);
+  border: 0; border-radius: 6px; padding: 2px 7px; cursor: pointer; line-height: 1.5;
+}
+#opts .tx-zoom button:hover { background: rgba(92, 68, 28, .16); }
+#opts .tx-zoom #tx-zoom-val { min-width: 48px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) {
+  #v-tree .tx-stage { padding: 96px 10px 104px; }
+}
+
+/* the pedigree stops short of the fan's depth; say so rather than let it look like the end of the tree */
+#v-tree .pmore { font-size: var(--t-xs); color: var(--muted); font-weight: 400; white-space: nowrap; }
+
+/* ---- the conventional tree (views/tree.lines.js) ---------------------------------------------
+   The cards and elbows the site has always drawn at tree.html, moved in beside the fan. The ground
+   is darker than the paper on purpose, so the cards read as objects lying on it (James, 2026-12-20).
+*/
+#v-tree svg.lines { width: 100%; height: 100%; display: block; cursor: grab; background: #cdbc97; }
+#v-tree svg.lines:active { cursor: grabbing; }
+#v-tree .tl-wait { padding: 3rem 1.5rem; text-align: center; color: var(--muted);
+  font-family: var(--font-display); font-size: var(--t-md); }
+#v-tree .link { fill: none; stroke: #6f5c33; stroke-width: 1.7; stroke-opacity: .75; }
+#v-tree .card { cursor: pointer; }
+#v-tree .card .box { width: 196px; height: 44px; display: flex; gap: 7px; align-items: center;
+  padding: 2px 6px 2px 3px; background: #fffdf8; border: 1px solid rgba(92,68,28,.33);
+  border-left-width: 4px; border-radius: 4px; box-shadow: 0 1px 3px rgba(40,28,10,.18);
+  font-family: var(--font-body); font-size: 12.5px; line-height: 1.25; overflow: hidden; }
+#v-tree .card .box.root { background: #2c2417; color: #fff; }
+#v-tree .card .box.root .yr { color: #d8ccb4; }
+#v-tree .card .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#v-tree .card .yr { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+#v-tree .card .ps { display: inline-block; margin-left: 4px; font-size: 9.5px; color: #9c3c2e;
+  border: 1px solid rgba(156,60,46,.35); border-radius: 3px; padding: 0 4px; }
+#v-tree .card .ps:not([title]) { color: var(--muted); border-color: transparent; padding: 0; }
+#v-tree .card .av { width: 32px; height: 39px; border-radius: 3px; object-fit: cover;
+  object-position: 50% 50%; flex: none; background: #e3d7bd; }
+#v-tree .card .av.none { display: grid; place-items: center; color: #8a7a5c;
+  font-family: var(--font-display); font-size: 15px; }
+#v-tree .card .tog circle { fill: var(--card); stroke: #6f5c33; stroke-width: 1.4; }
+#v-tree .card .tog text { text-anchor: middle; dominant-baseline: central; font-size: 10px;
+  fill: var(--ink); pointer-events: none; }
+#v-tree .card .tog { cursor: pointer; }
+
+/* The name under the cursor: a small dark pill that rides above the pointer and is there the
+   instant you cross a cell. It replaced the browser's own <title> tooltip, which took about a
+   second to appear and was drawn by the operating system (see the note in tree.js). It never takes
+   the pointer, so it cannot get between the cursor and the wedge underneath it. */
+#v-tree .tx-tip {
+  position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--chip); color: var(--chip-ink);
+  font-size: 11.5px; line-height: 1.35; white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(30, 20, 6, .3);
+  opacity: 0; transition: opacity .09s ease;
+}
+#v-tree .tx-tip.on { opacity: 1; }
+
+/* The Tree's pan and zoom. While a gesture is running the zoom group is its own layer, so the
+   graphics card slides the finished raster instead of the processor redrawing ~350 elements a
+   frame; the hint is taken off again at the end, or the picture never comes back sharp. */
+#v-tree svg.lines .tl-zoom.moving { will-change: transform; }
+#v-tree svg.lines { cursor: grab; }
+#v-tree svg.lines:active { cursor: grabbing; }

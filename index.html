@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hitchcock Family History</title>
+<meta name="description" content="Five centuries of one family: every documented move, every war served in, and every person's story, on one map and one tree.">
+<!-- The canvas (James, 2026-12-22): one document for the whole site, with the chrome painted once and the
+     views swapped underneath it. Their shell, our palette, our features. See canvas.css's header for the
+     rules, and canvas.js for how a view registers itself.
+
+     This became the front door on 2026-12-23. It was canvas.html while it was built; canvas.html is now a
+     redirect here. The old front page's forwarder, which caught ?target= ?life= ?era= and #p= and sent them
+     on to map.html, is NOT carried over: James, asked whether those links needed saving, said people would
+     not have kept them. The old documents themselves stay on disk and still work -- about.html because the
+     canvas links to it for the sources and the privacy statement, and map/tree/people/person because the
+     three smoke tests drive them. -->
+<link rel="stylesheet" href="site-head.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="canvas.css">
+<link rel="stylesheet" href="views/story.css">
+</head>
+<body class="canvas">
+<script>window.HM_T0 = performance.now();</script>
+
+<!-- The first thing on screen. It sits above the scripts on purpose: the browser paints it while the
+     three megabytes at the foot of this file are still being fetched and parsed, so the wait is a page
+     rather than an empty cream rectangle. canvas.js takes it away once the first view has painted. -->
+<div id="boot">
+  <blockquote>
+    <p>The past is never dead.<br>It&rsquo;s not even past.</p>
+    <cite>William Faulkner, <i>Requiem for a Nun</i>, 1951</cite>
+  </blockquote>
+  <div class="bar" role="progressbar" aria-label="Loading"><span></span></div>
+</div>
+
+<!-- the surface. Views are appended here and shown one at a time; none is ever thrown away. -->
+<div id="canvas"></div>
+
+<!-- the chrome. Painted once by canvas.js and never rebuilt: this is the whole trick. -->
+<div id="chrome">
+  <button id="whoami" type="button" aria-label="Viewing as"></button>
+  <!-- the "Viewing as" picker. It lives beside the button that opens it rather than in #tools,
+       where its popup would have opened in the opposite corner of the window from the thing that
+       asked for it. Its own button is hidden by canvas.css: #whoami is that button here. -->
+  <span class="slot" id="viewer-slot"></span>
+  <div class="pill" id="modes" role="tablist" aria-label="View mode"></div>
+  <div class="pill" id="tabs" role="tablist" aria-label="Views"></div>
+  <div class="pill" id="opts" aria-label="Options"></div>
+  <div class="pill" id="tools">
+    <button type="button" id="find-open" aria-label="Find a person" title="Find a person">&#9906;<span class="ft">Find a person</span></button>
+    <span class="slot" id="lock-slot"></span>
+  </div>
+</div>
+
+<!-- a picture, grown out of its thumbnail -->
+<div id="light" aria-modal="true" role="dialog" aria-label="Picture">
+  <div class="count"></div>
+  <div class="frame"></div>
+  <div class="cap"><p class="t"></p><p class="s"></p></div>
+  <button class="nav prev" type="button" aria-label="Previous">&#8249;</button>
+  <button class="nav next" type="button" aria-label="Next">&#8250;</button>
+  <button class="shut" type="button" aria-label="Close">&#10005;</button>
+</div>
+
+<!-- a person, grown out of the portrait that was clicked -->
+<div id="sheet" aria-modal="true" role="dialog" aria-label="Person">
+  <div class="scrim"></div>
+  <div class="card"><button class="shut" type="button" aria-label="Close">&#10005;</button><div class="pad"></div></div>
+</div>
+
+<script>
+// The data: data.js (the core map), or data_ext.js (the core plus cousins and their other lines) when the
+// "Viewing as" person is outside the core. Ordinary visitors never download the extended file.
+// It is fetched once, for the whole visit -- that is the point of the shell.
+(function () {
+  var x = false;
+  try { var v = JSON.parse(localStorage.getItem("hm-viewer") || "null"); x = !!(v && v.ext); } catch (e) {}
+  window.HM_EXT = x;
+  document.write('<script src="' + (x ? "data_ext.js" : "data.js") + '"><\/script>');
+})();
+</script>
+<script src="viewer.js"></script>
+<script>document.write('<script src="' + (window.HM_EXT ? "profiles_ext.js" : "profiles.js") + '"><\/script>');</script>
+<script src="site.js"></script>
+<script src="years.js"></script>
+<script src="photo_crops.js"></script>
+<script src="views/faces.js"></script>
+<!-- who has a research bio. Without it BIOS_INDEX is undefined, hasBio() is false for everyone,
+     and the canvas showed the auto-summary for all 1,345 people who have one -- not even the note
+     saying a life story is there behind the family password (James, 2026-12-23). -->
+<script src="bios_index.js"></script>
+<script src="profile.js"></script>
+<script src="ask.js"></script>
+<script src="person.sheet.js"></script>
+<script src="hooks.js"></script>
+<script src="views/story.js"></script>
+<script src="find.js"></script>
+<script src="canvas.js"></script>
+<script>
+  Family.mountLock("lock-slot");
+  // Without this the "Viewing as" button opened nothing at all: canvas.js asks Viewer to open, and
+  // Viewer has nowhere to open into until it is mounted (James, 2026-12-23).
+  if (typeof Viewer !== "undefined") Viewer.mount("viewer-slot");
+  Canvas.start();
+</script>
+</body>
+</html>
