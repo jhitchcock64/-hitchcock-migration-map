@@ -28,3 +28,29 @@ contact_full.html
 
 # the living root person's details, kept out of this public repository (2026-12-23)
 pipeline/project/root_person.json
+
+# ---------------------------------------------------------------- local working files
+# (James, 2026-12-24: keep these out of the repository.) Everything tracked here is
+# published, because GitHub Pages serves the whole repo, so scratch work and logs do
+# not belong in it.
+
+# Claude Code's own session state and worktrees
+.claude/
+
+# run logs written in the repository root. The pattern is anchored with a leading slash
+# so it catches the next one too (gen_mid.log, old3.log, q_events.log were the three on
+# disk) without touching logs inside any subdirectory.
+/*.log
+
+# scratch and measurement pages, not part of the site
+mockups/
+measure.html
+
+# git hook config, local to James's machine
+lefthook.yml
+
+# Ignored at James's instruction. Note that the entry above for tools/portrait_finder_out/
+# was written expecting this script to be tracked -- its output is what was excluded, not
+# the tool. If it should be in the repository after all, delete this line; nothing else
+# depends on the choice.
+tools/portrait_finder.py
