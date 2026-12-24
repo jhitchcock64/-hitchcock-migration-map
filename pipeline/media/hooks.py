@@ -126,10 +126,17 @@ HOOKS = [
          text='Perrin Cardwell Howell, a Methodist preacher, bought one of the first cookstoves owned in western '
               'Kentucky.',
          basis=('notable', 'Perrin Cardwell Howell, a Methodist preacher, buys'), pic='', approved=True),
+    # Corrected 2026-12-23 (James spotted it): the old wording had three things wrong. The suit was
+    # Nesbitt & Nesbitt v. Speer, two plasterers after $353.75 for work on his house; it was settled
+    # in April 1840, not lost; and Lincoln was not opposing counsel -- he wrote the sheriff's return,
+    # the note that the papers had been served. The friendship is unproven: his 1909 obituary says he
+    # knew Lincoln well and shared an office building with him, a family account says only that he
+    # knew him casually, and the court paper is the one thing we can confirm. The basis is the two
+    # words that survive the rewrite of the event itself, so this keeps matching after a rebuild.
     dict(id='speer-lincoln', year=1839, pids=['@I240016590471@'],
-         text='John Grove Speer lost a lawsuit in which Abraham Lincoln was opposing counsel. The two were born on '
-              'the very same day, and kept up a friendship for years.',
-         basis=('notable', 'John Grove Speer loses a lawsuit'), pic='photo', approved=True),
+         text='Two plasterers sued John Grove Speer over work on his house at Decatur. Abraham Lincoln -- born, '
+              'his obituary says, on the very same day as Speer -- wrote the sheriff\'s return on the summons.',
+         basis=('notable', 'Abraham Lincoln'), pic='photo', approved=True),
     dict(id='monsees-wedding', year=1846, pids=['@I240014573258@', '@I240014573249@'],
          text='John Henry Monsees and Imogene MacClellan, German and Irish immigrants, married in a Lutheran church '
               'in New York City.',
