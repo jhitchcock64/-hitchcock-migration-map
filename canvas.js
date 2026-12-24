@@ -255,6 +255,9 @@ const TABS = ["story", "people", "tree", "map"];
   // find yourself until the family password is in. The password therefore comes first on the card
   // and the picker opens by itself the moment it is accepted -- but it is not a gate, because the
   // site is public and most of what is here is public too.
+  // Set while the welcome card is running the chooser itself, so the unlock rule in start() does
+  // not ALSO open the picker in the header -- two choosers for one question (James, 2026-12-23).
+  let cardAsksWho = false;
   const WKEY = "hm-welcomed";
   const seal = () => { try { localStorage.setItem(WKEY, "1"); } catch (e) {} };
 
@@ -303,7 +306,16 @@ const TABS = ["story", "people", "tree", "map"];
     const input = el.querySelector(".wc-pw input");
     if (input) setTimeout(() => { try { input.focus(); } catch (e) {} }, 420);
 
+    let home = null, listening = false, gone = false;
+    const restore = () => {
+      const slot = document.getElementById("viewer-slot");
+      if (home && slot) home.appendChild(slot);          // back to the header, still the same node
+      home = null; cardAsksWho = false;
+    };
     const shut = (then) => {
+      if (gone) return;
+      gone = true;
+      restore();
       seal();
       el.classList.remove("on");
       setTimeout(() => { el.remove(); if (then) then(); }, 220);
@@ -324,7 +336,7 @@ const TABS = ["story", "people", "tree", "map"];
     };
     el.querySelector(".wc-skip").onclick = () => shut();
     const go = el.querySelector(".wc-go");
-    if (go) go.onclick = () => shut(() => { if (VW() && VW().open) VW().open(); });
+    if (go) go.onclick = () => chooser("Choose who you\u2019re viewing this site as.");
     el.addEventListener("click", e => { if (e.target === el) shut(); });
     const form = el.querySelector(".wc-pw");
     if (form) form.onsubmit = async e => {
@@ -336,9 +348,38 @@ const TABS = ["story", "people", "tree", "map"];
       try { ok = await fam.unlock(input.value); } catch (x) { ok = false; }
       if (!ok) { msg.textContent = "That isn\u2019t the family password."; return; }
       input.value = "";
-      msg.textContent = "Living family are shown. Now \u2014 choose yourself.";
-      setTimeout(() => shut(), 900);         // the unlock rule in start() opens the picker
+      chooser("Living family are shown. Now choose who you\u2019re viewing this site as.");
     };
+
+    // The second question belongs in the box the first one was in. Sending the card away and
+    // popping a separate chooser out of the header reads as two unrelated events, and the second
+    // one appears somewhere the eye is not (James, 2026-12-23).
+    //
+    // The picker is moved here, not rebuilt here: it is one object bound to one slot, and mounting
+    // a second copy would leave the header's own button pointing at a node this card is about to
+    // delete. So the existing slot is carried in, and carried back out when the card goes.
+    function chooser(line) {
+      cardAsksWho = true;
+      // The opening explanation has done its work by now, and a list of people is tall: leaving it
+      // in pushes "Just looking" off the bottom of the card.
+      const lede = el.querySelector(".wc-lede");
+      if (lede) lede.remove();
+      const step = el.querySelector(".wc-step");
+      step.innerHTML = `<p class="wc-note">${line}</p><div class="wc-picker"></div>`;
+      const slot = document.getElementById("viewer-slot");
+      if (!slot || !VW() || !VW().open) { setTimeout(() => shut(), 900); return; }
+      home = slot.parentNode;
+      el.querySelector(".wc-picker").appendChild(slot);
+      VW().open();
+      // choosing is the end of the card: put the picker back first, or it leaves with the card.
+      // Viewer.onChange hands back a count, not a remover (unlike Family.onChange), so the
+      // listener cannot be taken off again -- it disarms itself instead, or every later change of
+      // viewer would try to shut a card that is long gone.
+      if (!listening && VW().onChange) {
+        listening = true;
+        VW().onChange(() => { if (gone) return; restore(); shut(); });
+      }
+    }
   }
 
   // ---- the lightbox ------------------------------------------------------
@@ -400,7 +441,7 @@ const TABS = ["story", "people", "tree", "map"];
     // the lock in the header on any later visit (James, 2026-12-23).
     let whoAsked = false;
     if (FAM() && FAM().onChange) FAM().onChange(() => {
-      if (whoAsked || !FAM().shown) return;
+      if (whoAsked || cardAsksWho || !FAM().shown) return;
       if (VW() && VW().isSet && VW().isSet()) return;     // they have already said who they are
       whoAsked = true;
       setTimeout(() => { if (VW() && VW().open) VW().open(); }, 300);

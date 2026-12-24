@@ -490,3 +490,25 @@ body.canvas {
   color: var(--muted); text-decoration: underline; text-underline-offset: 2px; font-size: 11px;
 }
 #tools .lock-pop .lock-eye:hover { color: var(--ink); }
+
+/* The chooser, borrowed into the welcome card. It is the header's own picker node, moved here for
+   the second question and moved back when the card goes -- so its popover has to stop behaving
+   like a popover: no button to open it, no floating, no second frame inside the card's frame. */
+#welcome .wc-picker { margin-top: 10px; }
+/* The slot is pinned in the chrome (#viewer-slot is absolutely positioned up by the portrait), so
+   carrying the node into the card does nothing on its own -- it stays where it was told to be.
+   It has to be set down in the flow here. */
+#welcome .wc-picker .viewer { display: block; position: static; width: auto; inset: auto; }
+#welcome .wc-picker .viewer-btn { display: none; }
+#welcome .wc-picker .viewer-pop {
+  display: block; position: static; width: auto; max-width: none;
+  background: none; border: 0; box-shadow: none; padding: 0; margin: 0;
+}
+/* One scroller, not three. The popover and its result list each cap themselves at 46vh, which
+   inside a card that already scrolls meant the last person in the list was cut off with no way
+   to reach them. The card does the scrolling here. */
+#welcome .wc-picker .viewer-pop,
+#welcome .wc-picker .viewer-list { max-height: none; overflow: visible; }
+/* The card has just said what to do; the picker's own preamble would say it again, and its
+   parenthetical about needing the password is addressed to someone who has not entered it. */
+#welcome .wc-picker .viewer-body > p { display: none; }
