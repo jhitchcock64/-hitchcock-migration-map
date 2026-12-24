@@ -144,8 +144,8 @@ EVENTS = [
       'Perrin Cardwell Howell, a Methodist preacher, buys one of the first cookstoves owned in western Kentucky.',
       'Hopkins Co., KY', 37.328, -87.499),
     E('@I240016590471@', 'October 1839', 1839,
-      'Two plasterers sue John Grove Speer over work on his house at Decatur. Abraham Lincoln, born the same '
-      'day as Speer, writes the sheriff\'s return on the summons; the case is settled the next spring.',
+      'John Grove Speer, born the same day as Abraham Lincoln and an acquaintance of his at Decatur, is sued '
+      'by two plasterers over work on his house; Lincoln writes the sheriff\'s return on the summons.',
       'Decatur, IL', 39.840, -88.955),
     E('@I242209901667@', 'June 1848', 1848,
       'William Worthington\'s remains are packed in salt and shipped up the river from Mississippi to Kentucky '

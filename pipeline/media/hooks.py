@@ -131,11 +131,12 @@ HOOKS = [
     # in April 1840, not lost; and Lincoln was not opposing counsel -- he wrote the sheriff's return,
     # the note that the papers had been served. The friendship is unproven: his 1909 obituary says he
     # knew Lincoln well and shared an office building with him, a family account says only that he
-    # knew him casually, and the court paper is the one thing we can confirm. The basis is the two
-    # words that survive the rewrite of the event itself, so this keeps matching after a rebuild.
+    # knew him casually. They disagree about how close it was, not about whether they knew each
+    # other, so the acquaintance stands and only the "friendship for years" goes (James, 2026-12-23).
+    # The basis is the two words that survive the rewrite, so this keeps matching after a rebuild.
     dict(id='speer-lincoln', year=1839, pids=['@I240016590471@'],
-         text='Two plasterers sued John Grove Speer over work on his house at Decatur. Abraham Lincoln -- born, '
-              'his obituary says, on the very same day as Speer -- wrote the sheriff\'s return on the summons.',
+         text='John Grove Speer and Abraham Lincoln were born on the very same day and knew each other at '
+              'Decatur, where Lincoln wrote the sheriff\'s return on a summons against him.',
          basis=('notable', 'Abraham Lincoln'), pic='photo', approved=True),
     dict(id='monsees-wedding', year=1846, pids=['@I240014573258@', '@I240014573249@'],
          text='John Henry Monsees and Imogene MacClellan, German and Irish immigrants, married in a Lutheran church '
