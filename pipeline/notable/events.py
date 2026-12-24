@@ -64,10 +64,26 @@ EVENTS = [
     E('@I240015598370@', 'Spring 1635', 1635,
       'Matthias Hitchcock, a Puritan, presumably, arrives in Massachusetts Bay aboard the Susan and Ellen.',
       'Boston, MA', 42.360, -71.058, 'arrival', ship='Susan and Ellen'),
-    E(['@I242216133556@', '@I242649435364@'], 'about June 1635', 1635,
-      'Thomas "the Seagull" Green is born at sea aboard the Speedwell, which sailed from Southampton in May '
-      '1635 with his parents and reached Virginia in July.',
-      'At sea, bound for Virginia', 37.5, -50.0, 'arrival', ship='Speedwell',
+    # The Speedwell was a later guess, and a wrong one (checked 2026-12-24 against Hotten's
+    # "Original Lists of Persons of Quality" pp. 82-83, read at the page images, not a transcription).
+    # Her list of 28 May 1635 carries exactly one Green, "THO: GREENE 24" -- a single man, no wife
+    # beside him and no child. The usual defence, that a baby born at sea could not be on a manifest,
+    # does not rescue it: his mother had to embark, and this list does name women and children,
+    # ending with eleven women and "PHILLIPP BIGGS 6. mo:". A Mrs Green would have been written down.
+    # The passengers were examined at Gravesend, on the Thames, so "Southampton" was simply wrong;
+    # it probably wandered in from the 1620 Mayflower consort of the same common name. The tradition
+    # is in fact older than the ship attached to it: its earliest printing, below, gives no ship, no
+    # port and no year, and someone later matched it to Hotten p. 83 -- to a passenger whose entry
+    # contradicts the story. So it is marked 'story' (family tradition), which is what it is. That
+    # also takes it off the front page, because build_hooks.py refuses a hook resting on a story.
+    # year=1635 stays only because the map needs a year to place and colour the marker; it is the
+    # tree's own estimate, and the text says plainly that no year is recorded.
+    E(['@I242216133556@', '@I242649435364@'], 'the crossing; year unrecorded', 1635,
+      'A family tradition, first printed in 1899, says that a son of the emigrant Thomas Green was born at sea '
+      'on the crossing to Virginia and was called "the Seagull" for it. No record of the birth, the ship or '
+      'the year has been found.',
+      'At sea, bound for Virginia', 37.5, -50.0, 'story',
+      source='Smith and Clay, "The Clay Family" (Filson Club Publications 14, 1899), p. 219',
       on=('@I242649435364@', 1635, 0.5)),
 
     # ------------------------------------------------ colonial New England

@@ -197,10 +197,11 @@ HOOKS = [
               "the colony's gunpowder.",
          basis=('notable', "John Johnson reaches Massachusetts with Governor Winthrop's fleet"),
          pic='ship-the-winthrop-fleet', approved=True),
-    dict(id='green-seagull', year=1635, pids=['@I242216133556@'],
-         text='Thomas "the Seagull" Green was born at sea aboard the Speedwell, on its 1635 voyage from Southampton '
-              'to Virginia.',
-         basis=('notable', 'is born at sea aboard the Speedwell'), pic='', approved=True),
+    # green-seagull removed 2026-12-24. The Speedwell, the Southampton departure and the year were
+    # all later additions to a tradition that names none of them, and Hotten's 1635 list contradicts
+    # them (see the note in pipeline/notable/events.py). The event is now marked 'story', and a hook
+    # may not rest on a family story, so this card cannot be rebuilt until that changes. The story
+    # itself is kept on the map, reworded, with its 1899 source.
     dict(id='hitchcock-susan-and-ellen', year=1635, pids=['@I240015598370@'],
          text='Matthias Hitchcock crossed to Massachusetts Bay aboard the Susan and Ellen.',
          basis=('notable', 'Matthias Hitchcock, a Puritan, presumably'), pic='', approved=True),
