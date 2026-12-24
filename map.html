@@ -4,6 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hitchcock Family History</title>
+<!-- Which data files this page wants is only known at run time -- the core set, or the extended
+     one for a cousin viewing their own lines -- so they are pulled in by document.write further
+     down. A document.write'd script is invisible to the browser's preload scanner, so without the
+     hints below the browser does not learn data.js exists until the parser reaches that line, and
+     does not learn profiles.js exists until data.js has both downloaded and parsed. Measured on the
+     live site, 2026-12-24: every other file was discovered at 230ms and finished by 427ms, while
+     data.js started at 414ms, profiles.js at 889ms, and the fonts -- which cannot be found until
+     there is text on the page to style -- at 1324ms, for a first paint of 2088ms. These hints start
+     the downloads with everything else. They change nothing about what runs, or in what order.
+     Keep them in step with the document.write below: a hint for a file the page never loads is a
+     wasted download, and the console says so. -->
+<script>
+(function () {
+  var x = false;
+  try { var v = JSON.parse(localStorage.getItem("hm-viewer") || "null"); x = !!(v && v.ext); } catch (e) {}
+  window.HM_EXT = x;
+  var want = [x ? "data_ext.js" : "data.js"];
+  for (var i = 0; i < want.length; i++) {
+    var l = document.createElement("link");
+    l.rel = "preload"; l.as = "script"; l.href = want[i];
+    document.head.appendChild(l);
+  }
+})();
+</script>
 <link rel="stylesheet" href="vendor/maplibre-gl-4.7.1/maplibre-gl.css">
 <link rel="stylesheet" href="site-head.css">
 <link rel="stylesheet" href="map.css">
