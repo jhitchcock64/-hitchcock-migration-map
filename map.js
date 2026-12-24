@@ -1511,7 +1511,7 @@ document.addEventListener("click", (e) => {
 // target. Matches the surname as a whole word anywhere in the person's
 // name (not the full display name), since middle names in this dataset can
 // look like surnames without being the person's own maiden name (e.g.
-// "Speer" in "Katherine Speer Hitchcock" -- her actual surname is Hitchcock).
+// a middle name that is a mother's maiden name, not the person's own).
 const surnameInput = document.getElementById("surname-input");
 let surnameDebounce = null;
 

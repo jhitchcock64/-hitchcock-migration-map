@@ -489,7 +489,7 @@ SERVICE = [
 ]
 
 
-# ======================== Jennie Askew's side (researched 2026-09-27) ========================
+# ========================= The Askew side (researched 2026-09-27) ==========================
 SERVICE += [
     # ---------------------------------------------------------------- Revolution
     dict(pid='@I242788703578@', name='Patrick Masterson', war='Revolution, 1780-82',

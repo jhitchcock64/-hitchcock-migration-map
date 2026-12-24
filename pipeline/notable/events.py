@@ -214,7 +214,7 @@ EVENTS = [
       'Albert Carl Hitchcock and Doris Sherwood marry in New York City.',
       'New York, NY', 40.713, -74.006),
 
-    # ------------------------------------------------ Jennie Askew's side
+    # ------------------------------------------------ The Askew side
     E('@I242611467113@', '26 August 1911', 1911,
       'J. M. Lawson, a prosperous farmer and church deacon, is shot and killed at a country church near Ashburn '
       'by R. G. Whidden, a fellow deacon who had fallen out with the pastor and the congregation. Whidden goes '

@@ -118,7 +118,7 @@ print(f"Parsed {len(indi):,} individuals and {len(fam):,} families from GEDCOM."
 # marks a non-birth link (adopted, guardian, step, foster) is recorded per
 # child as famc_rel {family: relation}; stage 7 turns it into GRAPH psets, and
 # the tree shows the birth set first with the others one click away (James,
-# 2026-09-27: Bonnie's guardians, Margaret Lee Masterson's adoptive father...).
+# 2026-09-27: one living relative's guardians, another's adoptive father...).
 for (fid, cid), rel in nonbirth_rel.items():
     if cid in indi and fid in indi[cid]["famc"]:
         indi[cid].setdefault("famc_rel", {})[fid] = rel

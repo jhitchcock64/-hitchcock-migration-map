@@ -2,8 +2,8 @@
 
 Interactive map of every documented migration, military service and notable
 event among the direct ancestors of the root person, the young daughter of
-James Albert Hitchcock (repo owner) and Jennie Anne Askew. She is living, so
-her details are not written anywhere in this repository, which is public and
+James Albert Hitchcock (repo owner) and his wife. Both she and her mother are
+living, so their details are not written anywhere in this repository, which is public and
 served over the web: they live in `pipeline/project/root_person.json`, which
 .gitignore keeps out, and stage 1 reads them from there and adds her by hand
 until she is in the GEDCOM. Rooting at her unifies both family trees: 1,280 people
@@ -259,8 +259,8 @@ step or foster (_FREL/_MREL on the CHIL line). Stage 1 keeps every parent set
 (the map counts them all as ancestors) and records the relation (`famc_rel`);
 stage 7 writes GRAPH `psets` [{p, r}], birth first, for anyone with more than
 one set or a non-birth one. The tree shows the first set and a "birth parents
-&#x21C4;" switch (James: Bonnie Dolan Shiflett, Margaret Lee Masterson, Navada
-Shifflett, John Grove, John Lilly, Robert Jesse Baskett). A general "birth only"
+&#x21C4;" switch (James: Navada Shifflett, John Grove, John Lilly, Robert Jesse Baskett,
+and two living relatives). A general "birth only"
 rule would drop 58 people, so there isn't one.
 
 Portraits come from James's Google Photos labels and from each person's
@@ -475,7 +475,7 @@ the root's tree who made that move, so `routeView(i)` (cached per target)
 gives the route as the target sees it: only the target's ancestors' names,
 count, years and mean year, from their PERSON_LEGS; colour, width, stripes,
 cluster totals, tooltips and the route picker all use it (since 2026-09-25;
-before, choosing Jean Speer Mehrle still listed Joseph Stoneham on New York ->
+before, choosing one living relative still listed Joseph Stoneham on New York ->
 Cincinnati). `recomputeClusterVisibility()`
 runs once per target change.
 
