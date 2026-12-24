@@ -124,6 +124,11 @@ def cut(img, face):
 # side), so what is written here is what appears.
 HAND = {
     "@I242216133694@": [0.22, 0.12, 0.90, 0.68],   # Henry Filmer, the profile labelled "8 Henry"
+    # The Sandlins are one photograph of a couple, and a photocopy of one at that: the detector
+    # finds nothing in that much grain, so both are placed by hand. Jonathan is the left figure
+    # of the pair and Eunice the right (2026-12-23).
+    "@I242611468659@": [0.02, 0.04, 0.98, 0.76],   # Jonathan Wesley Sandlin
+    "@I242611468675@": [0.12, 0.05, 0.94, 0.63],   # Eunice "Sinia" Missinah West
 }
 
 def hand_square(img, box):
