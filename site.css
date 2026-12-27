@@ -21,7 +21,7 @@ a { color: inherit; }
 .lock-pop .lock-eye {
   position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
   background: none; border: 0; color: var(--muted); cursor: pointer;
-  font-size: 11px; letter-spacing: .02em; padding: 2px 5px; text-decoration: underline;
+  font-size: 12px; letter-spacing: .02em; padding: 2px 5px; text-decoration: underline;
   text-underline-offset: 2px;
 }
 .lock-pop .lock-eye:hover { color: var(--ink); }

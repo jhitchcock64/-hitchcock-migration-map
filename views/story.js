@@ -22,6 +22,13 @@
     this.wrap = el.querySelector(".st-wrap");
     // the number of columns changes with the window, so the wall is re-trimmed when it does
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => this.trimWall()).observe(el);
+    // The "Story / All the stories" pill is the hero's own switch, but it floats over the whole view,
+    // and down at the faces it sat squarely on top of somebody's portrait and name with no way to
+    // read them (James, 2026-12-27). It now steps aside once the hero is scrolled past and comes
+    // back on the way up, which is what the rest of the canvas chrome does.
+    el.addEventListener("scroll", () => {
+      document.body.classList.toggle("st-scrolled", el.scrollTop > 220);
+    }, { passive: true });
     el.addEventListener("click", e => {
       const more = e.target.closest("[data-another]");
       if (more) { this.i = (this.i + 1) % this.list().length; return this.draw(); }
@@ -62,19 +69,23 @@
   // loading other documents, and the story of the day lives in the right-hand column rather than
   // below the fold.
   hero(h) {
-    const people = typeof GRAPH !== "undefined" ? Object.keys(GRAPH.people).length : 0;
+    // The living are published as "Private" and are not shown anywhere, so they are not counted here
+    // either. The raw key count said 1,350 while About, using this filter, said 1,338 -- the twelve
+    // between them being exactly the relatives the site withholds (James, 2026-12-27).
+    const people = typeof GRAPH !== "undefined"
+      ? Object.values(GRAPH.people).filter(p => p.name !== "Private").length : 0;
     let gens = 0;
     try { gens = Math.max(...Family.generations(GRAPH.james_id).values()); } catch (e) {}
     return `<section class="hero">
       <div class="frame"></div>
       <div class="hero-tx">
-        <div class="kick">Five centuries &middot; ${people.toLocaleString()} people${
-          gens ? ` &middot; ${gens} generations` : ""}</div>
+        <div class="kick">Five centuries &middot; ${people.toLocaleString()}&nbsp;people${
+          gens ? ` &middot; ${gens}&nbsp;generations` : ""}</div>
         <h1>&ldquo;The past is never dead. It&rsquo;s not even past.&rdquo;</h1>
         <p class="by">William Faulkner</p>
         <div class="orn"><b></b><i></i></div>
         <p class="lede">Mayflower passengers and Sea Venture castaways, Revolutionary soldiers,
-          Kentucky pioneers, Gold Rush travellers and New York schoolteachers. Every one of them has
+          Kentucky pioneers, Gold&nbsp;Rush travellers and New&nbsp;York schoolteachers. Every one of them has
           a page, a journey on the map and a place in the tree.</p>
         <div class="acts">
           <button type="button" class="hb" data-go="people" data-go-arg="faces">Meet the family</button>
@@ -267,11 +278,24 @@
     return `<figure class="st-pic ${size}" data-pic='${it.replace(/'/g, "&#39;")}'><img src="${h.f}" alt="" loading="lazy"></figure>`;
   },
 
+  // The names under a story, for anyone the story does not already name. Most hooks open with their
+  // subject -- "Blackleach Burritt, a Presbyterian minister, was imprisoned..." -- and printing the
+  // name again underneath read as a stammer (James, 2026-12-27). Nothing is lost by leaving it out:
+  // the card's own "Read the story" button carries the same person. A name the text never says is
+  // still listed, because then it is the only way to know whose story this is.
   people(h) {
     if (typeof GRAPH === "undefined") return "";
+    const text = String(h.t || "");
+    // "John Brockett Sr." under a story that opens "John Brockett, a surveyor," is the same stammer,
+    // so the suffix and any quoted nickname come off before the comparison.
+    const said = name => {
+      const bare = name.replace(/\s+(Sr|Jr|I{2,}|IV|V)\.?$/, "").trim();
+      const noNick = bare.replace(/\s*[""][^""]*[""]\s*/g, " ").replace(/\s+/g, " ").trim();
+      return [name, bare, noNick].some(v => v && text.includes(v));
+    };
     return (h.p || []).map(pid => {
       const g = GRAPH.people[pid];
-      if (!g || g.name === "Private") return "";
+      if (!g || g.name === "Private" || said(g.name)) return "";
       return `<button type="button" class="st-name" data-pid="${pid}">${Canvas.esc(g.name)}</button>`;
     }).filter(Boolean).join(" &middot; ");
   },

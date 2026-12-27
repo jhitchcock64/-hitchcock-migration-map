@@ -2,7 +2,7 @@
 
 #v-story .st-wrap { max-width: 880px; margin: 0 auto; }
 
-#v-story .st-eyebrow { font-family: var(--font-sc); font-size: 11px; letter-spacing: .18em;
+#v-story .st-eyebrow { font-family: var(--font-sc); font-size: 12px; letter-spacing: .18em;
   text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
 
 /* the day's story, held large */
@@ -36,7 +36,7 @@
   border-top: 3px solid var(--yr); border-radius: 10px; padding: 14px 8px; cursor: pointer;
   display: grid; gap: 4px; font: inherit; text-align: center; }
 #v-story .st-cents b { font-family: var(--font-display); font-size: 17px; color: var(--ink); }
-#v-story .st-cents span { font-size: 11.5px; color: var(--muted); }
+#v-story .st-cents span { font-size: 12px; color: var(--muted); }
 #v-story .st-cents button:hover { background: #fffaee; box-shadow: 0 5px 16px rgba(60,44,18,.14); }
 #v-story .st-note { font-size: 12.5px; color: var(--muted); margin: 14px 0 0; font-style: italic; }
 
@@ -81,13 +81,16 @@
 #v-story .st-face .nm {
   font-family: var(--font-display); font-size: 12.5px; line-height: 1.2; color: var(--ink);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  /* Both lines are reserved whether or not the name needs them. One-line names pulled their year up
+     level with the two-line names' second line, so the row of dates wandered (James, 2026-12-27). */
+  min-height: 2.4em;
 }
-#v-story .st-face .yb { font-size: 11px; color: var(--muted); }
+#v-story .st-face .yb { font-size: 12px; color: var(--muted); }
 
 /* a portrait standing in for a story that has no picture of its own */
 #v-story .st-pic.por img { border-radius: 10px; }
 #v-story .st-pic.por figcaption {
-  font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px;
+  font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px;
   font-family: var(--font-display); font-style: italic;
 }
 
@@ -175,7 +178,7 @@
 #v-story .hero {
   position: relative; display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 42px; align-items: center; margin: 4px 0 8px; padding: 46px 44px;
+  gap: 42px; align-items: center; margin: 4px 0 8px; padding: 32px 44px 46px;
   color: #f1e6cd; background: #1f1810; overflow: hidden; border-radius: 4px;
   box-shadow: 0 14px 34px rgba(36, 27, 12, .34);
 }
@@ -191,10 +194,14 @@
 #v-story .hero > * { position: relative; z-index: 2; }
 #v-story .hero .frame { position: absolute; inset: 14px; z-index: 1; border: 1px solid rgba(201,165,89,.5); pointer-events: none; }
 #v-story .hero .frame::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(201,165,89,.26); }
+/* One line. The tracking at .14em pushed "generations" onto a second line in the hero's left column,
+   and a two-line kicker over a one-line quote looked like a mistake (James, 2026-12-27). It wraps
+   again below 900px, where the column is genuinely too narrow for it. */
 #v-story .hero .kick {
-  font-family: var(--font-sc); font-size: var(--t-sm); letter-spacing: .14em;
-  text-transform: uppercase; color: #c9a559;
+  font-family: var(--font-sc); font-size: var(--t-sm); letter-spacing: .1em;
+  text-transform: uppercase; color: #c9a559; white-space: nowrap;
 }
+@media (max-width: 900px) { #v-story .hero .kick { white-space: normal; } }
 #v-story .hero h1 {
   font-family: var(--font-display); font-weight: normal; font-size: clamp(32px, 4.3vw, 50px);
   line-height: 1.12; margin: 14px 0 12px; text-wrap: balance; color: #faf0da;

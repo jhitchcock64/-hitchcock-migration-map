@@ -5,7 +5,12 @@
 .v-about .hero h1 { font-family: var(--font-display); font-weight: normal; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 6px 0 12px; }
 .v-about .hero p { font-size: 16px; line-height: 1.6; max-width: 700px; margin: 0 0 18px; }
 .v-about .hero .acts { display: flex; gap: 10px; flex-wrap: wrap; }
-.v-about .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 28px 0; }
+/* Eight figures, so four and four. auto-fit chose five columns at this width and left the second
+   row stopping two-fifths short, which read as a layout that had run out rather than one that had
+   finished (James, 2026-12-27). The count is fixed in the markup above, so the columns can be too. */
+.v-about .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 28px 0; }
+@media (max-width: 760px) { .v-about .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .v-about .stats { grid-template-columns: minmax(0, 1fr); } }
 .v-about .stat { background: var(--card); border: 1px solid var(--line); border-radius: 2px; padding: 12px 14px; }
 .v-about .stat b { display: block; font-family: var(--font-display); font-size: 28px; font-weight: normal; }
 .v-about .stat span { color: var(--muted); font-size: var(--t-sm); }
@@ -16,9 +21,13 @@
 .v-about .card h3 { font-family: var(--font-display); font-weight: normal; font-size: 18px; margin: 0 0 6px; }
 .v-about .card p { margin: 0; font-size: 14px; line-height: 1.5; color: #4a3f2c; }
 .v-about .card .when { font-size: var(--t-xs); font-weight: 600; color: var(--gold); margin-bottom: 4px; }
-.v-about .faces { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
-.v-about .faces .ph { width: 54px; height: 66px; border-radius: 5px; background: #e4d6b4; display: block; }
-.v-about .faces a img { width: 54px; height: 66px; border-radius: 5px; object-fit: cover; object-position:50% 50%; display: block; }
+/* Fourteen faces, so seven and seven. Wrapping them freely gave ten on one line and four on the
+   next, which looked like a row that had broken rather than a block of portraits (2026-12-27). */
+.v-about .faces { display: grid; grid-template-columns: repeat(7, minmax(0, 54px)); gap: 6px;
+  margin: 12px 0 0; justify-content: start; }
+.v-about .faces .ph { aspect-ratio: 54 / 66; border-radius: 5px; background: #e4d6b4; display: block; }
+.v-about .faces a img { width: 100%; aspect-ratio: 54 / 66; height: auto; border-radius: 5px;
+  object-fit: cover; object-position: 50% 50%; display: block; }
 .v-about .prose p, .v-about .prose li { font-size: var(--t-md); line-height: 1.6; max-width: 760px; }
 .v-about .prose ul { padding-left: 20px; }
 .v-about .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; max-width: 760px; }
