@@ -31,7 +31,7 @@ window.HMperson = async function (pid) {
   const photo = pr.ph ? pr.ph[0] : await Family.photo(pid);
 
   const sections = [Profile.quotes(pid), ...Profile.story(pid, pr, bio, Family.shown),
-    Profile.anecdotes(pid, stories, Family.shown), Profile.notes(pr), Profile.timeline(pr),
+    Profile.anecdotes(pid, stories, Family.shown), Profile.timeline(pr),
     Profile.places(pid, pr), Profile.documents(pid), Profile.service(pid), Profile.events(pid),
     Profile.records(pr)].filter(Boolean);
 

@@ -22,8 +22,9 @@
     // the one pill that belongs to both modes: whose people these are
     const who = [{ key: "mine", html: `${this.mine ? "&#10003; " : ""}my ancestors` }];
     if (this.mode !== "index") return who;
-    return who.concat([{ key: "served", html: `${this.filter === "served" ? "&#10003; " : ""}served` },
-            { key: "notes", html: `${this.filter === "notes" ? "&#10003; " : ""}researched` }]);
+    // the "researched" pill went with the research notes it filtered on (2026-12-27): with the notes gone
+    // there is nothing behind it, and a bio is not a filter -- all but four people on the map have one
+    return who.concat([{ key: "served", html: `${this.filter === "served" ? "&#10003; " : ""}served` }]);
   },
 
   build(el) {
@@ -98,7 +99,7 @@
     if (typeof GRAPH === "undefined") return [];
     return Object.keys(GRAPH.people).map(pid => {
       const g = GRAPH.people[pid], p = (typeof PROFILES !== "undefined" && PROFILES.people[pid]) || {};
-      return { pid, name: g.name, surname: g.surname, by: g.by, ph: p.ph && p.ph[0], nt: !!p.nt,
+      return { pid, name: g.name, surname: g.surname, by: g.by, ph: p.ph && p.ph[0],
                served: typeof MILITARY !== "undefined" && !!MILITARY[pid],
                dy: p.d && p.d[0] ? String(p.d[0]).match(/\d{4}/) : null };
     });
@@ -108,7 +109,6 @@
     let r = this.all();
     if (this.mode === "faces") r = r.filter(p => p.ph);
     if (this.filter === "served") r = r.filter(p => p.served);
-    if (this.filter === "notes") r = r.filter(p => p.nt);
     // Typing widens the search to the whole map on purpose: a name you type and cannot find reads
     // as a site that has lost someone, and the answer "they are not in your line" is only useful
     // if the page can still show you them. The count says when a match sits outside it.

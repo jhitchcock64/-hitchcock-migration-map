@@ -239,18 +239,13 @@ def profile(pid):
     order = {'born': 0, 'died': 8, 'buried': 9}
     t.sort(key=lambda r: (r[0] if r[0] is not None else 99999, order.get(r[2], 5)))
     pr['t'] = t
-    # research notes (the tree's notes on the person that aren't just links)
-    nts = []
-    for l in recs.get(pid, []):
-        if l.startswith('1 NOTE ') and not l[7:].startswith('http'): nts.append(l[7:].strip())
-    for e in blocks(pid, ('BIRT', 'DEAT', 'BURI')):
-        if e.get('NOTE') and not e['NOTE'].startswith('http') and len(e['NOTE']) > 40: nts.append(e['NOTE'].strip())
-    # a note that only says who descends from the person ("ancestor of <a cousin> (through his mother ...)") is
-    # about the living, not about him: not published (James, 2026-10-02, the note on George Pardee Jr.)
-    nts = [n for n in nts if not re.match(r'ancestors? of\b', n, re.I)]
-    # the living get no research notes at all, even behind the password (James, 2026-11-29: the long notes on his own
-    # page "should not be there")
-    if nts and pid not in LIVING: pr['nt'] = list(dict.fromkeys(nts))
+    # Research notes are no longer published at all (James, 2026-12-27: "we should just drop them"). They are the
+    # tree's own NOTE lines -- working thoughts, open questions and suppositions, not finished writing -- and 189
+    # of them on 148 people went out verbatim until this change. 147 of those 148 people have a research bio
+    # instead, written from the records; the one who did not (Anne Loughead) needs one. The notes themselves stay
+    # where they belong: in James's Ancestry tree, and in genealogy-research's dossiers and findings ledger.
+    # Nothing reads 'nt' now, so it is not gathered. Earlier steps: public until 2026-12-27, then briefly
+    # encrypted into private_notes.js the same day before James dropped them outright.
     srcs = []
     for s in sources_of(pid):
         if s not in src_index: src_index[s] = len(src_list); src_list.append(s)

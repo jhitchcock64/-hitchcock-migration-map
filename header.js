@@ -60,9 +60,10 @@
   }
   let relLoading = null;
   function loadRelatives() {
-    if (relLoading || typeof RELATIVES !== "undefined") return;
-    relLoading = new Promise(ok => { const s = document.createElement("script"); s.src = "relatives.js"; s.onload = ok; s.onerror = ok; document.head.appendChild(s); })
+    if (typeof RELATIVES !== "undefined") return Promise.resolve();
+    if (!relLoading) relLoading = new Promise(ok => { const s = document.createElement("script"); s.src = "relatives.js"; s.onload = ok; s.onerror = ok; document.head.appendChild(s); })
       .then(() => { if (people) people.stale = true; if (input.value.trim()) draw(); });
+    return relLoading;                 // the tree's own box waits on this too (window.HMfind, below)
   }
   function search(q) {
     const qs = norm(q).split(" ").filter(Boolean);
@@ -117,6 +118,11 @@
   // password still could not find the root person here until they reloaded (2026-12-22). The pages
   // that load site.js tell us through Family.onChange; the map has its own lock and calls this itself.
   window.HMsearchRefresh = () => { if (people) people.stale = true; if (input.value.trim()) draw(); };
+  // The same search, for a page that has a box of its own (the tree's "Start the tree from someone else").
+  // Shared rather than copied: the tree used to search only the people already drawn on the map, so a
+  // sibling or a cousin simply was not there, while this box three inches above found them (James,
+  // 2026-12-27). Returns the same hits draw() uses; `off` is set on anyone who is not on the map.
+  window.HMfind = { search, load: loadRelatives, ready: () => typeof RELATIVES !== "undefined" };
   const hookLock = () => { if (typeof Family !== "undefined" && Family.onChange) Family.onChange(window.HMsearchRefresh); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", hookLock); else hookLock();
 })();

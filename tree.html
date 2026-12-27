@@ -41,6 +41,7 @@ body { display: flex; flex-direction: column; }
   max-height: 320px; overflow: auto; min-width: 260px; display: none; }
 #results div { padding: 6px 10px; cursor: pointer; font-size: var(--t-sm); }
 #results div:hover, #results div.sel { background: rgba(156,122,46,0.15); }
+#results div.none, #results div.none:hover { color: var(--muted); cursor: default; background: none; }
 #results span { color: var(--muted); font-size: var(--t-xs); margin-left: 5px; }
 .key { display: flex; gap: 12px; color: var(--muted); font-size: var(--t-xs); margin-left: auto; }
 .key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 4px; }
@@ -225,22 +226,36 @@ document.getElementById("home").onclick = () => { depthShown = 4; setRoot(Viewer
 // choose the root by name
 const find = document.getElementById("find"), res = document.getElementById("results");
 let matches = [], sel = -1;
+// This box used to search SEARCH_INDEX filtered to people already on the chart, so anyone who is not a
+// direct ancestor -- a sibling, a cousin, the living -- simply was not found, while "Find a person" in the
+// header, three inches above, found them (James, 2026-12-27: "make sure the search thing is easy and
+// non-confusing"). Both boxes now run the same search (window.HMfind). The chart is drawn from GRAPH and
+// cannot be rooted at anyone outside it, so those people are listed, marked, and open their own page.
 find.oninput = () => {
-  const q = find.value.trim().toLowerCase();
-  matches = q ? SEARCH_INDEX.filter(s => s.name.toLowerCase().includes(q) && P[s.id]).slice(0, 20) : [];
+  const q = find.value.trim();
+  if (q && !HMfind.ready()) HMfind.load().then(() => { if (find.value.trim() === q) find.oninput(); });
+  matches = q ? HMfind.search(q) : [];
   sel = -1;
-  res.innerHTML = matches.map((s, i) => `<div data-i="${i}">${Family.esc(s.name)}<span>${s.birt ? "b. " + s.birt : ""}</span></div>`).join("");
+  res.innerHTML = matches.length
+    ? matches.map((s, i) => `<div data-i="${i}">${Family.esc(s.name)}<span>${Family.esc(P[s.id]
+        ? (s.by ? "b. " + s.by : "") : [String(s.off || "").trim(), "their page"].filter(Boolean).join(" · "))}</span></div>`).join("")
+    : q ? `<div class="none">${HMfind.ready() ? "No one in the tree by that name." : "Searching the whole tree&hellip;"}</div>` : "";
   const r = find.getBoundingClientRect();
-  Object.assign(res.style, { display: matches.length ? "block" : "none", left: r.left + "px", top: r.bottom + 4 + "px" });
+  Object.assign(res.style, { display: res.innerHTML ? "block" : "none", left: r.left + "px", top: r.bottom + 4 + "px" });
 };
 res.onclick = e => { const d = e.target.closest("[data-i]"); if (d) pick(+d.dataset.i); };
 find.onkeydown = e => {
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, Math.min(matches.length - 1, sel + (e.key === "ArrowDown" ? 1 : -1)));
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && matches.length) { e.preventDefault(); sel = Math.max(0, Math.min(matches.length - 1, sel + (e.key === "ArrowDown" ? 1 : -1)));
     [...res.children].forEach((c, i) => c.classList.toggle("sel", i === sel)); }
   if (e.key === "Enter" && matches.length) pick(Math.max(0, sel));
   if (e.key === "Escape") res.style.display = "none";
 };
-function pick(i) { res.style.display = "none"; find.value = ""; setRoot(matches[i].id); }
+function pick(i) {
+  const id = matches[i].id;
+  res.style.display = "none"; find.value = "";
+  if (P[id]) setRoot(id);                                            // on the chart: start the tree from them
+  else location.href = "person.html#p=" + encodeURIComponent(id);    // everyone else has a page
+}
 
 Family.mountLock("lock-slot");
 Viewer.mount("viewer-slot");

@@ -63,6 +63,11 @@ profiles = json.load(open(_os.path.join(BUILD_DIR, 'profiles_prepared.json'), en
 # profiles and encrypted into private_stories.js by the core pass (the extended pass only takes them out; the page
 # loads the same file either way)
 stories = {pid: pr.pop('an') for pid, pr in profiles['people'].items() if 'an' in pr}
+# research notes are not published at all any more (James, 2026-12-27). build_profiles.py no longer gathers
+# them, so a fresh run has none; this drops any left in an older profiles_prepared.json, which is what lets
+# the change ship without rerunning the GEDCOM stages.
+dropped = sum(1 for pr in profiles['people'].values() if pr.pop('nt', None))
+if dropped: print(f'{dropped} people\'s research notes dropped (not published anywhere)')
 private = privacy.redact_profiles(profiles, living, privacy.redact(arrays, living))
 
 # Living people named in the tree's own text (2026-10-02): a research note on an ancestor read "ancestor of

@@ -134,7 +134,8 @@ const Profile = (() => {
       an.map(a => `<p>${esc(a.text)}<span class="pf-src">${/^https:\/\//.test(a.url || "") ?
         `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.source)}</a>` : esc(a.source)}</span></p>`).join("") + `</div>`;
   }
-  const notes = pr => (pr.nt || []).map(n => `<div class="pf-note">Research note: ${esc(n)}</div>`).join("");
+  // (research notes were shown here until 2026-12-27, when James dropped them from the site entirely:
+  // they are the tree's working thoughts, and the research bios carry what is actually evidenced)
   const KIND = { born: "Born", lived: "Lived in", married: "Married", died: "Died", buried: "Buried", military: "Military record" };
   const timeline = pr => !pr.t.length ? "" : `<div class="pf-sec"><div class="pf-eyebrow">Timeline</div><ul class="pf-tl">` + pr.t.map(r => {
     const [y, d, k, pl, note, url] = r, label = KIND[k] || k;
@@ -312,6 +313,6 @@ const Profile = (() => {
   }
   descent.reset = () => { descent.kids = null; };
 
-  return { esc, longDate, when, years, yearColor, loadBio, hasBio, bioHTML, autoSummary, facts, factsHTML, story, loadStories, anecdotes, notes,
+  return { esc, longDate, when, years, yearColor, loadBio, hasBio, bioHTML, autoSummary, facts, factsHTML, story, loadStories, anecdotes,
            timeline, service, events, family, records, descent, sexOf, figure, placeMedia, places, quotes, documents, newspaper };
 })();

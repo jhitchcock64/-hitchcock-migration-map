@@ -66,8 +66,13 @@ views/home.*, views/about.*  the two views the shell holds so far: markup, scrip
 map.html                   the map page: inline CSS and JS; MapLibre GL + data.js (was index.html until 2026-09-29)
 relatives.js               everyone in the GEDCOM (~16k): names, years, family links; the living encrypted (stage 12)
 tree.html                  interactive pedigree (d3), rooted at anyone (#root=<id>), generations opened one at a time;
-                           birth parents by default, with a switch where GRAPH has psets (below)
-people.html                searchable directory of everyone, filters (side, photo, story, research, served, in history)
+                           birth parents by default, with a switch where GRAPH has psets (below). Its "Start the tree
+                           from someone else" box shares the header's search (window.HMfind) since 2026-12-27: it used
+                           to look only at people already on the chart, so a sibling or cousin was missing from it
+                           while the header found them. Anyone off the chart is listed, marked "their page", and opens
+                           person.html, since the chart is drawn from GRAPH and cannot be rooted outside it.
+people.html                searchable directory of everyone, filters (side, photo, story, served, in history; the
+                           "researched" one went with the research notes in 2026-12-27)
 person.html                one person's page (#p=<id>), for anyone in the GEDCOM: the story, facts, family (step 2)
 profile.js                 the profile pieces (summary, bio, facts, timeline, service, family), shared by person.html and
                            the map's profile panel
@@ -799,8 +804,19 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   them into private_stories.js (STORIES_INDEX in the clear says who has any; PRIVATE_STORIES encrypted); it fails if
   any story text reaches a public file. Pages load and decrypt it only once unlocked (Profile.loadStories); while
   locked a profile with stories shows a one-line note.
-- The living get no research notes, even behind the password (James, 2026-11-29: the long notes on his own page
-  "should not be there"); build_profiles.py leaves `nt` out for them.
+- The living got no research notes even behind the password (James, 2026-11-29: the long notes on his own page
+  "should not be there"), and since 2026-12-27 nobody does: research notes are not published at all. They are the
+  tree's own NOTE lines -- working thoughts, open questions, suppositions -- and 189 of them on 148 people went out
+  verbatim until then, including one headed "PRIVATE RESEARCH NOTE". The deciding measurement: 147 of those 148
+  people have a research bio written from the records, and the median note already had about half its wording in
+  that bio; what the bios left out was the reasoning, which the no-notes-in-bios rule had excluded on purpose.
+  Nothing is lost -- the notes stay in James's Ancestry tree and the genealogy-research dossiers and ledger.
+  build_profiles.py no longer gathers `nt`; write_data_js.py also drops any found in an older
+  profiles_prepared.json, which is what let the change ship without rerunning the GEDCOM stages. Gone with it:
+  Profile.notes() and the People page's "researched" pill, which filtered on exactly those 148. ask.js still reads
+  `p.nt` for its retired topic search and now finds none. Anne Loughead (@I242818659727@) is the one person whose
+  note was her only research text; she needs a bio. Briefly, the same day, the notes were encrypted into
+  private_notes.js instead -- that approach is in git history only.
 
 ## Historical pictures (step 1 of the image plan, 2026-12-12; James approved the plan)
 
