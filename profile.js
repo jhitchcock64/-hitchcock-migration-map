@@ -62,14 +62,23 @@ const Profile = (() => {
   }
 
   // ---- the summary for anyone without a written story, from the facts
-  function autoSummary(pid, pr) {
+  // `brief` leaves out everything the timeline beside it already says. Measured 2026-12-27, after James
+  // asked why a profile reads so repetitively: of the 994 people whose birth this sentence narrated, all
+  // 994 had it as a timeline row as well; so did all 912 deaths and all 326 lists of residences. With the
+  // header line carrying the years and both places on top of that, Robert Baskett's birth was printed
+  // three times on one screen. What the timeline cannot say is who someone's people were, so brief keeps
+  // the parents, the marriage and the children and drops the rest. Without a timeline (227 people) the
+  // summary is the only account there is, and it is written in full.
+  function autoSummary(pid, pr, brief) {
     const g = GRAPH.people[pid] || {}, nick = (g.name || "").match(/"([^"]+)"/);
     const first = nick ? nick[1] : (g.name || "").replace(/^(Dr|Rev|Capt|Col)\.? /, "").split(" ")[0];   // "Jean", not Mary (James)
     const sex = sexOf(pid), He = sex === "F" ? "She" : sex === "M" ? "He" : first;
     const out = [];
     const par = (g.parents || []).map(id => (GRAPH.people[id] || {}).name).filter(n => n && n !== "Private");
-    if (pr.b[0] || pr.b[1]) out.push(`${first} was born ${[when(pr.b[0]), pr.b[1] ? "in " + pr.b[1] : ""].filter(Boolean).join(" ")}` +
-      (par.length ? `, the ${sex === "F" ? "daughter" : sex === "M" ? "son" : "child"} of ${par.join(" and ")}.` : "."));
+    const kin = par.length ? `the ${sex === "F" ? "daughter" : sex === "M" ? "son" : "child"} of ${par.join(" and ")}` : "";
+    if (brief) { if (kin) out.push(`${first} was ${kin}.`); }
+    else if (pr.b[0] || pr.b[1]) out.push(`${first} was born ${[when(pr.b[0]), pr.b[1] ? "in " + pr.b[1] : ""].filter(Boolean).join(" ")}` +
+      (kin ? `, ${kin}.` : "."));
     let kids = 0;
     for (const f of pr.f) {
       kids += f.k.length;
@@ -78,12 +87,12 @@ const Profile = (() => {
     if (kids) out.push(`The tree records ${kids} ${kids === 1 ? "child" : "children"}.`);
     const lived = [];
     for (const r of pr.t) if (r[2] === "lived" && r[3] && !lived.some(x => x[0] === r[3])) lived.push([r[3], r[1]]);
-    if (lived.length > 1) {
+    if (lived.length > 1 && !brief) {
       const L = lived.slice(0, 5).map(([pl, y]) => `${pl} (${y})`);
       out.push(`The records place ${sex === "F" ? "her" : sex === "M" ? "him" : first} in ${L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.length - 1] : L[0]}${lived.length > 5 ? ", among other places" : ""}.`);
     }
-    for (const e of (MIL()[pid] || [])) out.push(`${He} served in the ${e.war.replace(/, \d.*$/, "")}${e.unit ? " (" + e.unit.split(";")[0] + ")" : ""}.`);
-    if (pr.d[0] || pr.d[1]) out.push(`${He} died ${[when(pr.d[0]), pr.d[1] ? "in " + pr.d[1] : ""].filter(Boolean).join(" ")}` +
+    if (!brief) for (const e of (MIL()[pid] || [])) out.push(`${He} served in the ${e.war.replace(/, \d.*$/, "")}${e.unit ? " (" + e.unit.split(";")[0] + ")" : ""}.`);
+    if (!brief && (pr.d[0] || pr.d[1])) out.push(`${He} died ${[when(pr.d[0]), pr.d[1] ? "in " + pr.d[1] : ""].filter(Boolean).join(" ")}` +
       (pr.bu ? ` and was buried at ${pr.bu}.` : "."));
     return out.join(" ");
   }
@@ -108,7 +117,13 @@ const Profile = (() => {
     if (bio && !pr.st) H.push(bioSec("Life story"));
     else if (pr.st) H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">Life story</div><div class="pf-title">${esc(pr.st.title)}</div>` +
       pr.st.text.map(x => `<p>${esc(x)}</p>`).join("") + (pr.st.note ? `<div class="pf-note">${esc(pr.st.note)}</div>` : "") + `</div>`);
-    else H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">In brief</div><p>${esc(autoSummary(pid, pr))}</p><div class="pf-auto">Written from the tree's facts.</div></div>`);
+    else {
+      // Beside a timeline the summary says only what the timeline cannot (see autoSummary). That can come
+      // to nothing -- no parents, no spouse, no children on record -- and then there is no section at all,
+      // rather than a heading over an empty line.
+      const sum = autoSummary(pid, pr, !!(pr.t && pr.t.length));
+      if (sum) H.push(`<div class="pf-sec pf-story"><div class="pf-eyebrow">In brief</div><p>${esc(sum)}</p><div class="pf-auto">Written from the tree's facts.</div></div>`);
+    }
     if (bio && pr.st) H.push(bioSec("From the family's research"));
     if (!bio && !unlocked && hasBio(pid))
       H.push(`<div class="pf-note">A fuller life story from the family's research is shown with the family password (the lock at the top right).</div>`);

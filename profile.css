@@ -1,7 +1,10 @@
 /* The profile sections, lifted out of person.html's inline <style> (2026-12-22).
    profile.js writes this markup and three places render it -- the person page, the map's panel and now the
    canvas's person sheet -- so the rules belong in a file all three can load rather than pasted into each.
-   Unchanged from the person page's copy except for being in a file. */
+   Unchanged from the person page's copy except for being in a file -- or so this said. The lift dropped
+   four rules, and the sheet has been rendering without them since (James, 2026-12-27, from the sheet's
+   own screenshots). They are restored below, next to the markup they belong to. person.html still holds
+   its own inline copy of all of this; the two want merging, which is a job of its own. */
 
 article .pf-sec { margin: 0 0 26px; scroll-margin-top: 70px; }
 article .pf-eyebrow, aside .pf-eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 21px; color: var(--ink); margin: 0 0 8px;
@@ -17,6 +20,16 @@ article .pf-bio sup a, article .pf-bio sup span { color: var(--accent); text-dec
 .pf-note { font-size: var(--t-sm); color: var(--muted); border-left: 3px solid rgba(156,122,46,0.4); padding: 4px 0 4px 10px; margin: 8px 0 16px; line-height: 1.5; }
 .pf-anec .pf-src { display: block; font-family: var(--font-body); font-size: var(--t-xs); color: var(--muted); margin-top: 3px; }
 .pf-anec .pf-src a { color: inherit; }
+/* RESTORED. profile.js hangs a .sub on the end of a name or a sentence and lets the stylesheet put it on
+   its own line. Unstyled it is an inline span, so a child's years ran straight onto their name --
+   "Robert Walker Baskett Jr.1918-2020" -- and a moment in history ran into its place -- "...for fear of
+   his blood pressure.Knight Township, IN". */
+.sub { display: block; color: var(--muted); font-size: var(--t-sm); margin-top: 2px; }
+/* RESTORED: the attached-records and sources folds ("27 records attached in the tree"). */
+article details { font-size: var(--t-sm); color: var(--muted); margin-top: 6px; }
+article details summary { cursor: pointer; color: var(--accent); }
+article details ol, article details ul { padding-left: 22px; margin: 8px 0 0; line-height: 1.5; }
+article details a { color: inherit; }
 .pf-tl { list-style: none; padding: 0; margin: 0; font-size: var(--t-md); }
 .pf-tl li { display: grid; grid-template-columns: 64px 14px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(156,122,46,0.12); }
 .pf-tl .y { font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -24,6 +37,12 @@ article .pf-bio sup a, article .pf-bio sup span { color: var(--accent); text-dec
 .pf-tl .where { display: block; color: var(--muted); font-size: var(--t-sm); }
 .pf-tl a { font-size: var(--t-xs); margin-left: 6px; color: var(--accent); }
 article .pf-sec > b { font-family: var(--font-display); font-size: 17px; }
+/* RESTORED: the facts list (Born / Married / Died / Buried) is a <dl> that profile.js writes as a flat
+   run of dt/dd. Without these it fell back to the browser's default -- the label on one line and the
+   value indented 40px under it -- instead of a two-column grid. */
+aside dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; margin: 0; font-size: var(--t-sm); }
+aside dt { color: var(--muted); }
+aside dd { margin: 0; }
 aside .pf-sec { margin-top: 4px; }
 aside .pf-fam { font-weight: 600; margin: 10px 0 4px; }
 aside .pf-kids { list-style: none; padding: 0; margin: 0; }
@@ -33,6 +52,9 @@ aside .pf-tag { margin-left: 6px; font-size: var(--t-xs); color: var(--accent); 
 aside .pf-descent { line-height: 1.7; }
 aside .pf-descent .arr { color: var(--muted); margin: 0 5px; }
 aside .pf-sec > div > a.plink { display: inline-block; margin: 2px 0; }
+/* RESTORED: a person's name as a link in the side column (parents, children, siblings, the descent). */
+aside a.plink { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(156,60,46,.35); }
+aside a.plink:hover { color: var(--accent); }
 @media (max-width: 860px) {
   article .pf-story p, article .pf-bio p, article .pf-anec p { font-size: 17px; }
 }

@@ -204,6 +204,24 @@ const TABS = ["story", "people", "tree", "map"];
   // Grown out of whatever was clicked: that element wears the shared name for
   // the length of the transition and gives it back afterwards.
   let sheetOpen = null;
+  // Widened or not (James, 2026-12-27). Remembered, because someone who widens the panel to read one
+  // life wants the next one the same way; the scrim stays, so a click outside still shuts it.
+  const WIDEKEY = "hm-sheet-wide";
+  let sheetWide = false;
+  try { sheetWide = localStorage.getItem(WIDEKEY) === "1"; } catch (e) {}
+  function setWide(on) {
+    sheetWide = !!on;
+    const sheet = document.getElementById("sheet");
+    if (!sheet) return;
+    sheet.classList.toggle("wide", sheetWide);
+    const b = sheet.querySelector(".wide");
+    if (b) {
+      b.setAttribute("aria-pressed", sheetWide ? "true" : "false");
+      const t = sheetWide ? "Back to the side panel" : "Widen to the full window";
+      b.setAttribute("aria-label", t); b.title = t;
+    }
+    try { localStorage.setItem(WIDEKEY, sheetWide ? "1" : "0"); } catch (e) {}
+  }
   let sheetPushed = false;      // did WE put this person in the history, or did the visitor arrive on them?
   let pseq = 0;
   async function person(pid, from) {
@@ -456,8 +474,10 @@ const TABS = ["story", "people", "tree", "map"];
       if (e.target.closest(".next")) return step(1);
       if (e.target.closest(".shut") || e.target.id === "light") return shutLight();
     });
+    setWide(sheetWide);                        // the remembered choice, before the sheet is ever opened
     document.getElementById("sheet").addEventListener("click", e => {
       if (e.target.closest(".shut") || e.target.classList.contains("scrim")) return shutSheet();
+      if (e.target.closest(".wide")) return setWide(!sheetWide);
       const b = e.target.closest("[data-go]");
       if (b) {                                   // "their life on the map" keeps the map already running
         e.preventDefault(); shutSheet(false);

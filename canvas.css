@@ -196,9 +196,31 @@ body.canvas {
 }
 #sheet.on .card { transform: none; opacity: 1; }
 #sheet .card > .pad { padding: 26px 28px 60px; }
-#sheet .shut { position: sticky; top: 0; float: right; margin: 10px 10px 0 0; background: var(--pill);
+/* The close and widen buttons ride in a strip of their own HEIGHT ZERO, not as floats (2026-12-27).
+   Floated, they were in the flow, and .ps-top -- a grid, so its own formatting context -- shrank aside
+   to clear them: the header and its coloured rule ended up 28px left of the text below, which showed
+   the moment the panel was widened. A zero-height sticky strip stays pinned while the card scrolls and
+   nothing has to make room for it. */
+#sheet .ps-chrome { position: sticky; top: 0; height: 0; z-index: 3; display: flex;
+  justify-content: flex-end; gap: 6px; margin-right: 10px; pointer-events: none; }
+#sheet .ps-chrome > button { pointer-events: auto; margin-top: 10px; }
+#sheet .shut { background: var(--pill);
   border: 1px solid var(--pill-line); border-radius: 999px; width: 34px; height: 34px; cursor: pointer;
-  color: var(--muted); font-size: 17px; line-height: 1; z-index: 2; }
+  color: var(--muted); font-size: 17px; line-height: 1; }
+
+/* Widen (James, 2026-12-27). The panel is right for glancing at someone on the way past; it is not
+   right for reading a life, and sending the reader to person.html to do that throws away the running
+   map, which is the whole reason the canvas exists. So the panel grows instead, and the two-column
+   layout the panel could never afford comes back on its own once there is room for it. The choice is
+   remembered, because someone who wants to read wants to read the next one too. */
+#sheet .wide { background: var(--pill);
+  border: 1px solid var(--pill-line); border-radius: 999px; width: 34px; height: 34px; cursor: pointer;
+  color: var(--muted); display: grid; place-items: center; }
+#sheet .wide::before { content: ""; width: 13px; height: 11px; border: 1.5px solid currentColor;
+  border-radius: 2px; border-left-width: 5px; }                      /* a panel: wide bar on the left */
+#sheet .wide[aria-pressed="true"]::before { border-left-width: 1.5px; }   /* widened: a plain window */
+#sheet .wide:hover, #sheet .shut:hover { color: var(--ink); }
+#sheet.wide .card { left: 14px; width: auto; max-width: none; }
 
 /* ---- the moving parts -------------------------------------------------- */
 /* One shared-element name at a time: the thing that was clicked keeps its
@@ -291,6 +313,11 @@ body.canvas {
    all. person.html still has the two-column page for anyone who wants it. */
 #sheet .ps-cols { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
 #sheet .ps-side { position: static; }
+/* One column means the main column's last section sits ABOVE the side box rather than beside it, so
+   its 26px bottom margin stacks on the 24px grid gap and leaves 50px of dead paper between the last
+   fold and "Born" (James, 2026-12-27). On the two-column page they never meet, which is why the page
+   does not have this. */
+#sheet .ps-main > .pf-sec:last-child { margin-bottom: 0; }
 
 /* The portrait is sized for a panel, not for a page. The reference's avatar is about 8% of its
    panel's width; at the 124px the page uses, ours was 20% and squeezed the buttons into a column
@@ -306,6 +333,23 @@ body.canvas {
   #sheet .ps-life { font-size: 13.5px; }
   #sheet .ps-rel { font-size: 13px; margin-bottom: 11px; }
   #sheet .ps-btn { font-size: 12.5px; padding: 6px 11px; }
+}
+
+/* Widened (above), there is room for the person page's own measure, so the sheet simply becomes it:
+   the same 1120px, the same 320px side column, the same 44px gutter and the same 124px portrait that
+   person.html uses, centred in whatever is left. Reading a life in the canvas and reading it on the
+   page should not be two different experiences.
+   This block MUST come after the panel-sized rules above -- same specificity, later wins. An earlier
+   copy of it sat above them and never applied at all. */
+@container (min-width: 900px) {
+  #sheet .ps-top, #sheet .ps-cols { max-width: 1120px; margin-inline: auto; }
+  #sheet .ps-cols { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px 44px; }
+  /* Side by side the two columns never meet, so the bottom margin no longer stacks on the gap. */
+  #sheet .ps-main > .pf-sec:last-child { margin-bottom: 26px; }
+  #sheet .ps-side { position: sticky; top: 10px; }
+  #sheet .ps-top { grid-template-columns: 124px 1fr; gap: 22px; }
+  #sheet .ps-portrait { width: 124px; height: 124px; }
+  #sheet .ps-head h1 { font-size: 33px; }
 }
 #sheet .ps-quiet { color: var(--muted); font-style: italic; }
 #sheet .ps-main a, #sheet .ps-side a { color: var(--accent); }
