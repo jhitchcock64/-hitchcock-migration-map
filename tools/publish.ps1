@@ -1,6 +1,7 @@
 # ONE COMMAND TO PUT CONTENT ON THE LIVE SITE.
 #
-#   powershell -ExecutionPolicy Bypass -File tools\publish.ps1
+#   Windows:  powershell -ExecutionPolicy Bypass -File tools\publish.ps1
+#   macOS:    pwsh tools/publish.ps1
 #
 # It works out what needs building, builds it, checks it, commits it, pushes it,
 # and then looks at the live site to prove it arrived. If anything is wrong it
@@ -21,6 +22,26 @@ param([switch]$DryRun, [switch]$SkipChecks)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $repo = Get-Location
+
+# The same script runs on the Windows laptop and on the Mac (James moved to the
+# Mac as his main machine, 2026-12-27). Three things differ between them and
+# nothing else does, so they are settled once here.
+#   $IsWindows exists only in PowerShell 6+; in Windows PowerShell 5.1 it is
+#   $null, which would read as "not Windows", hence the edition test as well.
+$onWindows = ($PSVersionTable.PSEdition -eq 'Desktop') -or $IsWindows
+$HomeDir   = if ($onWindows) { $env:USERPROFILE } else { $env:HOME }
+#   On the Windows laptop `python` is the real 3.12 and `python3` is the
+#   Microsoft Store stub; on macOS it is the other way round.
+$Py        = if ($onWindows) { 'python' } else { 'python3' }
+
+function Read-Secret($prompt) {
+  # ConvertFrom-SecureString -AsPlainText needs PowerShell 7; 5.1 marshals it by hand.
+  $sec = Read-Host $prompt -AsSecureString
+  if ($PSVersionTable.PSVersion.Major -ge 7) { return (ConvertFrom-SecureString $sec -AsPlainText) }
+  $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+  try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
+  finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+}
 
 function Say($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
 function Stop-Here($m) { Say ""; Say "STOPPED. $m" 'Red'; Say "Nothing was pushed." 'Red'; exit 1 }
@@ -50,16 +71,16 @@ if ($forbidden) {
 
 # --------------------------------------------------- 2. what needs building
 # Research bios live in the other repo; they reach the site only once encrypted.
-$bioSrc = "$env:USERPROFILE\genealogy-research\bios"
+$bioSrc = Join-Path $HomeDir 'genealogy-research' | Join-Path -ChildPath 'bios'
 $needBios = $false
 if (Test-Path $bioSrc) {
-  $newestBio = (Get-ChildItem "$bioSrc\*.json" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+  $newestBio = (Get-ChildItem (Join-Path $bioSrc '*.json') | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
   $builtBio  = if (Test-Path 'bios_index.js') { (Get-Item 'bios_index.js').LastWriteTime } else { [datetime]::MinValue }
   if ($newestBio -gt $builtBio) { $needBios = $true }
 }
 
 # A GEDCOM newer than the data means the tree has moved on since the last build.
-$ged = Get-ChildItem "$env:USERPROFILE\Downloads\*.ged" -ErrorAction SilentlyContinue |
+$ged = Get-ChildItem (Join-Path $HomeDir 'Downloads' | Join-Path -ChildPath '*.ged') -ErrorAction SilentlyContinue |
        Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $needData = $false
 if ($ged -and (Test-Path 'data.js') -and $ged.LastWriteTime -gt (Get-Item 'data.js').LastWriteTime) { $needData = $true }
@@ -72,7 +93,7 @@ if ($needData) {
   Say ""
   Say "The tree has changed since the last data build." 'Yellow'
   Say "That rebuild takes several minutes and is a bigger job than this script does." 'Yellow'
-  Say "Run tools\rebuild_site.ps1 first, then come back here." 'Yellow'
+  Say "Run tools/rebuild_site.ps1 first, then come back here." 'Yellow'
   $go = Read-Host "Carry on without rebuilding the data? (y/N)"
   if ($go -ne 'y') { Stop-Here "Rebuild the data first." }
 }
@@ -81,12 +102,9 @@ if ($needData) {
 if ($needBios -and -not $DryRun) {
   Say ""
   Say "Building the bios. Type the family password - it will not appear as you type." 'Cyan'
-  $sec = Read-Host "Family password (hidden)" -AsSecureString
-  $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
-  $env:HM_PASSPHRASE = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
-  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+  $env:HM_PASSPHRASE = Read-Secret "Family password (hidden)"
   try {
-    python pipeline/project/write_bios_js.py
+    & $Py pipeline/project/write_bios_js.py
     if ($LASTEXITCODE -ne 0) { Stop-Here "The bio build failed. Tell Claude what it printed." }
   } finally {
     Remove-Item Env:HM_PASSPHRASE -ErrorAction SilentlyContinue
@@ -130,7 +148,7 @@ if ($toAdd.Count -gt 25) { Say "   ... and $($toAdd.Count - 25) more" }
 if (-not $SkipChecks -and -not $DryRun) {
   Say ""
   Say "Checking the page still works..." 'Cyan'
-  $out = python tools/check_page.py map.html 2>&1 | Out-String
+  $out = & $Py tools/check_page.py map.html 2>&1 | Out-String
   if ($out -notmatch 'PASS') {
     Say $out
     Stop-Here "check_page.py did not pass. Tell Claude what it printed."

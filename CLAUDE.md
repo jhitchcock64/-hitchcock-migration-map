@@ -25,15 +25,31 @@ South and Midwest.
   candid when something is wrong. Match that. Say plainly what you verified
   and what you didn't.
 - Keep replies concise. Skip preamble and filler.
-- James works on **Windows** (PowerShell), and is not a developer by trade.
-  Give exact commands to paste, one step at a time. On his laptop `python`
-  is the real Python 3.12; `python3` is only the Microsoft Store placeholder.
-  The pipeline's `.sh` runner needs Git Bash (comes with Git for Windows) and
-  finds a working Python itself. Install missing tools only with his OK.
-- His laptop: Intel i5-10210U with integrated Intel UHD graphics, three
-  displays, 150% scaling. Profile there, plugged in (on battery Windows
-  throttles the GPU and every number drops; `tools/profile_gestures.py`
-  prints the idle frame interval so a throttled run is obvious).
+- James is not a developer by trade. Give exact commands to paste, one step at
+  a time, and check which machine he is on before writing one. Install missing
+  tools only with his OK.
+- **Two machines, Mac primary since 2026-12-27.** He bought a MacBook and moved
+  his main work to it; the Dell XPS 13 (`DESKTOP-013HLJA`, Windows 11) is still
+  there and still has the only copy of some things (see below). Both hold
+  `hitchcock-map` and `genealogy-research` at `~`.
+  - macOS: `python3` is the real Python; `python` may not exist at all. `bash`
+    is on the PATH. PowerShell is `pwsh` (Homebrew cask `powershell`) and the
+    three `tools/*.ps1` scripts run under it unchanged -- they settle the
+    differences themselves (`$onWindows`, `$HomeDir`, `$Py`), so edit them in
+    one place, never fork them.
+  - Windows: the reverse -- `python` is the real 3.12 and `python3` is only the
+    Microsoft Store placeholder; the `.sh` runners need Git Bash (comes with
+    Git for Windows), and PowerShell is `powershell` (5.1).
+  - Only the XPS has: the research `cache/` (1.7 GB of fetched records) if it
+    was not copied, and whatever was never pushed. `genealogy-research` has no
+    git remote at all, so it lives only on the disks it has been copied to --
+    there is no "pull it again" for that repo.
+- Performance work belongs on the XPS while the baselines do: Intel i5-10210U
+  with integrated Intel UHD graphics, three displays, 150% scaling. Profile
+  there, plugged in (on battery Windows throttles the GPU and every number
+  drops; `tools/profile_gestures.py` prints the idle frame interval so a
+  throttled run is obvious). Numbers from the Mac are not comparable with any
+  figure recorded in this file.
 - Verify before claiming something works: run the checks, look at
   screenshots. He has been burned by "done" that wasn't.
 - Genealogical facts get corrected in his tree, not in code. The exceptions
@@ -50,8 +66,10 @@ South and Midwest.
   it works out what needs building, builds it, runs the checks, commits only
   generated content, pushes, and then looks at the live site. `-DryRun`
   shows what it would do. It refuses code changes and anything that looks
-  like a secret; code is Claude's job, by name, as below.
-  (Git has no global identity on his laptop; commits so far pass
+  like a secret; code is Claude's job, by name, as below. Run it with
+  `pwsh tools/publish.ps1` on the Mac, `powershell -ExecutionPolicy Bypass
+  -File tools\publish.ps1` on the XPS.
+  (Git has no global identity on either machine; commits so far pass
   `-c user.name="James H." -c user.email=...` from his earlier commits.)
 
 ## Repo layout
