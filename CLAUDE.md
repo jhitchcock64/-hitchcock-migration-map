@@ -33,7 +33,7 @@ South and Midwest.
   there and still has the only copy of some things (see below). Both hold
   `hitchcock-map` and `genealogy-research` at `~`.
   - macOS: `python3` is the real Python; `python` may not exist at all. `bash`
-    is on the PATH. PowerShell is `pwsh` (Homebrew cask `powershell`) and the
+    is on the PATH. PowerShell is `pwsh` (Homebrew formula `powershell`) and the
     three `tools/*.ps1` scripts run under it unchanged -- they settle the
     differences themselves (`$onWindows`, `$HomeDir`, `$Py`), so edit them in
     one place, never fork them.
