@@ -192,7 +192,7 @@
     const b = (person(pid) || {}).by;
     if (!b) return "";
     const d = deathOf(pid);
-    return d ? b + "\u2009\u2013\u2009" + d : "Born " + b;
+    return d > 0 ? b + "\u2009\u2013\u2009" + d : "Born " + b;   // -1: dead, year not known
   }
 
   // What to call someone when the room runs out: the whole name, then an initial and the surname,
@@ -683,6 +683,59 @@
     }
   }
 
+  // One cell, filled and ruled, in screen pixels. The corners are worked out here rather than by
+  // ctx.arc() on a scaled context, because the browser does that arithmetic in single precision: at
+  // fourteen generations a cell is a hundredth of a degree wide, and from about 2000% its fill
+  // vanished while its divider was still drawn, a little off from where the name sat (James,
+  // 2026-12-27). An arc is stepped finely enough that it never strays 0.05px from the true curve.
+  // Only the part near the window is handed over, since a cell zoomed well in runs to hundreds of
+  // thousands of pixels. The cut edges fall PAD outside the window, so they are never seen.
+  const PAD = 40;
+  function paintCell(ctx, cell, color, cx, cy, z, w, h) {
+    const rIn = cell.r0 * z, rOut = (cell.r0 + cell.w) * z;
+    let a0 = cell.a0, a1 = cell.a1;
+    if (cx < -PAD || cx > w + PAD || cy < -PAD || cy > h + PAD) {     // hub off screen: keep to the
+      let mid = Math.atan2(h / 2 - cy, w / 2 - cx), half = 0;         // angles the window covers
+      for (const [x, y] of [[-PAD, -PAD], [w + PAD, -PAD], [w + PAD, h + PAD], [-PAD, h + PAD]]) {
+        const d = Math.atan2(y - cy, x - cx) - mid;
+        half = Math.max(half, Math.abs(Math.atan2(Math.sin(d), Math.cos(d))));
+      }
+      mid += Math.PI * 2 * Math.round(((a0 + a1) / 2 - mid) / (Math.PI * 2));
+      a0 = Math.max(a0, mid - half); a1 = Math.min(a1, mid + half);
+      if (a1 <= a0) return;
+    }
+    let pts = [], far = false;
+    const arc = (r, from, to) => {
+      const n = Math.max(1, Math.ceil(Math.abs(to - from) / Math.sqrt(0.4 / r)));
+      for (let j = 0; j <= n; j++) {
+        const a = from + (to - from) * j / n, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+        if (x < -PAD || x > w + PAD || y < -PAD || y > h + PAD) far = true;
+        pts.push([x, y]);
+      }
+    };
+    arc(rOut, a0, a1); arc(rIn, a1, a0);
+    if (far) for (const [ax, lim, sign] of [[0, -PAD, 1], [0, w + PAD, -1], [1, -PAD, 1], [1, h + PAD, -1]]) {
+      const kept = [];                                   // trim to one side of the window at a time
+      for (let j = 0; j < pts.length; j++) {
+        const p = pts[j], q = pts[(j + 1) % pts.length];
+        const dp = (p[ax] - lim) * sign, dq = (q[ax] - lim) * sign;
+        if (dp >= 0) kept.push(p);
+        if ((dp >= 0) !== (dq >= 0)) {
+          const u = dp / (dp - dq);
+          kept.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]);
+        }
+      }
+      pts = kept;
+      if (!pts.length) return;
+    }
+    ctx.beginPath();
+    for (const p of pts) ctx.lineTo(p[0], p[1]);
+    ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
+    const hw = hair(cell.g, z);
+    if (hw > 0) { ctx.lineWidth = hw; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,253,245,.62)"; ctx.stroke(); }
+  }
+
   // The cell under the cursor, painted on top of the finished picture rather than into it. That
   // keeps the kept bitmap free of the highlight, which is what lets a change of cell cost one blit
   // and one arc instead of a whole frame: on the SVG fan this was a CSS :hover and therefore free,
@@ -692,19 +745,12 @@
     if (!hoverPid || !at) return;
     for (const cell of at.values()) {
       if (cell.pid !== hoverPid) continue;
-      ctx.save();
-      ctx.translate(cx, cy); ctx.scale(z, z);
-      ctx.beginPath();
-      ctx.arc(0, 0, cell.r0 + cell.w, cell.a0, cell.a1);
-      ctx.arc(0, 0, cell.r0, cell.a1, cell.a0, true);
-      ctx.closePath();
-      ctx.fillStyle = cell.hot; ctx.fill();
-      const hw = hair(cell.g, z);
-      if (hw > 0) { ctx.lineWidth = hw / z; ctx.strokeStyle = "rgba(255,253,245,.62)"; ctx.stroke(); }
-      ctx.restore();
-      // the name belongs on top of its own cell again
-      const lab = labelFor(cell, z);
-      if (lab) drawLabel(ctx, cell, lab, cx, cy, z);
+      const w = ctx.canvas.clientWidth, h = ctx.canvas.clientHeight;
+      paintCell(ctx, cell, cell.hot, cx, cy, z, w, h);
+      // the name belongs on top of its own cell again, in the part of the cell that is on screen
+      const band = radiusBand(cell, cx, cy, z, w, h);
+      const lab = band && labelFor(cell, z, Math.min(cell.w, band[1] - band[0]));
+      if (lab) drawLabel(ctx, cell, lab, cx, cy, z, (band[0] + band[1]) / 2);
       return;
     }
   }
@@ -766,26 +812,13 @@
     at = new Map();
 
     // --- the wedges -------------------------------------------------------------------------
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(z, z);
-    ctx.lineJoin = "round";
     for (const cell of cells) {
       at.set(cell.g + ":" + cell.i, cell);
       const reach = Math.max((cell.a1 - cell.a0) * cell.rm, cell.w) / 2 + cell.w;
       const ax = cell.rm * Math.cos((cell.a0 + cell.a1) / 2), ay = cell.rm * Math.sin((cell.a0 + cell.a1) / 2);
       if (ax + reach < vis.x0 || ax - reach > vis.x1 || ay + reach < vis.y0 || ay - reach > vis.y1) continue;
-      const r1 = cell.r0 + cell.w;
-      ctx.beginPath();
-      ctx.arc(0, 0, r1, cell.a0, cell.a1);
-      ctx.arc(0, 0, cell.r0, cell.a1, cell.a0, true);
-      ctx.closePath();
-      ctx.fillStyle = cell.fill;
-      ctx.fill();
-      const hw = hair(cell.g, z);
-      if (hw > 0) { ctx.lineWidth = hw / z; ctx.strokeStyle = "rgba(255,253,245,.62)"; ctx.stroke(); }
+      paintCell(ctx, cell, cell.fill, cx, cy, z, cw, ch);
     }
-    ctx.restore();
 
     // --- the names --------------------------------------------------------------------------
     // Not while the chart is moving. Measured against the SVG fan it was the names, not the
