@@ -2,6 +2,11 @@
 
 #v-story .st-wrap { max-width: 880px; margin: 0 auto; }
 
+/* The surface's shared top padding (canvas.css, 158px) clears a second row of controls under the top one.
+   Story has only the one row, so on a wide screen that was 100px of nothing above the opening panel
+   (James, 2026-12-28). Phones keep the shared value: there the mode switch really is a second row. */
+@media (min-width: 761px) { #v-story > .inner { padding-top: 86px; } }
+
 #v-story .st-eyebrow { font-family: var(--font-sc); font-size: 12px; letter-spacing: .18em;
   text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
 
