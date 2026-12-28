@@ -12,7 +12,7 @@
   const TAU = Math.PI * 2;
   const REL = { adopted: "adoptive", guardian: "guardian", step: "step", foster: "foster" };
 
-  let root = null, gens = 18, useBirth = true, host = null, hoverPid = null;
+  let root = null, gens = 60, useBirth = true, host = null, hoverPid = null;
 
   const P = () => GRAPH.people;
   const person = pid => P()[pid] || null;
@@ -34,19 +34,27 @@
     return ps[k].r === "birth" ? "birth parents" : (REL[ps[k].r] || ps[k].r);
   }
 
+  // The fan is a true fan to this depth; see deeper() for what lies beyond it. It is also what the
+  // fitted view is sized to, so one line going back to 1100 does not shrink everybody else.
+  const TRUE_FAN = 18;
+
   // The fan's slots: generation g holds 2^g places, father's line clockwise from the top.
+  function pair(pid) {
+    const par = parentsOf(pid);
+    // father first where the data says which is which, so the two halves stay consistent
+    const f = par.find(q => (Family.sex ? Family.sex(q) : "") === "M");
+    const m = par.find(q => q !== f);
+    return [f || par[0], m || (f ? null : par[1])];
+  }
   function walk() {
     const slots = [];
     const put = (pid, g, i) => {
-      if (!pid || g > gens) return;
+      if (!pid || g > Math.min(gens, TRUE_FAN)) return;
       (slots[g] = slots[g] || [])[i] = pid;
-      if (g === gens) return;
-      const par = parentsOf(pid);
-      // father first where the data says which is which, so the two halves stay consistent
-      const f = par.find(q => (Family.sex ? Family.sex(q) : "") === "M");
-      const m = par.find(q => q !== f);
-      put(f || par[0], g + 1, i * 2);
-      put(m || (f ? null : par[1]), g + 1, i * 2 + 1);
+      if (g === Math.min(gens, TRUE_FAN)) return;
+      const [f, m] = pair(pid);
+      put(f, g + 1, i * 2);
+      put(m, g + 1, i * 2 + 1);
     };
     put(root, 0, 0);
     return slots;
@@ -301,13 +309,35 @@
   // Every cell the fan drew, kept so the labels can be measured again at a new zoom without touching
   // a wedge. That split is what makes the gesture smooth: the shapes are drawn once, and from then on
   // only a transform moves them.
-  let cells = [];
+  let cells = [], reach = null;
+
+  // Past the true fan (James, 2026-12-27: the Venables line runs to thirty generations, and it should
+  // be there to zoom into). Halving every slice twelve more times would put the last of them at about
+  // 800,000,000%. Out here it is a few single lines, so a parent whose partner is not known keeps the
+  // whole width of the child's slice, and a slice is halved only where both parents are known.
+  function deeper() {
+    let ring = cells.filter(c => c.g === TRUE_FAN);
+    for (let g = TRUE_FAN + 1; g <= gens && ring.length; g++) {
+      const next = [], r0 = ringAt(g), w = ringW(g);
+      for (const c of ring) {
+        const par = pair(c.pid).filter(Boolean), step = (c.a1 - c.a0) / par.length;
+        par.forEach((pid, n) => {
+          const i = c.i * 2 + n, a0 = c.a0 + n * step;       // i keeps the grandparent's colour
+          next.push({ pid, g, i, r0, w, a0, a1: a0 + step, rm: r0 + w / 2,
+                      fill: qFill(g, i), hot: qHot(g, i), ink: qInk(g, i) });
+          tips.set(pid, label(pid, g));
+        });
+      }
+      cells.push(...next);
+      ring = next;
+    }
+  }
 
   function fan() {
     const slots = walk();
     cells = [];
     let wedges = "";
-    for (let g = 1; g <= gens; g++) {
+    for (let g = 1; g <= Math.min(gens, TRUE_FAN); g++) {
       const n = Math.pow(2, g), step = SPAN / n;
       const r0 = ringAt(g), r1 = r0 + ringW(g);
       // Walking the slots that exist, not every index a full ring could hold: by eighteen generations
@@ -329,14 +359,17 @@
         tips.set(pid, label(pid, g));
       });
     }
+    deeper();
     // Size the box to the deepest ring anyone actually reaches, not to the number of generations
     // asked for. Albert's line runs out around thirteen; drawing his fan inside a box built for
     // eighteen left it small in the middle of a lot of paper.
-    const deepest = cells.length ? cells[cells.length - 1].g : 1;
+    const last = cells.length ? cells[cells.length - 1].g : 1, deepest = Math.min(last, TRUE_FAN);
     const R = ringAt(deepest) + ringW(deepest);
     // The fan hangs above its root, so the box is not square: nearly all the room is overhead. The
     // arms reach 14.25 degrees below the horizontal, and the hub's name sits below that again.
     const pad = 26;
+    const far = ringAt(last) + ringW(last) + pad;
+    reach = { x: -far, y: -far, w: far * 2, h: far * 2 };
     const low = Math.max(R * Math.sin(SPAN / 2 - Math.PI / 2), R0 * 0.95);
     // What the drawing occupies, in its own units. The SVG fan read this back off the DOM with
     // getBBox once it was rendered; a canvas has no DOM to ask, and the arithmetic was here all
@@ -399,7 +432,9 @@
   // which at that depth means something over a thousand. Nothing here costs more at depth --
   // hair() caps strokes at 1.2 screen pixels and divides by the zoom, labels are measured in
   // screen pixels, and only the cells on screen are visited (James, 2026-12-23).
-  const KMAX = 1400;
+  // Past the eighteenth a slice is halved a few more times where both parents are known, hence the
+  // rest (James, 2026-12-27).
+  const KMAX = 50000;
 
   let gesturing = false, endTimer = 0, framePending = 0;
 
@@ -424,11 +459,11 @@
   // back except the reset button, which is a trap rather than a feature.
   function clamp() {
     if (!box) return;
-    const k = view.k;
-    view.x = Math.max(box.x + box.w * 0.25 - (box.x + box.w) * k,
-             Math.min(box.x + box.w * 0.75 - box.x * k, view.x));
-    view.y = Math.max(box.y + box.h * 0.25 - (box.y + box.h) * k,
-             Math.min(box.y + box.h * 0.75 - box.y * k, view.y));
+    const k = view.k, b = k > 3 && reach && reach.w > box.w ? reach : box;   // lines past the fitted view
+    view.x = Math.max(box.x + box.w * 0.25 - (b.x + b.w) * k,
+             Math.min(box.x + box.w * 0.75 - b.x * k, view.x));
+    view.y = Math.max(box.y + box.h * 0.25 - (b.y + b.h) * k,
+             Math.min(box.y + box.h * 0.75 - b.y * k, view.y));
   }
 
   // Zoom about a fixed point, given in the drawing's own coordinates: whatever is under the pointer
@@ -440,6 +475,17 @@
     view.y += (view.k - k2) * py;
     view.k = k2;
     clamp(); paintSoon(); laterLabels();
+  }
+
+  // Zooming with the pointer on a thread, or a few pixels off it, holds on to the thread: at these
+  // depths three pixels off at 300% is ten thousand off by the time the name can be read.
+  function grip(ev) {
+    const p = atPoint(ev), c = cellAt(ev);
+    if (!c || !isThread(c, view.k * ppu())) return p;
+    const am = (c.a0 + c.a1) / 2, r = Math.hypot(p.x, p.y);
+    const q = { x: r * Math.cos(am), y: r * Math.sin(am) };
+    view.x += (p.x - q.x) * view.k; view.y += (p.y - q.y) * view.k;
+    return q;
   }
 
   function fit() {
@@ -504,6 +550,17 @@
     for (let g = 1; g <= gens; g++) {
       const r0 = ringAt(g), r1 = r0 + ringW(g);
       if (r < r0 || r >= r1) continue;
+      if (g >= THREAD_FROM) {
+        const ring = cells.filter(c => c.g === g), z = view.k * ppu();
+        const hit = ring.find(c => a >= c.a0 && a < c.a1);
+        if (hit) return hit;
+        let near = null, best = 5;                       // a thread is caught from five pixels away
+        for (const c of ring) {
+          const d = Math.abs(a - (c.a0 + c.a1) / 2) * r * z;
+          if (d < best && isThread(c, z)) { near = c; best = d; }
+        }
+        return near;
+      }
       const i = Math.floor((a - A0) / (SPAN / Math.pow(2, g)));
       return at.get(g + ":" + i) || null;              // a hole in the ring is nobody
     }
@@ -524,8 +581,8 @@
   // How wide the hairline between two cells should be at this scale, per generation. Out where a
   // ring holds thousands of places a cell is thinner than its own divider and the fringe turns
   // white -- the chart appeared to end in frost -- so the line is thinned to fit the cell.
-  function hair(g, z) {
-    const stepPx = (SPAN / Math.pow(2, g)) * (ringAt(g) + ringW(g) / 2) * z;
+  function hair(cell, z) {
+    const stepPx = (cell.a1 - cell.a0) * cell.rm * z;
     return Math.max(0, Math.min(1.2, (stepPx - 1.1) * 0.85));
   }
 
@@ -691,7 +748,20 @@
   // Only the part near the window is handed over, since a cell zoomed well in runs to hundreds of
   // thousands of pixels. The cut edges fall PAD outside the window, so they are never seen.
   const PAD = 40;
+  // Zoomed in a little, the far lines are still a small fraction of a pixel wide, and they faded out
+  // just when someone was trying to follow them outward. So from there they are held to a thread,
+  // until the zoom makes the slice itself wider than that. The fitted view is left as it was.
+  const THREAD = 1.4, THREAD_FROM = 16;
+  const isThread = (cell, z) => cell.g >= THREAD_FROM && view.k > 2 && (cell.a1 - cell.a0) * cell.rm * z < THREAD;
   function paintCell(ctx, cell, color, cx, cy, z, w, h) {
+    if (isThread(cell, z)) {
+      const am = (cell.a0 + cell.a1) / 2, band = radiusBand(cell, cx, cy, z, w, h);
+      if (!band) return;
+      ctx.beginPath();
+      for (const r of band) ctx.lineTo(cx + r * z * Math.cos(am), cy + r * z * Math.sin(am));
+      ctx.lineWidth = THREAD; ctx.strokeStyle = cell.hot; ctx.stroke();
+      return;
+    }
     const rIn = cell.r0 * z, rOut = (cell.r0 + cell.w) * z;
     let a0 = cell.a0, a1 = cell.a1;
     if (cx < -PAD || cx > w + PAD || cy < -PAD || cy > h + PAD) {     // hub off screen: keep to the
@@ -732,7 +802,7 @@
     for (const p of pts) ctx.lineTo(p[0], p[1]);
     ctx.closePath();
     ctx.fillStyle = color; ctx.fill();
-    const hw = hair(cell.g, z);
+    const hw = hair(cell, z);
     if (hw > 0) { ctx.lineWidth = hw; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,253,245,.62)"; ctx.stroke(); }
   }
 
@@ -876,7 +946,7 @@
       if (mode !== "fan" || !cv()) return;
       e.preventDefault();
       gestureStart();
-      const p = atPoint(e);
+      const p = grip(e);
       zoomTo(view.k * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.04 : 0.0022)), p.x, p.y);
     }, { passive: false });
 
@@ -909,7 +979,7 @@
       if (down.size === 2) {
         const d = spread(down);
         if (pinch > 0 && d > 0) {
-          const c = centre(down), p = atPoint({ clientX: c.x, clientY: c.y });
+          const c = centre(down), p = grip({ clientX: c.x, clientY: c.y });
           zoomTo(view.k * (d / pinch), p.x, p.y);
         }
         pinch = d; pinched = true;
@@ -946,7 +1016,7 @@
     art.addEventListener("dblclick", e => {
       if (mode !== "fan" || !cv()) return;
       gestureStart();
-      const p = atPoint(e);
+      const p = grip(e);
       zoomTo(view.k >= KMAX * 0.9 ? 1 : view.k * 2, p.x, p.y);
     });
   }
@@ -1037,8 +1107,8 @@
       ];
       const o = [
         { key: "gens", html: `<label class="tx-opt">Generations
-            <select id="tx-gens">${[6, 8, 10, 12, 15, 18].map(g =>
-              `<option value="${g}"${g === gens ? " selected" : ""}>${g}</option>`).join("")}</select></label>` },
+            <select id="tx-gens">${[6, 8, 10, 12, 15, 18, 60].map(g =>
+              `<option value="${g}"${g === gens ? " selected" : ""}>${g === 60 ? "All" : g}</option>`).join("")}</select></label>` },
         { key: "birth", html: `<button type="button" class="tx-opt tx-birth" aria-pressed="${useBirth}">
             ${useBirth ? "Birth parents" : "As recorded"} &#x21C4;</button>` }
       ];
