@@ -833,7 +833,7 @@ https://claude.ai/artifact/Rihv5nd8HWGicH15qMNhee
   profiles_prepared.json, which is what let the change ship without rerunning the GEDCOM stages. Gone with it:
   Profile.notes() and the People page's "researched" pill, which filtered on exactly those 148. ask.js still reads
   `p.nt` for its retired topic search and now finds none. Anne Loughead (@I242818659727@) is the one person whose
-  note was her only research text; she needs a bio. Briefly, the same day, the notes were encrypted into
+  note was her only research text; James decided against a bio for her (2026-12-27). Briefly, the same day, the notes were encrypted into
   private_notes.js instead -- that approach is in git history only.
 
 ## Historical pictures (step 1 of the image plan, 2026-12-12; James approved the plan)

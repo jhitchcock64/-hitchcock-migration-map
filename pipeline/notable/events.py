@@ -78,13 +78,11 @@ EVENTS = [
     # also takes it off the front page, because build_hooks.py refuses a hook resting on a story.
     # year=1635 stays only because the map needs a year to place and colour the marker; it is the
     # tree's own estimate, and the text says plainly that no year is recorded.
-    E(['@I242216133556@', '@I242649435364@'], 'the crossing; year unrecorded', 1635,
-      'A family tradition, first printed in 1899, says that a son of the emigrant Thomas Green was born at sea '
-      'on the crossing to Virginia and was called "the Seagull" for it. No record of the birth, the ship or '
-      'the year has been found.',
+    E('@I242216133556@', 'the crossing; year unrecorded', 1635,
+      'Remembered as "the Seagull" because, the family said, he was born at sea on the way to Virginia. The story '
+      'was in print by 1899, but no record of the birth, the ship or the year has been found.',
       'At sea, bound for Virginia', 37.5, -50.0, 'story',
-      source='Smith and Clay, "The Clay Family" (Filson Club Publications 14, 1899), p. 219',
-      on=('@I242649435364@', 1635, 0.5)),
+      source='Smith and Clay, "The Clay Family" (Filson Club Publications 14, 1899), p. 219'),
 
     # ------------------------------------------------ colonial New England
     E('@I240015598370@', '4 June 1639', 1639,

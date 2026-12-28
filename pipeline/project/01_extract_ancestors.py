@@ -192,17 +192,27 @@ JAMES_JENNIE_FAM_ID = _os.environ.get("JAMES_JENNIE_FAM_ID") or (_jj[0] if len(_
 if not JAMES_JENNIE_FAM_ID:
     raise SystemExit(f"Could not identify a unique James+Jennie family record (found {_jj}); set JAMES_JENNIE_FAM_ID")
 print(f"James+Jennie family record: {JAMES_JENNIE_FAM_ID}")
-indi[ROOT_PERSON_ID] = {
-    "name": _root["name"], "sex": _root["sex"],
-    "birt_date": _root["birt_date"], "birt_plac": _root["birt_plac"],
-    "deat_date": None, "deat_plac": None,
-    "famc": [JAMES_JENNIE_FAM_ID], "fams": [],
-}
-if JAMES_JENNIE_FAM_ID in fam and ROOT_PERSON_ID not in fam[JAMES_JENNIE_FAM_ID]["chil"]:
+# Once she is in the tree export herself (export 22, 2026-12-27), use that record and add nobody: adding her
+# as well put her on the site twice, as her own sister. Matched on birth date and first given name among
+# this couple's children; the names are not printed, since she is living.
+_first = lambda n: (n or "").replace("/", " ").split()[:1]
+_own = [c for c in fam[JAMES_JENNIE_FAM_ID]["chil"] if c in indi and c != ROOT_PERSON_ID
+        and (indi[c]["birt_date"] or "").upper() == _root["birt_date"].upper()
+        and _first(indi[c]["name"]) == _first(_root["name"])]
+if len(_own) > 1:
+    raise SystemExit(f"More than one child in {JAMES_JENNIE_FAM_ID} matches the root person: {_own}")
+if _own:
+    ROOT_PERSON_ID = _own[0]
+    print(f"Root person found in the GEDCOM ({ROOT_PERSON_ID}); nobody added by hand")
+else:
+    indi[ROOT_PERSON_ID] = {
+        "name": _root["name"], "sex": _root["sex"],
+        "birt_date": _root["birt_date"], "birt_plac": _root["birt_plac"],
+        "deat_date": None, "deat_plac": None,
+        "famc": [JAMES_JENNIE_FAM_ID], "fams": [],
+    }
     fam[JAMES_JENNIE_FAM_ID]["chil"].append(ROOT_PERSON_ID)
     print(f"Injected root person ({ROOT_PERSON_ID}), added by hand per user request")
-else:
-    raise SystemExit(f"Expected family {JAMES_JENNIE_FAM_ID} to exist for James+Jennie -- aborting, ID may have changed.")
 
 ROOT_ID = ROOT_PERSON_ID  # everything downstream roots from her now, not James directly
 
