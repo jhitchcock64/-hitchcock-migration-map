@@ -164,8 +164,8 @@ HOOKS = [
          basis=('notable', 'Albert Demetrius Hitchcock founds The Franklin Register'), pic='photo', approved=True),
     dict(id='mehrle-saint-mihiel', year=1918, pids=['@I240014575248@'],
          text='Arthur John Mehrle went over the top at Saint-Mihiel on 12 September 1918, the first offensive fought by an '
-              'American army under its own command; eight days later German shells hit his company post and he was severely '
-              'wounded in the head.',
+              'American army under its own command; eight days later German shells hit his company and he was severely '
+              'wounded in the head and back.',
          basis=('military', '@I240014575248@', 'World War I'), pic='photo', approved=True),
     dict(id='hitchcock-vauban', year=1927, pids=['@I240014481745@'],
          text='Albert Carl Hitchcock, 17, came home from a voyage around South America aboard the SS Vauban.',

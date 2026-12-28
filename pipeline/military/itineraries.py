@@ -451,16 +451,19 @@ SERVICE = [
                  'way of Windsor, Ontario and Niagara Falls to Camp Mills and sailed on the Caronia on 4 June. '
                  'Liverpool, Southampton, Le Havre, then six weeks\' training at Liffol-le-Grand. From August '
                  'the company held the Toul sector opposite Montsec. It went over the top at Saint-Mihiel on '
-                 '12 September and dug in at Beney Woods. There, on 20 September, German shells hit the company '
-                 'post and he was severely wounded in the head. He came home in a casual company from St-Aignan, '
-                 'sailing from St-Nazaire on the Finland on 28 December 1918, and was discharged 27 January 1919. '
+                 '12 September. On 20 September German shells hit its position in Xammes Woods and he was severely '
+                 'wounded in the head and back. He came home in a casual company from St-Aignan, sailing from '
+                 'St-Nazaire on the Finland on 28 December 1918, landed at Newport News, Virginia, was discharged '
+                 'on 27 January 1919 and got home two days later. '
                  'The company\'s movements come from its sergeant\'s history.',
          sources=['Missouri WWI service card (Soldiers\' Records, WW1ID 87050): inducted Jackson 28 Apr 1918, '
                   'wounded severely 20 Sep 1918, overseas 4 Jun 1918-9 Jan 1919, discharged 27 Jan 1919',
                   'Sgt. Fred M. Wanger, history of Co. A, 356th Inf., St. Joseph Observer, 19 Apr 1919, p. 1',
+                  'The World War with Company "A", 356th Infantry, 89th Division (1919), p. 6: Xammes Woods, 20 Sept 1918',
                   'Army transport passenger lists (RG 92): Caronia 4 Jun 1918; Finland 28 Dec 1918',
                   'The Morning Sun (Cape Girardeau), 13 Oct 1918, p. 4; Southeast Missourian, 25 Oct 1918, p. 6; '
-                  'Cape County Post (Jackson), 6 Feb 1919, p. 5'],
+                  'Cape County Post (Jackson), 24 Oct 1918, p. 1 (the wound), 30 Jan 1919, p. 5 (the landing), and '
+                  '6 Feb 1919, p. 5'],
          stops=[S('Jackson, MO', 37.382, -89.666, '28 Apr 1918', 'record', 'inducted, in the county draft contingent'),
                 S('Camp Funston, KS', 39.087, -96.792, 'May 1918', 'record',
                   '164th Depot Brigade, then Co. A, 356th Infantry; the company left 23 May', by='rail'),
@@ -478,14 +481,16 @@ SERVICE = [
                 S('Ansauville', 48.797, 5.822, '8 Sept 1918', 'unit'),
                 S('Bois de la Hazelle', 48.862, 5.850, '10-12 Sept 1918', 'unit', 'jumping-off point'),
                 S('Euvezin', 48.928, 5.832, '12 Sept 1918', 'unit', 'the Saint-Mihiel attack'),
-                S('Beney Woods (Bois de Beney)', 48.968, 5.818, '20 Sept 1918', 'record',
-                  'severely wounded when shells hit the company post; a head wound (his letter home)'),
+                # the company's own printed history says Xammes Woods; only the Observer's reprint says Beney
+                S('Xammes Woods (near Xammes)', 48.969, 5.850, '20 Sept 1918', 'record',
+                  'severely wounded in the head and back when shells hit the company (his letter home)'),
                 S('St-Aignan (casual depot)', 47.269, 1.376, 'Dec 1918', 'record', 'casual company 406', gap=True),
                 S('Saint-Nazaire', 47.274, -2.214, '28 Dec 1918', 'record', 'sailed on the Finland', by='rail'),
-                S('New York', 40.713, -74.006, '9 Jan 1919', 'record', by='sea',
-                  way=[(47.05, -2.6), (47.6, -5.2), (48.6, -6.4)], via=['~scilly_w', 'new_york']),
-                S("His father's farm near Jackson, MO", 37.310, -89.620, '31 Jan 1919', 'record',
-                  'neighbours\' welcome home; discharged 27 January', by='rail')]),
+                S('Newport News, VA', 36.978, -76.430, '9 Jan 1919', 'record',
+                  'the landing port is from one newspaper report', by='sea',
+                  way=[(47.05, -2.6), (47.6, -5.2), (48.6, -6.4)], via=['~scilly_w', 'hampton_roads']),
+                S("His father's farm near Jackson, MO", 37.310, -89.620, '29 Jan 1919', 'record',
+                  'discharged 27 January; about a hundred neighbors welcomed him on the 31st', by='rail')]),
 ]
 
 
