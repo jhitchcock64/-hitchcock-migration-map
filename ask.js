@@ -196,6 +196,7 @@ const Ask = (() => {
     // by marriage: t married a blood relative; or t is a blood relative of someone who married in
     for (const s of spouses[t]) {
       const b2 = blood(A, up(s));
+      if (b2 && b2.a === 0 && b2.b === 0) return { kind: "spouse", text: `${whose} ${sx(t, "husband", "wife", "spouse")}`, via: s };   // their own
       if (b2) return { kind: "spouse", text: `the ${sx(t, "husband", "wife", "spouse")} of ${whose} ${term(b2.a, b2.b, s, b2.half)}, ${name(s)}`, via: s };
     }
     const k = A.has(ME) ? -1 : [...A.keys()].find(x => A.get(x).d === 0);
@@ -1433,6 +1434,7 @@ const Ask = (() => {
   // the person page (person.html): how someone is related to whoever is viewing ("your 3rd great-grandfather"),
   // or, before anyone has said who they are, to the person the site starts from. "" when there's no connection.
   async function relationTo(p) {
+    me = Viewer.get();                    // read afresh: the viewer can change without the page loading again (2026-12-27)
     await load();
     const t = at.get(p);
     if (t == null) return "";
