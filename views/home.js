@@ -19,7 +19,7 @@
   <section class="hero">
     <div class="frame"></div>
     <div>
-      <div class="kick" id="kick">Five centuries of one family</div>
+      <div class="kick" id="kick">Nine centuries of one family</div>
       <h1>&ldquo;The past is never dead. It&rsquo;s not even past.&rdquo;</h1>
       <p class="by">William Faulkner</p>
       <div class="orn"><b></b><i></i></div>
@@ -115,7 +115,7 @@
       const battles = new Set(Object.values(MILITARY).flat().flatMap(e => e.stops.filter(s => s.b).map(s => s.b))).size;
       const arrivals = NOTABLE.events.filter(e => e.k === "arrival").length;
       const gens = Math.max(...Family.generations(GRAPH.james_id).values());
-      id("kick").textContent = `Five centuries · ${people.toLocaleString()} people · ${gens} generations`;
+      id("kick").textContent = `Nine centuries · ${people.toLocaleString()} people · ${gens} generations`;
       id("door-faces").innerHTML = faces.slice(0, 8).map(([i, p]) => `<img src="${E(p.ph[0])}" alt="" loading="lazy">`).join("");
       id("door-people").textContent = `${faces.length} portraits and ${people.toLocaleString()} people, with their stories, records and families.`;
       id("door-map").textContent = `${moves.toLocaleString()} moves along the roads, rivers, railroads and sea lanes of their day.`;

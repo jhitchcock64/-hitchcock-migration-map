@@ -190,11 +190,30 @@ const TABS = ["story", "people", "tree", "map"];
   // ---- addresses ---------------------------------------------------------
   // Every view is reachable by a real URL and the back button works, but no
   // navigation ever happens: the shell owns the address bar.
+  //
+  // A person has two addresses. #/person/<id> always works. /p/<digits> is a real page
+  // (write_share_pages.py) carrying their name, so a link copied from the address bar previews as them
+  // (James, 2026-12-28); it is what the address bar shows for anyone who has such a page. The living have
+  // none, and a copy opened from disk has no server to find it.
+  const HOME = new URL("./", document.baseURI);
+  function personUrl(pid) {
+    const n = /^@I(\d+)@$/.exec(pid);
+    const has = n && /^http/.test(location.protocol) && typeof PROFILES !== "undefined" && PROFILES.people[pid] && !(FAM() && FAM().isLiving(pid));
+    return has ? HOME.pathname + "p/" + n[1] : HOME.pathname + "#/person/" + encodeURIComponent(pid);
+  }
+  function personHere() {                       // who the address names, in either form
+    const n = location.pathname.indexOf(HOME.pathname + "p/") === 0 && /^(\d+)(?:\.html)?$/.exec(location.pathname.slice(HOME.pathname.length + 2));
+    if (n && !location.hash) return "@I" + n[1] + "@";
+    const m = /^#\/person\/(.+)$/.exec(location.hash || "");
+    return m ? decodeURIComponent(m[1]) : null;
+  }
   function url(name, arg) {
     const u = "#/" + name + (arg ? "/" + encodeURIComponent(arg) : "");
     if (location.hash !== u) history.pushState({ v: name, a: arg || null }, "", u);
   }
   function fromHash() {
+    const p = personHere();
+    if (p) return { name: "person", arg: p };
     const m = /^#\/([a-z]+)(?:\/(.*))?$/.exec(location.hash || "");
     if (!m) return null;
     return { name: TABS.includes(m[1]) || m[1] === "person" ? m[1] : null, arg: m[2] ? decodeURIComponent(m[2]) : null };
@@ -243,8 +262,9 @@ const TABS = ["story", "people", "tree", "map"];
     document.querySelector("#sheet .card").scrollTop = 0;
     document.getElementById("sheet").classList.add("on");
     sheetOpen = pid;
-    sheetPushed = location.hash !== "#/person/" + encodeURIComponent(pid);
-    if (sheetPushed) history.pushState({ p: pid }, "", "#/person/" + encodeURIComponent(pid));
+    sheetPushed = personHere() !== pid;
+    if (sheetPushed) history.pushState({ p: pid }, "", personUrl(pid));
+    else history.replaceState(history.state, "", personUrl(pid));      // came in on the long form
     document.title = personTitle(pid);
   }
   function personTitle(pid) {
@@ -255,7 +275,7 @@ const TABS = ["story", "people", "tree", "map"];
     if (!sheetOpen) return;
     sheetOpen = null;
     document.getElementById("sheet").classList.remove("on");
-    if (!back || location.hash.indexOf("#/person/") !== 0) return;
+    if (!back || !personHere()) return;
     // Going back is right when we are the ones who pushed the person on. Someone who followed a
     // link straight to #/person/<id> has nothing of ours behind them, and history.back() would take
     // them off the site altogether -- so they get set down on the view the panel was over.
@@ -477,7 +497,7 @@ const TABS = ["story", "people", "tree", "map"];
     setWide(sheetWide);                        // the remembered choice, before the sheet is ever opened
     document.getElementById("sheet").addEventListener("click", e => {
       if (e.target.closest(".shut") || e.target.classList.contains("scrim")) return shutSheet();
-      if (e.target.closest(".wide")) return setWide(!sheetWide);
+      if (e.target.closest("button.wide")) return setWide(!sheetWide);   // button: widened, #sheet itself is .wide
       const b = e.target.closest("[data-go]");
       if (b) {                                   // "their life on the map" keeps the map already running
         e.preventDefault(); shutSheet(false);

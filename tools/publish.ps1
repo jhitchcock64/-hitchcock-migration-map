@@ -116,7 +116,7 @@ if ($needBios -and -not $DryRun) {
 
 # --------------------------------------------- 4. decide what gets committed
 # Only generated site content. Everything else is reported and left alone.
-$contentRe = '^(data(_ext)?\.js|profiles(_ext)?\.js|relatives\.js|private_photos\.js|private_stories\.js|bios_index\.js|hooks\.js|media\.js|bios/|media/|photos/|basemap/)'
+$contentRe = '^(data(_ext)?\.js|profiles(_ext)?\.js|relatives\.js|private_photos\.js|private_stories\.js|bios_index\.js|hooks\.js|media\.js|bios/|p/|media/|photos/|basemap/)'
 
 $changed = git status --porcelain | Where-Object { $_ -notmatch '^\?\? ' } | ForEach-Object { $_.Substring(3) }
 $untracked = git status --porcelain | Where-Object { $_ -match '^\?\? ' } | ForEach-Object { $_.Substring(3) }

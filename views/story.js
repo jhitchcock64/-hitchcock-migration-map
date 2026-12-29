@@ -79,7 +79,7 @@
     return `<section class="hero">
       <div class="frame"></div>
       <div class="hero-tx">
-        <div class="kick">Five centuries &middot; ${people.toLocaleString()}&nbsp;people${
+        <div class="kick">Nine centuries &middot; ${people.toLocaleString()}&nbsp;people${
           gens ? ` &middot; ${gens}&nbsp;generations` : ""}</div>
         <h1>&ldquo;The past is never dead. It&rsquo;s not even past.&rdquo;</h1>
         <p class="by">William Faulkner</p>
@@ -161,7 +161,7 @@
       ${this.doors()}
       ${this.faces()}
       <section class="st-eras">
-        <p class="st-eyebrow">Five centuries</p>
+        <p class="st-eyebrow">Five centuries of journeys</p>
         <div class="st-bar" style="background:${Years.css()}"></div>
         <div class="st-cents">${[1500,1600,1700,1800,1900,2000].map(c =>
           `<button type="button" data-era="${c}-${c+99}" style="--yr:${Years.of(c+50)}">

@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hitchcock Family History</title>
+<!-- While a person is open the address is /p/<id> (canvas.js), one folder down. This holds every relative
+     address on the page to the site's own folder, wherever the address bar says we are. -->
+<script>document.write('<base href="' + location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "") + '">');</script>
 <!-- Which data files this page wants is only known at run time -- the core set, or the extended
      one for a cousin viewing their own lines -- so they are pulled in by document.write further
      down. A document.write'd script is invisible to the browser's preload scanner, so without the
@@ -19,6 +22,7 @@
 (function () {
   var x = false;
   try { var v = JSON.parse(localStorage.getItem("hm-viewer") || "null"); x = !!(v && v.ext); } catch (e) {}
+  if (/[?&]ext=1\b/.test(location.search)) x = true;      // a shared link to a cousin's relative (p/): this visit only
   window.HM_EXT = x;
   var want = [x ? "data_ext.js" : "data.js", x ? "profiles_ext.js" : "profiles.js"];
   for (var i = 0; i < want.length; i++) {
@@ -28,7 +32,13 @@
   }
 })();
 </script>
-<meta name="description" content="Five centuries of one family: every documented move, every war served in, and every person's story, on one map and one tree.">
+<meta name="description" content="Nine centuries of one family: every documented move, every war served in, and every person's story, on one map and one tree.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hitchcock Family History">
+<meta property="og:title" content="Hitchcock Family History">
+<meta property="og:description" content="Nine centuries of one family: every documented move, every war served in, and every person's story, on one map and one tree.">
+<meta property="og:url" content="https://hitchcockgenealogy.com/">
+<meta property="og:image" content="https://hitchcockgenealogy.com/img/map-teaser.jpg">
 <!-- The canvas (James, 2026-12-22): one document for the whole site, with the chrome painted once and the
      views swapped underneath it. Their shell, our palette, our features. See canvas.css's header for the
      rules, and canvas.js for how a view registers itself.
@@ -101,6 +111,7 @@
 (function () {
   var x = false;
   try { var v = JSON.parse(localStorage.getItem("hm-viewer") || "null"); x = !!(v && v.ext); } catch (e) {}
+  if (/[?&]ext=1\b/.test(location.search)) x = true;      // a shared link to a cousin's relative (p/): this visit only
   window.HM_EXT = x;
   document.write('<script src="' + (x ? "data_ext.js" : "data.js") + '"><\/script>');
 })();

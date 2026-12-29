@@ -31,3 +31,6 @@ HM_EXT=1 bash "$HERE/run_pipeline.sh"
 echo "== core run"
 bash "$HERE/run_pipeline.sh"
 ( cd "$ROOT" && $PY pipeline/project/write_data_js.py data.js | grep -v "unchanged" )
+
+echo "== share pages"
+( cd "$ROOT" && $PY pipeline/project/write_share_pages.py )

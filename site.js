@@ -7,6 +7,8 @@ const Family = (() => {
   const PRIV = typeof PRIVATE !== "undefined" ? PRIVATE : null;
   const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const b64e = a => btoa(String.fromCharCode(...a));
+  // who was published as "Private", noted before the password can put the names back
+  const LIVE = new Set(typeof GRAPH !== "undefined" ? Object.keys(GRAPH.people).filter(p => GRAPH.people[p].name === "Private") : []);
   let km = null, shown = false, shots = null;
   const listeners = [];
 
@@ -159,7 +161,7 @@ const Family = (() => {
   // onChange returns a function that removes the listener again: in the one-document shell (app.js) a view
   // is mounted and unmounted many times in one visit, and without this each mount left a listener behind.
   const onChange = f => { listeners.push(f); return () => { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); }; };
-  return { ready, mountLock, unlock, onChange, get shown() { return shown; }, photo, openBlob, script,
+  return { isLiving: pid => LIVE.has(pid), ready, mountLock, unlock, onChange, get shown() { return shown; }, photo, openBlob, script,
            get hasPrivate() { return !!PRIV; },
            esc, years, generations, relation, firstName, sex, yearOf };
 })();

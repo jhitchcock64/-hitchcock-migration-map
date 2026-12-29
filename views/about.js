@@ -22,7 +22,7 @@
     <figure class="period" data-f="media/place-new-haven-connecticut.jpg" data-cap="New Haven, where Matthias Hitchcock signed the colony's Fundamental Agreement in 1639."><img src="media/place-new-haven-connecticut.jpg" width="640" height="250" alt=""><figcaption></figcaption></figure>
     <p>&ldquo;People will not look forward to posterity who never look backward to their ancestors,&rdquo; warned Edmund Burke in 1790,
       offering many an amateur genealogist an undue sense of self-satisfaction 235-plus years later. On this humble website, you&rsquo;ll find
-      one family&rsquo;s own retrospective glance: nearly five centuries of direct ancestors, traced from the United Kingdom, Ireland, Germany,
+      one family&rsquo;s own retrospective glance: some nine centuries of direct ancestors (the medieval ones by received pedigree), traced from the United Kingdom, Ireland, Germany,
       Switzerland, the Netherlands, and Sweden through colonial New England and Virginia all the way to the South and Midwest. Each ancestor&rsquo;s moves along those journeys have been documented, alongside the wars they served in and notable moments of history they
       lived through.</p>
     <div class="faces" id="faces"><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span><span class="ph"></span></div>
